@@ -21,10 +21,8 @@ export function churchSchema() {
     "@context": "https://schema.org",
     "@type": ["Church", "Organization"],
     "@id": ORGANIZATION_ID,
-    name: "Kcm church",
+    name: "Kingdom of Christ Ministries",
     alternateName: [
-      "kcm church",
-      "Kcm church",
       "KCM Church",
       "KCM",
       "Kingdom of Christ Ministries",
@@ -181,18 +179,8 @@ export function websiteSchema() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": WEBSITE_ID,
-    name: "Kcm church",
-    alternateName: [
-      "kcm church",
-      "Kcm church",
-      "KCM Church",
-      "Kingdom of Christ Ministries Church",
-      "KCM Ministries",
-      "KCM",
-      "Kingdom of Christ",
-      "Kingdom of Christ Ministries",
-      "KCM Church Hyderabad",
-    ],
+    name: "Kingdom of Christ Ministries",
+    alternateName: ["KCM Church", "KCM Ministries"],
     url: SITE_URL,
     description:
       "Official website of Kingdom of Christ Ministries (KCM) — faith, worship services, ministries, locations, sermons, events, prayer support, and community outreach in Hyderabad, India.",
@@ -269,7 +257,7 @@ export function branchLocationSchema(branch: BranchLocation) {
     parentOrganization: {
       "@type": "Church",
       "@id": ORGANIZATION_ID,
-      name: "Kcm church",
+      name: "Kingdom of Christ Ministries",
       url: SITE_URL,
     },
     address: {

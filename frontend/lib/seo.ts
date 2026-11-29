@@ -86,7 +86,7 @@ export function constructMetadata({
       title: fullTitle,
       description,
       url: canonical,
-      siteName: "Kcm church",
+      siteName: SITE_NAME,
       type: ogType,
       locale: "en_IN",
       images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
@@ -103,7 +103,7 @@ export function constructMetadata({
 // ── Page-specific metadata presets ────────────────────────────────────────────
 export const PAGE_METADATA = {
   home: constructMetadata({
-    title: "Kcm church | Kingdom of Christ Ministries",
+    title: "Kingdom of Christ Ministries | KCM Church",
     description:
       "Official website of Kingdom of Christ Ministries (KCM). Discover our church, worship services, ministries, locations, sermons, events, prayer support, community programs, and ways to get involved.",
     path: "/",
@@ -257,7 +257,7 @@ export const PAGE_METADATA = {
     keywords: ["Bahadurpally church", "Gandimaisamma church", "Kingdom of Christ Bahadurpally"],
   }),
   gallery: constructMetadata({
-    title: "Kcm church Gallery | Official Church Photos & Moments",
+    title: "KCM Church Gallery | Official Church Photos & Moments",
     description:
       "Explore official high-resolution photo highlights, family blessing festivals, revival worship services, and community moments from Kcm church in Hyderabad.",
     path: "/gallery",

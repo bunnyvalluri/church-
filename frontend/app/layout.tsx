@@ -63,8 +63,8 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Kcm church | Kingdom of Christ Ministries",
-    template: "%s | Kcm church",
+    default: "Kingdom of Christ Ministries | KCM Church",
+    template: "%s | KCM Church",
   },
   description:
     "Kingdom of Christ Ministries — a Christ-centred church community in Jeedimetla & Bahadurpally, Hyderabad. Join us for worship, sermons, prayer, ministries, events and community outreach.",
@@ -94,25 +94,25 @@ export const metadata: Metadata = {
     apple: [{ url: "/logo.png", type: "image/png" }],
     shortcut: "/logo.png",
   },
-  applicationName: "Kcm church",
+  applicationName: "Kingdom of Christ Ministries",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Kcm church",
+    title: "Kingdom of Christ Ministries",
   },
   other: {
     "mobile-web-app-capable": "yes",
-    "site_name": "Kcm church",
+    "site_name": "Kingdom of Christ Ministries",
   },
   alternates: {
     canonical: SITE_URL,
   },
   openGraph: {
-    title: "Kcm church | Kingdom of Christ Ministries",
+    title: "Kingdom of Christ Ministries | KCM Church",
     description:
       "Kingdom of Christ Ministries — a Christ-centred church in Jeedimetla & Bahadurpally, Hyderabad. Worship, sermons, prayer, ministries and community outreach.",
     url: SITE_URL,
-    siteName: "Kcm church",
+    siteName: "Kingdom of Christ Ministries",
     type: "website",
     locale: "en_IN",
     images: [
@@ -126,7 +126,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kcm church | Kingdom of Christ Ministries",
+    title: "Kingdom of Christ Ministries | KCM Church",
     description:
       "A Christ-centred church in Jeedimetla & Bahadurpally, Hyderabad. Join us for worship, sermons, prayer and community.",
     images: [`${SITE_URL}/logo.png`],
@@ -163,11 +163,11 @@ export default function RootLayout({
         {/* Explicit color-scheme declaration to prevent Samsung Internet forced auto-dark mode inversion */}
         <meta name="color-scheme" content="light dark" />
 
-        {/* Google Site Name & Branding signals: ensure crawlers recognize Kcm church instead of hosting platform */}
-        <meta name="site_name" content="Kcm church" />
-        <meta property="og:site_name" content="Kcm church" />
-        <meta name="application-name" content="Kcm church" />
-        <meta name="apple-mobile-web-app-title" content="Kcm church" />
+        {/* Google Site Name & Branding signals: ensure crawlers recognize Kingdom of Christ Ministries instead of hosting platform */}
+        <meta name="site_name" content="Kingdom of Christ Ministries" />
+        <meta property="og:site_name" content="Kingdom of Christ Ministries" />
+        <meta name="application-name" content="Kingdom of Christ Ministries" />
+        <meta name="apple-mobile-web-app-title" content="Kingdom of Christ Ministries" />
 
         {/* Global Schema.org structured data — Church + WebSite + FAQ (for Google AI Overviews) */}
         {/* Google Search Central: Standalone WebSite Schema for Site Name Definition */}

@@ -10,18 +10,18 @@ export default function GalleryLayout({ children }: { children: React.ReactNode 
     "@context": "https://schema.org",
     "@type": "ImageGallery",
     "@id": `${SITE_URL}/gallery#gallery`,
-    name: "Kcm church Official Photo Gallery & Moments of Faith",
+    name: "KCM Church Official Photo Gallery & Moments of Faith",
     description:
-      "High-resolution photographs of worship revival, family blessings, pastoral ministry, and church fellowship at Kcm church in Hyderabad, India.",
+      "High-resolution photographs of worship revival, family blessings, pastoral ministry, and church fellowship at Kingdom of Christ Ministries (KCM Church) in Hyderabad, India.",
     url: `${SITE_URL}/gallery`,
     publisher: {
       "@type": "Church",
-      name: "Kcm church",
+      name: "Kingdom of Christ Ministries",
       url: SITE_URL,
     },
     about: {
       "@type": "PlaceOfWorship",
-      name: "Kcm church",
+      name: "Kingdom of Christ Ministries",
       address: {
         "@type": "PostalAddress",
         addressLocality: "Hyderabad",
@@ -31,15 +31,15 @@ export default function GalleryLayout({ children }: { children: React.ReactNode 
     },
     hasPart: rawData.slice(0, 40).map((item: any) => ({
       "@type": "ImageObject",
-      name: `Kcm church - ${item.title}`,
+      name: `KCM Church - ${item.title}`,
       description: item.description,
       contentUrl: `${SITE_URL}${item.url}`,
       thumbnailUrl: `${SITE_URL}${item.thumbnailUrl || item.url}`,
-      caption: `Kcm church ${item.branchName || "Hyderabad"} — ${item.title}`,
+      caption: `KCM Church ${item.branchName || "Hyderabad"} — ${item.title}`,
       representativeOfPage: item.id === "subhash-family-blessing-poster-1",
       creator: {
         "@type": "Organization",
-        name: "Kcm church",
+        name: "Kingdom of Christ Ministries",
       },
     })),
   };
