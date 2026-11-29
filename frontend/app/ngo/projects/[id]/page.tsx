@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
+import Image from "next/image";
 import Link from "next/link";
 import { Heart, Users, ChevronLeft, ChevronRight, Calendar, Loader2, Image as ImageIcon, Maximize2, X } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -53,6 +54,64 @@ function encodeSrc(src: string | null | undefined): string {
 }
 
 import { getNgoPresetById } from "@/lib/ngoPresets";
+
+/** Next/Image wrapper with React-state fallback recovery and dynamic URL safety. */
+function SafeNextImage({
+  src,
+  fallbackSrc,
+  alt,
+  fill = false,
+  width,
+  height,
+  sizes,
+  priority = false,
+  className,
+  ariaHidden,
+}: {
+  src: string;
+  fallbackSrc: string;
+  alt: string;
+  fill?: boolean;
+  width?: number;
+  height?: number;
+  sizes?: string;
+  priority?: boolean;
+  className?: string;
+  ariaHidden?: boolean;
+}) {
+  const [imgSrc, setImgSrc] = useState(src);
+
+  useEffect(() => {
+    setImgSrc(src);
+  }, [src]);
+
+  const isRemoteUnknown =
+    imgSrc.startsWith("http") &&
+    !imgSrc.includes("res.cloudinary.com") &&
+    !imgSrc.includes("firebasestorage.googleapis.com") &&
+    !imgSrc.includes("images.unsplash.com") &&
+    !imgSrc.includes("lh3.googleusercontent.com");
+
+  return (
+    <Image
+      src={imgSrc || fallbackSrc}
+      alt={alt}
+      fill={fill}
+      width={fill ? undefined : width}
+      height={fill ? undefined : height}
+      sizes={sizes}
+      priority={priority}
+      unoptimized={isRemoteUnknown}
+      aria-hidden={ariaHidden}
+      className={className}
+      onError={() => {
+        if (imgSrc !== fallbackSrc) {
+          setImgSrc(fallbackSrc);
+        }
+      }}
+    />
+  );
+}
 
 export default function NgoProjectDetailPage({
   params,
@@ -236,20 +295,20 @@ export default function NgoProjectDetailPage({
         {/* Banner Cover Image */}
         {project.imageUrl && (
           <div className="relative aspect-video rounded-3xl overflow-hidden border border-slate-200 dark:border-white/10 shadow-2xl bg-slate-950">
-            <img
+            <SafeNextImage
               src={encodeSrc(project.imageUrl)}
+              fallbackSrc={
+                project.title.toLowerCase().includes("bethany")
+                  ? "/bethany_ashramam_care_image.png"
+                  : project.title.toLowerCase().includes("disabled")
+                  ? "/home_for_disabled_rehab_care.png"
+                  : "/gandhi_hospital_support_image.png"
+              }
               alt={project.title}
-              className="object-cover w-full h-full"
-              onError={(e) => {
-                const targetEl = e.currentTarget;
-                if (project.title.toLowerCase().includes("bethany")) {
-                  targetEl.src = "/bethany_ashramam_care_image.png";
-                } else if (project.title.toLowerCase().includes("disabled")) {
-                  targetEl.src = "/home_for_disabled_rehab_care.png";
-                } else {
-                  targetEl.src = "/gandhi_hospital_support_image.png";
-                }
-              }}
+              fill
+              priority
+              sizes="(max-width: 896px) 100vw, 896px"
+              className="object-cover"
             />
           </div>
         )}
@@ -365,13 +424,13 @@ export default function NgoProjectDetailPage({
                   title="Click to view full image"
                 >
                   {/* Foreground image - fills the frame cleanly with NO black side bars! */}
-                  <img
+                  <SafeNextImage
                     src={encodeSrc(item.url)}
+                    fallbackSrc="/gandhi_hospital_support_image.png"
                     alt={item.title || "Campaign media"}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    onError={(e) => {
-                      e.currentTarget.src = "/gandhi_hospital_support_image.png";
-                    }}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
 
                   {/* Expand icon pill on hover / subtle cue on touch devices */}
@@ -408,11 +467,14 @@ export default function NgoProjectDetailPage({
               onClick={() => setActiveLightboxIndex(null)}
             >
               {/* Ambient Blurred Backdrop from image itself */}
-              <img
+              <SafeNextImage
                 src={encodeSrc(project.media[activeLightboxIndex].url)}
+                fallbackSrc="/gandhi_hospital_support_image.png"
                 alt=""
-                aria-hidden="true"
-                className="absolute inset-0 w-full h-full object-cover blur-3xl opacity-25 scale-125 pointer-events-none select-none"
+                ariaHidden={true}
+                fill
+                sizes="100vw"
+                className="object-cover blur-3xl opacity-25 scale-125 pointer-events-none select-none"
               />
               <div className="absolute inset-0 bg-black/55 pointer-events-none" />
 
@@ -479,12 +541,14 @@ export default function NgoProjectDetailPage({
                 )}
 
                 {/* Centered Constrained Image */}
-                <img
+                <SafeNextImage
                   src={encodeSrc(project.media[activeLightboxIndex].url)}
+                  fallbackSrc="/gandhi_hospital_support_image.png"
                   alt={project.media[activeLightboxIndex].title || "Campaign media"}
-                  onError={(e) => {
-                    e.currentTarget.src = "/gandhi_hospital_support_image.png";
-                  }}
+                  width={1600}
+                  height={1200}
+                  sizes="92vw"
+                  priority
                   className="max-h-[75dvh] max-w-[92vw] w-auto h-auto object-contain rounded-xl sm:rounded-2xl shadow-2xl transition-all select-none border border-white/15"
                 />
 
