@@ -149,6 +149,41 @@ assert(
   'Both lightboxes preload only immediate adjacent (previous/next) full-resolution photos'
 );
 
+console.log('\n--- 5. Testing Campaign Media Log Viewport-Locked Portal Lightbox (/ngo/projects/[id]) ---');
+const projectDetailPath = path.join(__dirname, '..', 'app', 'ngo', 'projects', '[id]', 'page.tsx');
+const projectContent = fs.readFileSync(projectDetailPath, 'utf8');
+
+assert(
+  projectContent.includes('createPortal(') && projectContent.includes('document.body'),
+  'NGO Project detail lightbox renders inside createPortal to document.body'
+);
+assert(
+  projectContent.includes('fixed inset-0 z-[9999] h-dvh w-screen overflow-hidden flex flex-col justify-between bg-black/95'),
+  'NGO Project detail lightbox locks cleanly to fullscreen viewport (fixed inset-0 z-[9999] h-dvh w-screen)'
+);
+assert(
+  projectContent.includes('role="dialog"') && projectContent.includes('data-lightbox-modal="true"'),
+  'NGO Project detail lightbox sets role="dialog" and data-lightbox-modal so global suppression rules never hide the dialog itself'
+);
+assert(
+  projectContent.includes('document.documentElement.setAttribute("data-gallery-lightbox-open", "true")') &&
+  projectContent.includes('document.body.style.overflow = "hidden"'),
+  'NGO Project detail lightbox locks body scroll and hides page-level floating widgets'
+);
+assert(
+  projectContent.includes('max-h-[75dvh] max-w-[92vw]') &&
+  projectContent.includes('w-10 h-10 rounded-full bg-white/15'),
+  'NGO Project detail lightbox constrains centered image and renders high-contrast left/right arrows'
+);
+assert(
+  projectContent.includes('onTouchStart') &&
+  projectContent.includes('onTouchEnd') &&
+  projectContent.includes('ArrowLeft') &&
+  projectContent.includes('ArrowRight') &&
+  projectContent.includes('Escape'),
+  'NGO Project detail lightbox supports touch swipe left/right and ArrowLeft, ArrowRight, Escape keys'
+);
+
 console.log(`\n========================================`);
 console.log(`SUMMARY: ${passedTests}/${totalTests} tests passed`);
 console.log(`========================================\n`);

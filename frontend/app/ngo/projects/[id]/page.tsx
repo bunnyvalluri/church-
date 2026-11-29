@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Heart, Users, ChevronLeft, ChevronRight, Calendar, Loader2, Image as ImageIcon, Maximize2, X } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -64,38 +65,66 @@ export default function NgoProjectDetailPage({
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
   const [activeLightboxIndex, setActiveLightboxIndex] = useState<number | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Keyboard navigation & body scroll lock for lightbox
+  const handlePrevImage = useCallback(() => {
+    setActiveLightboxIndex((prev) =>
+      prev !== null && project?.media && project.media.length > 0
+        ? (prev - 1 + project.media.length) % project.media.length
+        : null
+    );
+  }, [project?.media]);
+
+  const handleNextImage = useCallback(() => {
+    setActiveLightboxIndex((prev) =>
+      prev !== null && project?.media && project.media.length > 0
+        ? (prev + 1) % project.media.length
+        : null
+    );
+  }, [project?.media]);
+
+  // Keyboard navigation, body scroll lock, and floating widget suppression when lightbox is open
   useEffect(() => {
     if (activeLightboxIndex === null) return;
-    const prevOverflow = document.body.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    document.documentElement.setAttribute("data-gallery-lightbox-open", "true");
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setActiveLightboxIndex(null);
       } else if (e.key === "ArrowLeft") {
-        setActiveLightboxIndex((prev) =>
-          prev !== null && project?.media && project.media.length > 0
-            ? (prev - 1 + project.media.length) % project.media.length
-            : null
-        );
+        handlePrevImage();
       } else if (e.key === "ArrowRight") {
-        setActiveLightboxIndex((prev) =>
-          prev !== null && project?.media && project.media.length > 0
-            ? (prev + 1) % project.media.length
-            : null
-        );
+        handleNextImage();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.documentElement.removeAttribute("data-gallery-lightbox-open");
       window.removeEventListener("keydown", handleKeyDown);
     };
+  }, [activeLightboxIndex, handlePrevImage, handleNextImage]);
+
+  // Preload adjacent campaign photos for instant swipe/arrow navigation
+  useEffect(() => {
+    if (activeLightboxIndex === null || !project?.media || project.media.length < 2) return;
+    const nextUrl = project.media[(activeLightboxIndex + 1) % project.media.length]?.url;
+    const prevUrl = project.media[(activeLightboxIndex - 1 + project.media.length) % project.media.length]?.url;
+    [nextUrl, prevUrl].forEach((url) => {
+      if (url && typeof window !== "undefined") {
+        const img = new window.Image();
+        img.src = encodeSrc(url);
+      }
+    });
   }, [activeLightboxIndex, project?.media]);
 
   const ngoT = t?.ngo || {};
@@ -327,10 +356,12 @@ export default function NgoProjectDetailPage({
             
             <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-5">
               {project.media.map((item, idx) => (
-                <div
+                <button
                   key={item.id}
+                  type="button"
                   onClick={() => setActiveLightboxIndex(idx)}
-                  className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-slate-200/90 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 group shadow-md hover:shadow-2xl hover:border-purple-500/50 transition-all duration-300 cursor-pointer"
+                  aria-label={item.title ? `Open ${item.title} in fullscreen viewer` : `Open campaign image ${idx + 1} in fullscreen viewer`}
+                  className="relative aspect-[4/3] w-full text-left rounded-2xl overflow-hidden border border-slate-200/90 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 group shadow-md hover:shadow-2xl hover:border-purple-500/50 transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
                   title="Click to view full image"
                 >
                   {/* Foreground image - fills the frame cleanly with NO black side bars! */}
@@ -343,8 +374,8 @@ export default function NgoProjectDetailPage({
                     }}
                   />
 
-                  {/* Expand icon pill on hover / tap */}
-                  <div className="absolute top-2.5 right-2.5 z-20 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/20 text-white text-[10px] font-semibold flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-lg">
+                  {/* Expand icon pill on hover / subtle cue on touch devices */}
+                  <div className="absolute top-2.5 right-2.5 z-20 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/20 text-white text-[10px] font-semibold flex items-center gap-1 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shadow-lg">
                     <Maximize2 className="w-3 h-3" />
                     <span>Expand</span>
                   </div>
@@ -355,103 +386,138 @@ export default function NgoProjectDetailPage({
                       <p className="text-xs font-semibold text-white truncate drop-shadow-sm">{item.title}</p>
                     </div>
                   )}
-                </div>
+                </button>
               ))}
             </div>
           </div>
         )}
 
-        {/* Fullscreen Interactive Lightbox Modal */}
-        {activeLightboxIndex !== null && project.media && project.media[activeLightboxIndex] && (
-          <div
-            className="fixed inset-0 z-[10005] bg-slate-950/90 backdrop-blur-2xl flex flex-col items-center justify-between p-3 sm:p-6 animate-in fade-in duration-200 overflow-hidden"
-            onClick={() => setActiveLightboxIndex(null)}
-          >
-            {/* Ambient Blurred Backdrop from image itself - eliminates black void */}
-            <img
-              src={encodeSrc(project.media[activeLightboxIndex].url)}
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-cover blur-3xl opacity-35 scale-125 pointer-events-none select-none"
-            />
-            <div className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm pointer-events-none" />
-
-            {/* Top Toolbar */}
+        {/* Fullscreen Viewport-Locked Lightbox Modal via React Portal */}
+        {mounted &&
+          typeof document !== "undefined" &&
+          activeLightboxIndex !== null &&
+          project.media &&
+          project.media[activeLightboxIndex] &&
+          createPortal(
             <div
-              className="w-full flex items-center justify-between text-white z-10 shrink-0"
-              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-label={project.media[activeLightboxIndex].title || "Campaign media lightbox"}
+              data-lightbox-modal="true"
+              className="fixed inset-0 z-[9999] h-dvh w-screen overflow-hidden flex flex-col justify-between bg-black/95 select-none animate-in fade-in duration-200"
+              onClick={() => setActiveLightboxIndex(null)}
             >
-              <div className="text-xs sm:text-sm font-medium text-slate-200">
-                <span className="font-bold text-white">{activeLightboxIndex + 1}</span> of{" "}
-                <span className="text-slate-300">{project.media.length}</span>
-                {project.media[activeLightboxIndex].title && (
-                  <span className="ml-3 hidden sm:inline text-white font-semibold">
-                    • {project.media[activeLightboxIndex].title}
-                  </span>
-                )}
-              </div>
-              <button
-                onClick={() => setActiveLightboxIndex(null)}
-                aria-label="Close image viewer"
-                className="w-11 h-11 rounded-full bg-black/40 hover:bg-black/70 border border-white/25 flex items-center justify-center text-white transition-all cursor-pointer shadow-lg active:scale-95"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Main Image Display with Left/Right Navigation */}
-            <div
-              className="relative flex-1 w-full flex items-center justify-center my-auto p-1 sm:p-4 overflow-hidden z-10"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Previous Button */}
-              {project.media.length > 1 && (
-                <button
-                  onClick={() =>
-                    setActiveLightboxIndex(
-                      (activeLightboxIndex - 1 + project.media.length) % project.media.length
-                    )
-                  }
-                  aria-label="Previous image"
-                  className="absolute left-2 sm:left-4 z-20 w-11 h-11 rounded-full bg-black/50 hover:bg-black/80 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all hover:scale-110 active:scale-95 shadow-xl cursor-pointer"
-                >
-                  <ChevronLeft className="w-6 h-6" />
-                </button>
-              )}
-
-              {/* Full Image */}
+              {/* Ambient Blurred Backdrop from image itself */}
               <img
                 src={encodeSrc(project.media[activeLightboxIndex].url)}
-                alt={project.media[activeLightboxIndex].title || "Campaign media"}
-                className="max-h-[82dvh] max-w-[96vw] w-auto h-auto object-contain rounded-2xl shadow-2xl transition-all select-none border border-white/10"
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover blur-3xl opacity-25 scale-125 pointer-events-none select-none"
               />
+              <div className="absolute inset-0 bg-black/55 pointer-events-none" />
 
-              {/* Next Button */}
-              {project.media.length > 1 && (
+              {/* Pinned Top Bar: Counter + Title + Close Button */}
+              <div
+                className="relative w-full shrink-0 p-4 flex items-center justify-between gap-3 text-white z-20 bg-gradient-to-b from-black/70 to-transparent"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="min-w-0 flex-1 text-xs sm:text-sm font-medium text-slate-200 truncate">
+                  <span className="font-bold text-white">{activeLightboxIndex + 1}</span> of{" "}
+                  <span className="text-slate-300">{project.media.length}</span>
+                  {project.media[activeLightboxIndex].title && (
+                    <span className="ml-2 text-white font-semibold">
+                      • {project.media[activeLightboxIndex].title}
+                    </span>
+                  )}
+                </div>
                 <button
-                  onClick={() =>
-                    setActiveLightboxIndex((activeLightboxIndex + 1) % project.media.length)
-                  }
-                  aria-label="Next image"
-                  className="absolute right-2 sm:right-4 z-20 w-11 h-11 rounded-full bg-black/50 hover:bg-black/80 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all hover:scale-110 active:scale-95 shadow-xl cursor-pointer"
+                  type="button"
+                  onClick={() => setActiveLightboxIndex(null)}
+                  aria-label="Close image viewer"
+                  className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center text-white transition-all cursor-pointer shadow-lg active:scale-95"
                 >
-                  <ChevronRight className="w-6 h-6" />
+                  <X className="w-5 h-5" />
                 </button>
-              )}
-            </div>
+              </div>
 
-            {/* Bottom Caption */}
-            <div
-              className="w-full text-center py-2 text-xs sm:text-sm text-slate-200 z-10 shrink-0"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <p className="font-semibold text-white drop-shadow-md">
-                {project.media[activeLightboxIndex].title}
-              </p>
-              <p className="text-[11px] text-slate-300 mt-0.5">Use Left / Right arrow keys to navigate • Esc to close</p>
-            </div>
-          </div>
-        )}
+              {/* Centered Image Stage with Left/Right Navigation & Touch Swipe */}
+              <div
+                className="relative flex-1 min-h-0 flex items-center justify-center w-full px-2 sm:px-4 z-10 overflow-hidden touch-pan-y"
+                onClick={(e) => e.stopPropagation()}
+                onTouchStart={(e) => {
+                  const touch = e.touches[0];
+                  if (touch) {
+                    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+                  }
+                }}
+                onTouchEnd={(e) => {
+                  const start = touchStartRef.current;
+                  touchStartRef.current = null;
+                  const touch = e.changedTouches[0];
+                  if (!start || !touch || project.media.length < 2) return;
+                  const dx = touch.clientX - start.x;
+                  const dy = touch.clientY - start.y;
+                  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+                    if (dx < 0) {
+                      handleNextImage();
+                    } else {
+                      handlePrevImage();
+                    }
+                  }
+                }}
+              >
+                {/* Previous Button */}
+                {project.media.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={handlePrevImage}
+                    aria-label="Previous image"
+                    className="absolute left-3 z-20 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all hover:scale-105 active:scale-95 shadow-xl cursor-pointer"
+                  >
+                    <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                )}
+
+                {/* Centered Constrained Image */}
+                <img
+                  src={encodeSrc(project.media[activeLightboxIndex].url)}
+                  alt={project.media[activeLightboxIndex].title || "Campaign media"}
+                  onError={(e) => {
+                    e.currentTarget.src = "/gandhi_hospital_support_image.png";
+                  }}
+                  className="max-h-[75dvh] max-w-[92vw] w-auto h-auto object-contain rounded-xl sm:rounded-2xl shadow-2xl transition-all select-none border border-white/15"
+                />
+
+                {/* Next Button */}
+                {project.media.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={handleNextImage}
+                    aria-label="Next image"
+                    className="absolute right-3 z-20 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all hover:scale-105 active:scale-95 shadow-xl cursor-pointer"
+                  >
+                    <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                )}
+              </div>
+
+              {/* Pinned Bottom Bar: Caption & Navigation Hint */}
+              <div
+                className="relative w-full shrink-0 p-4 text-center text-xs sm:text-sm text-slate-200 z-20 bg-gradient-to-t from-black/75 to-transparent"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {project.media[activeLightboxIndex].title && (
+                  <p className="font-semibold text-white drop-shadow-md line-clamp-2">
+                    {project.media[activeLightboxIndex].title}
+                  </p>
+                )}
+                <p className="text-[11px] text-slate-300 mt-1">
+                  Swipe or use Left / Right arrow keys to navigate • Esc to close
+                </p>
+              </div>
+            </div>,
+            document.body
+          )}
 
       </div>
     </div>
