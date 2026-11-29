@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Professional Church Web Application with AI Features",
   "private": true,
+  "license": "MIT",
   "workspaces": [
     "frontend",
     "backend"

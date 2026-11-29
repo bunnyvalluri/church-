@@ -298,4 +298,4 @@ npm run k8s:apply
 ## 📄 License
 
 This project is licensed under the [MIT License](LICENSE).  
-Copyright © 2026 Kingdom of Christ Ministries. All rights reserved.
+Copyright © 2026 Kingdom of Christ Ministries.
