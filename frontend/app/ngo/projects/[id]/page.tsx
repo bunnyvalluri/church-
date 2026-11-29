@@ -404,7 +404,7 @@ export default function NgoProjectDetailPage({
               aria-modal="true"
               aria-label={project.media[activeLightboxIndex].title || "Campaign media lightbox"}
               data-lightbox-modal="true"
-              className="fixed inset-0 z-[9999] h-dvh w-screen overflow-hidden flex flex-col justify-between bg-black/95 select-none animate-in fade-in duration-200"
+              className="fixed inset-0 z-[9999] h-dvh w-screen overflow-hidden flex flex-col justify-between bg-black/95 select-none"
               onClick={() => setActiveLightboxIndex(null)}
             >
               {/* Ambient Blurred Backdrop from image itself */}
@@ -472,7 +472,7 @@ export default function NgoProjectDetailPage({
                     type="button"
                     onClick={handlePrevImage}
                     aria-label="Previous image"
-                    className="absolute left-3 z-20 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all hover:scale-105 active:scale-95 shadow-xl cursor-pointer"
+                    className="absolute left-4 z-20 w-10 h-10 rounded-full bg-white/15 backdrop-blur-md text-white hover:bg-white/25 border border-white/20 flex items-center justify-center transition-all hover:scale-105 active:scale-95 shadow-xl cursor-pointer"
                   >
                     <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
                   </button>
@@ -494,7 +494,7 @@ export default function NgoProjectDetailPage({
                     type="button"
                     onClick={handleNextImage}
                     aria-label="Next image"
-                    className="absolute right-3 z-20 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all hover:scale-105 active:scale-95 shadow-xl cursor-pointer"
+                    className="absolute right-4 z-20 w-10 h-10 rounded-full bg-white/15 backdrop-blur-md text-white hover:bg-white/25 border border-white/20 flex items-center justify-center transition-all hover:scale-105 active:scale-95 shadow-xl cursor-pointer"
                   >
                     <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
                   </button>

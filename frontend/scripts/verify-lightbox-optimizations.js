@@ -172,8 +172,10 @@ assert(
 );
 assert(
   projectContent.includes('max-h-[75dvh] max-w-[92vw]') &&
-  projectContent.includes('w-10 h-10 rounded-full bg-white/15'),
-  'NGO Project detail lightbox constrains centered image and renders high-contrast left/right arrows'
+  projectContent.includes('w-10 h-10 rounded-full bg-white/15 backdrop-blur-md text-white hover:bg-white/25') &&
+  projectContent.includes('left-4') &&
+  projectContent.includes('right-4'),
+  'NGO Project detail lightbox constrains centered image and renders high-contrast left-4/right-4 arrows'
 );
 assert(
   projectContent.includes('onTouchStart') &&
