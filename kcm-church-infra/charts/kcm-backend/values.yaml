@@ -5,7 +5,7 @@ api:
   replicaCount: 2
   image:
     repository: ghcr.io/bunnyvalluri/kcm-backend
-    tag: "f4984514eca97fb402f53d91c7ade31599b4360d"
+    tag: "f6054d8e197ab22efe106bf68ca6071dea38acd1"
     pullPolicy: IfNotPresent
   port: 3001
   resources:
