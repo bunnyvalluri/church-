@@ -235,9 +235,31 @@ export async function middleware(req: NextRequest) {
     return redirectToAuthorizedPortal();
   }
 
-  // If public path, allow through
+  const isPrivatePath =
+    pathname.startsWith('/admin') ||
+    pathname.startsWith('/member') ||
+    pathname.startsWith('/pastor') ||
+    pathname.startsWith('/event-manager') ||
+    pathname.startsWith('/event-management') ||
+    pathname.startsWith('/field-volunteer') ||
+    pathname.startsWith('/portal-select') ||
+    pathname === '/login' ||
+    pathname.startsWith('/login/') ||
+    pathname === '/register' ||
+    pathname.startsWith('/register/') ||
+    pathname.startsWith('/forgot-password') ||
+    pathname.startsWith('/api/');
+
+  const withRobotsHeader = (res: NextResponse): NextResponse => {
+    if (isPrivatePath) {
+      res.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    }
+    return res;
+  };
+
+  // If public path, allow through (applying X-Robots-Tag on /login, /register, and other private paths)
   if (isPublicPath(pathname)) {
-    return NextResponse.next();
+    return withRobotsHeader(NextResponse.next());
   }
 
   // ── Root /pastor redirect ──────────────────────────────────────────────────
@@ -366,25 +388,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  const res = NextResponse.next();
-  const isPrivatePath =
-    pathname.startsWith('/admin') ||
-    pathname.startsWith('/member') ||
-    pathname.startsWith('/pastor') ||
-    pathname.startsWith('/event-manager') ||
-    pathname.startsWith('/event-management') ||
-    pathname.startsWith('/field-volunteer') ||
-    pathname.startsWith('/portal-select') ||
-    pathname.startsWith('/login') ||
-    pathname.startsWith('/register') ||
-    pathname.startsWith('/forgot-password') ||
-    pathname.startsWith('/api/');
-
-  if (isPrivatePath) {
-    res.headers.set('X-Robots-Tag', 'noindex, nofollow');
-  }
-
-  return res;
+  return withRobotsHeader(NextResponse.next());
 }
 
 export const config = {

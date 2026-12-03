@@ -1151,6 +1151,11 @@ export const en: Record<string, any> = {
       "errors": {
         "mismatch": "Passwords do not match.",
         "tooShort": "Password must be at least 8 characters.",
+        "tooLong": "Password cannot exceed 128 characters.",
+        "missingUppercase": "Password must contain at least one uppercase letter.",
+        "missingNumber": "Password must contain at least one number.",
+        "missingSpecial": "Password must contain at least one special character.",
+        "termsRequired": "Please accept the Terms of Service to continue.",
         "emailInUse": "This email is already registered. Try signing in.",
         "weakPassword": "Password is too weak. Please choose a stronger one.",
         "invalidEmail": "Please enter a valid email address.",

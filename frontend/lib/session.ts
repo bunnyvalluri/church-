@@ -21,16 +21,23 @@ import type { UserRole } from '@/prisma/generated/client';
 export const SESSION_COOKIE_NAME = 'kcm_session';
 export const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60; // 7 days
 
-// Resolve secret key from environment with guaranteed fallback
+// Resolve secret key from environment — fail closed in production if SESSION_SECRET is unset
 export function getSessionSecret(): string {
-  const secret =
-    process.env.SESSION_SECRET ||
-    process.env.NEXTAUTH_SECRET ||
-    process.env.JWT_SECRET;
-  if (!secret) {
-    return 'kcm-church-portal-secure-session-auth-key-2026';
+  const secret = process.env.SESSION_SECRET?.trim();
+  if (secret) {
+    return secret;
   }
-  return secret;
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('SESSION_SECRET environment variable must be set in production.');
+  }
+
+  const devFallbackSecret = (process.env.NEXTAUTH_SECRET || process.env.JWT_SECRET)?.trim();
+  if (devFallbackSecret) {
+    return devFallbackSecret;
+  }
+
+  throw new Error('SESSION_SECRET environment variable is not configured.');
 }
 
 // ── Anonymized Hashes for Security Forensics ─────────────────────────────────

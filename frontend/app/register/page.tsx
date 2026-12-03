@@ -4,8 +4,6 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { auth, getFirebaseAuth } from "@/lib/firebase";
 import { Eye, EyeOff, Mail, Lock, User, Phone, ArrowRight, ChevronLeft, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -84,8 +82,12 @@ export default function RegisterPage() {
     const errorMap: Record<string, string> = {
       "passwords-mismatch": registerT.errors.mismatch,
       "password-too-short": registerT.errors.tooShort,
+      "password-too-long": registerT.errors.tooLong,
+      "password-missing-uppercase": registerT.errors.missingUppercase,
+      "password-missing-number": registerT.errors.missingNumber,
+      "password-missing-special": registerT.errors.missingSpecial,
       "invalid-email-format": registerT.errors.invalidEmail,
-      "terms-required": "Please accept the Terms of Service to continue.",
+      "terms-required": registerT.errors.termsRequired,
       "auth/email-already-in-use": registerT.errors.emailInUse,
       "auth/weak-password": registerT.errors.weakPassword,
       "auth/invalid-email": registerT.errors.invalidEmail,
@@ -103,13 +105,21 @@ export default function RegisterPage() {
     const extracted = extractFirebaseCode(errStr);
     if (extracted && errorMap[extracted]) return errorMap[extracted];
     if (errStr.startsWith("auth/")) return registerT.errors.genericFailed;
-    
+
     const msgMap: Record<string, string> = {
       "Passwords do not match.": registerT.errors.mismatch,
+      "Passwords do not match": registerT.errors.mismatch,
       "Password must be at least 8 characters.": registerT.errors.tooShort,
+      "Password must be at least 8 characters long": registerT.errors.tooShort,
+      "Password cannot exceed 128 characters": registerT.errors.tooLong,
+      "Password must contain at least one uppercase letter": registerT.errors.missingUppercase,
+      "Password must contain at least one number": registerT.errors.missingNumber,
+      "Password must contain at least one special character": registerT.errors.missingSpecial,
+      "You must accept the Terms of Service and Privacy Policy to register": registerT.errors.termsRequired,
       "This email is already registered. Try signing in.": registerT.errors.emailInUse,
       "Password is too weak. Please choose a stronger one.": registerT.errors.weakPassword,
       "Please enter a valid email address.": registerT.errors.invalidEmail,
+      "Please enter a valid email address": registerT.errors.invalidEmail,
       "Registration failed. Please try again.": registerT.errors.genericFailed,
     };
 
@@ -133,13 +143,33 @@ export default function RegisterPage() {
       return;
     }
 
-    if (formData.password !== formData.confirmPassword) {
-      setError("passwords-mismatch");
+    if (formData.password.length < 8) {
+      setError("password-too-short");
       return;
     }
 
-    if (formData.password.length < 8) {
-      setError("password-too-short");
+    if (formData.password.length > 128) {
+      setError("password-too-long");
+      return;
+    }
+
+    if (!/[A-Z]/.test(formData.password)) {
+      setError("password-missing-uppercase");
+      return;
+    }
+
+    if (!/[0-9]/.test(formData.password)) {
+      setError("password-missing-number");
+      return;
+    }
+
+    if (!/[^A-Za-z0-9]/.test(formData.password)) {
+      setError("password-missing-special");
+      return;
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      setError("passwords-mismatch");
       return;
     }
 

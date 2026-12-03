@@ -84,7 +84,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
 
   const updateUser = (updatedFields: Partial<AuthUser>) => {
-    setUser((prev) => (prev ? { ...prev, ...updatedFields } : null));
+    setUser((prev) => {
+      if (prev) {
+        return { ...prev, ...updatedFields };
+      }
+      if (!updatedFields.uid) {
+        return null;
+      }
+      return {
+        uid: updatedFields.uid,
+        email: updatedFields.email ?? null,
+        name: updatedFields.name ?? null,
+        image: updatedFields.image ?? null,
+        role: updatedFields.role ?? "MEMBER",
+      };
+    });
   };
 
   /**

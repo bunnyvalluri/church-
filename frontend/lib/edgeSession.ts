@@ -15,14 +15,21 @@ export interface EdgeSessionPayload {
 }
 
 function getSessionSecret(): string {
-  const secret =
-    process.env.SESSION_SECRET ||
-    process.env.NEXTAUTH_SECRET ||
-    process.env.JWT_SECRET;
-  if (!secret) {
-    return 'kcm-church-portal-secure-session-auth-key-2026';
+  const secret = process.env.SESSION_SECRET?.trim();
+  if (secret) {
+    return secret;
   }
-  return secret;
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('SESSION_SECRET environment variable must be set in production.');
+  }
+
+  const devFallbackSecret = (process.env.NEXTAUTH_SECRET || process.env.JWT_SECRET)?.trim();
+  if (devFallbackSecret) {
+    return devFallbackSecret;
+  }
+
+  throw new Error('SESSION_SECRET environment variable is not configured.');
 }
 
 // Convert base64url string to Uint8Array
@@ -58,6 +65,8 @@ function uint8ArrayToBase64Url(bytes: Uint8Array): string {
  * Runs in pure Web Crypto API without Node.js dependencies.
  */
 export async function verifySessionAtEdge(tokenString: string | null | undefined): Promise<EdgeSessionPayload | null> {
+  const sessionSecret = getSessionSecret();
+
   if (!tokenString || typeof tokenString !== 'string') return null;
 
   const parts = tokenString.split('.');
@@ -74,7 +83,7 @@ export async function verifySessionAtEdge(tokenString: string | null | undefined
 
   try {
     const encoder = new TextEncoder();
-    const secretKeyData = encoder.encode(getSessionSecret());
+    const secretKeyData = encoder.encode(sessionSecret);
 
     const cryptoKey = await crypto.subtle.importKey(
       'raw',

@@ -3,7 +3,6 @@
  * Centralized Type Contracts.
  */
 
-export * from '../features/auth/schemas';
 export * from '../features/events/schemas';
 export * from '../features/donations/schemas';
 export * from '../features/sermons/services';

@@ -2,7 +2,6 @@
  * Master barrel export for all KCM Church business feature modules.
  */
 
-export * from './auth';
 export * from './events';
 export * from './donations';
 export * from './sermons';
