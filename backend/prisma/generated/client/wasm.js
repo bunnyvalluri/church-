@@ -133,6 +133,8 @@ exports.Prisma.UserScalarFieldEnum = {
   role: 'role',
   phone: 'phone',
   address: 'address',
+  branch: 'branch',
+  branchId: 'branchId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -233,8 +235,10 @@ exports.Prisma.EventRegistrationScalarFieldEnum = {
   name: 'name',
   email: 'email',
   phone: 'phone',
+  branch: 'branch',
   qrCode: 'qrCode',
   status: 'status',
+  idempotencyKey: 'idempotencyKey',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -365,8 +369,11 @@ exports.Prisma.PrayerRequestScalarFieldEnum = {
   category: 'category',
   urgencyLevel: 'urgencyLevel',
   aiSummary: 'aiSummary',
+  branch: 'branch',
+  pastoralNote: 'pastoralNote',
   isAnonymous: 'isAnonymous',
   status: 'status',
+  idempotencyKey: 'idempotencyKey',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -378,6 +385,7 @@ exports.Prisma.DonationScalarFieldEnum = {
   currency: 'currency',
   purpose: 'purpose',
   purposeId: 'purposeId',
+  branchName: 'branchName',
   branchId: 'branchId',
   sessionId: 'sessionId',
   campaignId: 'campaignId',
@@ -388,6 +396,7 @@ exports.Prisma.DonationScalarFieldEnum = {
   razorpayOrderId: 'razorpayOrderId',
   razorpayPaymentId: 'razorpayPaymentId',
   razorpaySignature: 'razorpaySignature',
+  idempotencyKey: 'idempotencyKey',
   donorName: 'donorName',
   donorEmail: 'donorEmail',
   donorPhone: 'donorPhone',
@@ -408,6 +417,10 @@ exports.Prisma.AnnouncementScalarFieldEnum = {
   title: 'title',
   content: 'content',
   priority: 'priority',
+  branch: 'branch',
+  branchId: 'branchId',
+  authorId: 'authorId',
+  isActive: 'isActive',
   expiresAt: 'expiresAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -531,13 +544,24 @@ exports.Prisma.SmallGroupScalarFieldEnum = {
 
 exports.Prisma.VolunteerScalarFieldEnum = {
   id: 'id',
+  memberId: 'memberId',
   name: 'name',
   email: 'email',
   phone: 'phone',
   ministry: 'ministry',
+  branch: 'branch',
+  branchId: 'branchId',
+  availability: 'availability',
+  skills: 'skills',
+  experience: 'experience',
+  contactMethod: 'contactMethod',
+  applicationType: 'applicationType',
+  reviewNotes: 'reviewNotes',
   status: 'status',
   appliedAt: 'appliedAt',
-  createdAt: 'createdAt'
+  idempotencyKey: 'idempotencyKey',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.BibleStudyScalarFieldEnum = {
@@ -625,11 +649,19 @@ exports.Prisma.NgoMediaScalarFieldEnum = {
 
 exports.Prisma.NgoVolunteerScalarFieldEnum = {
   id: 'id',
+  memberId: 'memberId',
   name: 'name',
   email: 'email',
   phone: 'phone',
+  ministry: 'ministry',
+  branch: 'branch',
+  branchId: 'branchId',
+  availability: 'availability',
+  contactMethod: 'contactMethod',
   skills: 'skills',
+  reviewNotes: 'reviewNotes',
   status: 'status',
+  idempotencyKey: 'idempotencyKey',
   projectId: 'projectId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -643,7 +675,8 @@ exports.Prisma.BranchScalarFieldEnum = {
   serviceHours: 'serviceHours',
   phone: 'phone',
   isActive: 'isActive',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.EventReportScalarFieldEnum = {
@@ -775,12 +808,14 @@ exports.Prisma.DonationFormFieldScalarFieldEnum = {
 exports.Prisma.DonationSessionScalarFieldEnum = {
   id: 'id',
   memberId: 'memberId',
+  branchName: 'branchName',
   branchId: 'branchId',
   purposeId: 'purposeId',
   amount: 'amount',
   currency: 'currency',
   referenceNumber: 'referenceNumber',
   razorpayOrderId: 'razorpayOrderId',
+  idempotencyKey: 'idempotencyKey',
   campaignId: 'campaignId',
   campaignName: 'campaignName',
   donorName: 'donorName',

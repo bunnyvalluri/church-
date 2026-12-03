@@ -27,7 +27,7 @@ export async function completeDonationSession(
     throw new Error(`Associated donation session ${sessionId} not found.`);
   }
 
-  // Idempotency: skip if already completed
+  // Fast-path idempotency check
   if (existingSession.status === 'COMPLETED') {
     const existingDonation = await prisma.donation.findFirst({
       where: { sessionId: existingSession.id },
@@ -39,14 +39,6 @@ export async function completeDonationSession(
       donation: existingDonation,
       receipt: existingDonation?.receipt,
     };
-  }
-
-  // Check duplicate UTR / payment ID
-  const duplicateTx = await prisma.paymentTransaction.findUnique({
-    where: { utr },
-  });
-  if (duplicateTx) {
-    throw new Error(`Duplicate transaction detected for payment ID / UTR: ${utr}`);
   }
 
   // Resolve donor information
@@ -63,13 +55,58 @@ export async function completeDonationSession(
     }
   }
 
-  // Prepare Receipt metadata
-  const receiptNumber = `REC-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`;
+  // Prepare deterministic-safe Verification & Receipt metadata
+  const randSuffix = crypto.randomBytes(3).toString('hex').toUpperCase();
+  const receiptNumber = `KCM-REC-${new Date().getFullYear()}-${randSuffix}`;
   const verificationCode = crypto.randomBytes(16).toString('hex');
   const domain = process.env.NEXTAUTH_URL || 'https://kcmchurch.vercel.app';
 
-  // 2. ATOMIC DATABASE TRANSACTION
-  const { donation, receipt } = await prisma.$transaction(async (tx) => {
+  // 2. ATOMIC DATABASE TRANSACTION with conditional lock against concurrent completions
+  const { donation, receipt, alreadyProcessed } = await prisma.$transaction(async (tx) => {
+    // Atomically claim completion only if session is NOT already COMPLETED
+    const claimed = await tx.donationSession.updateMany({
+      where: {
+        id: existingSession.id,
+        status: { not: 'COMPLETED' },
+      },
+      data: {
+        status: 'COMPLETED',
+        paymentState: 'COMPLETED',
+        updatedAt: new Date(),
+      },
+    });
+
+    if (claimed.count === 0) {
+      const existingDonation = await tx.donation.findFirst({
+        where: { sessionId: existingSession.id },
+        include: { receipt: true },
+      });
+      return {
+        donation: existingDonation,
+        receipt: existingDonation?.receipt ?? null,
+        alreadyProcessed: true,
+      };
+    }
+
+    // Verify duplicate UTR / payment ID inside transaction
+    const existingTx = await tx.paymentTransaction.findUnique({
+      where: { utr },
+    });
+    if (existingTx) {
+      if (existingTx.sessionId === existingSession.id) {
+        const existingDonation = await tx.donation.findFirst({
+          where: { sessionId: existingSession.id },
+          include: { receipt: true },
+        });
+        return {
+          donation: existingDonation,
+          receipt: existingDonation?.receipt ?? null,
+          alreadyProcessed: true,
+        };
+      }
+      throw new Error(`Duplicate transaction detected for payment ID / UTR: ${utr}`);
+    }
+
     // a. Create Payment Transaction Record
     await tx.paymentTransaction.create({
       data: {
@@ -84,16 +121,6 @@ export async function completeDonationSession(
       },
     });
 
-    // b. Update Donation Session Status
-    await tx.donationSession.update({
-      where: { id: existingSession.id },
-      data: {
-        status: 'COMPLETED',
-        paymentState: 'CAPTURED',
-        updatedAt: new Date(),
-      },
-    });
-
     // c. Find or Create Donation Record
     let donationRecord = await tx.donation.findFirst({
       where: { sessionId: existingSession.id },
@@ -104,6 +131,8 @@ export async function completeDonationSession(
         where: { id: donationRecord.id },
         data: {
           status: 'COMPLETED',
+          branchId: donationRecord.branchId || existingSession.branchId,
+          branchName: donationRecord.branchName || existingSession.branch?.name || existingSession.branchName || null,
           razorpayPaymentId: utr,
           razorpaySignature: gatewaySignature || 'signature_verified',
           amountVerified: true,
@@ -121,6 +150,7 @@ export async function completeDonationSession(
           purpose: existingSession.purpose.code,
           purposeId: existingSession.purpose.id,
           branchId: existingSession.branchId,
+          branchName: existingSession.branch?.name || existingSession.branchName || null,
           sessionId: existingSession.id,
           paymentMethod: 'RAZORPAY_UPI',
           razorpayPaymentId: utr,
@@ -141,9 +171,10 @@ export async function completeDonationSession(
     const verifyUrl = `${domain}/give/receipt/${donationRecord.id}?verify=${verificationCode}`;
     const verificationQrBase64 = await QRCode.toDataURL(verifyUrl, { margin: 1, width: 200 });
 
-    // e. Create Receipt Record
-    const receiptRecord = await tx.receipt.create({
-      data: {
+    // e. Create Receipt Record (idempotent upsert by donationId)
+    const receiptRecord = await tx.receipt.upsert({
+      where: { donationId: donationRecord.id },
+      create: {
         receiptNumber,
         donationId: donationRecord.id,
         memberId: existingSession.memberId,
@@ -151,8 +182,10 @@ export async function completeDonationSession(
         amount: existingSession.amount,
         currency: existingSession.currency,
         verificationCode,
+        pdfUrl: `${domain}/api/donations/receipt/${donationRecord.id}`,
         qrCode: verificationQrBase64,
       },
+      update: {},
     });
 
     // f. Create In-App Notification
@@ -186,8 +219,17 @@ export async function completeDonationSession(
       }).catch(() => {});
     }
 
-    return { donation: donationRecord, receipt: receiptRecord };
+    return { donation: donationRecord, receipt: receiptRecord, alreadyProcessed: false };
   });
+
+  if (alreadyProcessed || !donation || !receipt) {
+    return {
+      success: true,
+      alreadyProcessed: true,
+      donation,
+      receipt,
+    };
+  }
 
   // 3. Post-Transaction Actions (Audit Log & Notifications)
   await writeAuditLog({

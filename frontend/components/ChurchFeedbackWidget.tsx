@@ -214,8 +214,9 @@ export default function ChurchFeedbackWidget({ userId, userName }: Props) {
       if (!res.ok) throw new Error("fetch failed");
       const data = await res.json();
       if (data.success) {
+        const payload = data.data ?? data;
         // Detect new entries for live pulse
-        const incoming: FeedbackEntry[] = data.recent || [];
+        const incoming: FeedbackEntry[] = payload.recent || [];
         const freshIds = new Set<string>();
         for (const e of incoming) {
           if (!seenIdsRef.current.has(e.id)) {
@@ -232,8 +233,8 @@ export default function ChurchFeedbackWidget({ userId, userName }: Props) {
           // Initial load — seed seen ids
           for (const e of incoming) seenIdsRef.current.add(e.id);
         }
-        prevTotalRef.current = data.stats?.total ?? 0;
-        setStats(data.stats);
+        prevTotalRef.current = payload.stats?.total ?? 0;
+        setStats(payload.stats);
         setRecentFeed(incoming);
         setLastUpdated(new Date());
       }
@@ -255,6 +256,7 @@ export default function ChurchFeedbackWidget({ userId, userName }: Props) {
   /* ─── Submit ─────────────────────────────────────────── */
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (submitting) return;
     setFormError("");
     if (!rating) return setFormError("Please select a star rating.");
     if (!category) return setFormError("Please choose a category.");

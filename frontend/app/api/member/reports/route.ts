@@ -103,6 +103,12 @@ export async function GET(req: Request) {
 
     return NextResponse.json({
       success: true,
+      data: {
+        reports: sanitizedReports,
+        total,
+        page,
+        limit,
+      },
       reports: sanitizedReports,
       total,
       page,
@@ -111,7 +117,7 @@ export async function GET(req: Request) {
   } catch (err: any) {
     console.error('[API/MEMBER/REPORTS/GET] Error:', err);
     return NextResponse.json(
-      { error: 'Failed to retrieve reports. Please try again.' },
+      { success: false, error: 'Failed to retrieve reports. Please try again.' },
       { status: 500 }
     );
   }
@@ -148,7 +154,7 @@ export async function POST(req: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message || 'Validation failed' },
+        { success: false, error: parsed.error.issues[0]?.message || 'Validation failed' },
         { status: 400 }
       );
     }
@@ -214,6 +220,19 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         success: true,
+        data: {
+          reportId: report.reportId,
+          report: {
+            reportId: report.reportId,
+            category: report.category,
+            severity: report.severity,
+            status: report.status,
+          },
+          correlationId,
+          message: 'Your report has been received by our technical engineering team.',
+          isPotentialDuplicate: !!duplicate,
+          potentialDuplicateReportId: duplicate ? duplicate.reportId : null,
+        },
         reportId: report.reportId,
         report: {
           reportId: report.reportId,
@@ -231,7 +250,7 @@ export async function POST(req: Request) {
   } catch (err: any) {
     console.error('[API/MEMBER/REPORTS/POST] Fatal Error:', err);
     return NextResponse.json(
-      { error: 'An unexpected error occurred while saving your report. Please try again.' },
+      { success: false, error: 'An unexpected error occurred while saving your report. Please try again.' },
       { status: 500 }
     );
   }

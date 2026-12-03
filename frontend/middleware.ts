@@ -29,6 +29,7 @@ const ADMIN_API_PREFIXES = ['/api/admin'];
 const PASTOR_API_PREFIXES = ['/api/pastor'];
 const EVENT_MANAGER_API_PREFIXES = ['/api/event-manager'];
 const FIELD_VOLUNTEER_API_PREFIXES = ['/api/field-volunteer'];
+const MEMBER_API_PREFIXES = ['/api/member'];
 
 // ── Public Paths ─────────────────────────────────────────────────────────────
 const PUBLIC_PATHS = [
@@ -65,6 +66,7 @@ const PUBLIC_PATHS = [
 const WEBHOOK_PREFIXES = [
   '/api/donations/stripe/webhook',
   '/api/payments/webhook',
+  '/api/webhooks/razorpay',
   '/api/webhooks/httpsms',
   '/api/google-event-trigger',
   '/api/donations/test-webhook',
@@ -340,10 +342,26 @@ export async function middleware(req: NextRequest) {
   // ── Guard: /api/field-volunteer/* endpoints ───────────────────────────────────
   if (FIELD_VOLUNTEER_API_PREFIXES.some((p) => pathname.startsWith(p))) {
     if (!isAuthenticated) {
-      return NextResponse.json({ error: 'Authentication required. Please sign in.' }, { status: 401 });
+      return NextResponse.json({ success: false, error: 'Authentication required. Please sign in.' }, { status: 401 });
     }
     if (!isVolunteerRole) {
-      return NextResponse.json({ error: 'Access denied. Volunteer privileges required.' }, { status: 403 });
+      return NextResponse.json({ success: false, error: 'Access denied. Volunteer privileges required.' }, { status: 403 });
+    }
+    return NextResponse.next();
+  }
+
+  // ── Guard: /api/member/* endpoints ────────────────────────────────────────────
+  if (MEMBER_API_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'))) {
+    const authHeader = req.headers.get('authorization') || '';
+    const hasBearerToken = authHeader.startsWith('Bearer ') && authHeader.length > 7;
+    const isDevBypass =
+      process.env.NODE_ENV !== 'production' && Boolean(process.env.NEXT_PUBLIC_DEV_AUTO_LOGIN);
+
+    if (!isAuthenticated && !hasBearerToken && !isDevBypass) {
+      return NextResponse.json(
+        { success: false, error: 'Authentication required. Please sign in.' },
+        { status: 401 }
+      );
     }
     return NextResponse.next();
   }

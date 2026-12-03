@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { getAuthenticatedUser } from '@/lib/authMiddleware';
+import { getAuthenticatedUser, isStaffRole } from '@/lib/authMiddleware';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,7 +9,7 @@ export async function GET(req: Request, { params }: { params: { sessionId: strin
 
   try {
     if (!sessionId) {
-      return NextResponse.json({ error: 'Session ID is required.' }, { status: 400 });
+      return NextResponse.json({ success: false, error: 'Session ID is required.' }, { status: 400 });
     }
 
     const session = await prisma.donationSession.findUnique({
@@ -22,11 +22,22 @@ export async function GET(req: Request, { params }: { params: { sessionId: strin
     });
 
     if (!session) {
-      return NextResponse.json({ error: 'Donation session not found.' }, { status: 404 });
+      return NextResponse.json({ success: false, error: 'Donation session not found.' }, { status: 404 });
+    }
+
+    // Strict ownership verification when donation session belongs to an authenticated member
+    if (session.memberId) {
+      const authUser = await getAuthenticatedUser(req);
+      if (!authUser || (authUser.uid !== session.memberId && !isStaffRole(authUser.role))) {
+        return NextResponse.json(
+          { success: false, error: 'Forbidden: You do not have access to this donation session.' },
+          { status: 403 }
+        );
+      }
     }
 
     const completedDonation = session.donations?.[0] || null;
-    let receiptNumber = null;
+    let receiptNumber: string | null = null;
     if (completedDonation) {
       const receipt = await prisma.receipt.findUnique({
         where: { donationId: completedDonation.id },
@@ -44,10 +55,10 @@ export async function GET(req: Request, { params }: { params: { sessionId: strin
       receiptNumber,
       expiresAt: session.expiresAt,
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[API/DONATIONS/STATUS] Error:', err);
     return NextResponse.json(
-      { error: err.message || 'Internal Server Error' },
+      { success: false, error: (err as Error)?.message || 'Internal Server Error' },
       { status: 500 }
     );
   }

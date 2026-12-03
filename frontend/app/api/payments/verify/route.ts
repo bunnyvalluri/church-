@@ -275,61 +275,36 @@ export async function POST(req: Request) {
 
     // Direct UPI Settlement: If donor confirmed payment or provided UTR
     if (confirmPaid || utr) {
-      const generatedUtr = `UPI_${Date.now()}_${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
-      const finalUtr = utr?.trim() || generatedUtr;
+      // Deterministic UTR fallback anchored to sessionId prevents duplicate records on retry
+      const deterministicUtr = `UPI_${session.id.slice(-8).toUpperCase()}_${session.referenceNumber.slice(-6).toUpperCase()}`;
+      const finalUtr = utr?.trim() || deterministicUtr;
 
-      try {
-        const result = await completeDonationSession(
-          session.id,
-          finalUtr,
-          'UPI_DONOR_CONFIRMED',
-          { source: 'DIRECT_UPI_QR_DONOR_CONFIRMED', ip, utr: finalUtr }
-        );
+      const result = await completeDonationSession(
+        session.id,
+        finalUtr,
+        'UPI_DONOR_CONFIRMED',
+        { source: 'DIRECT_UPI_QR_DONOR_CONFIRMED', ip, utr: finalUtr, idempotencyKey: idempotencyKey || undefined }
+      );
 
-        clearPaymentFailures(ip);
-        await logPaymentEvent(
-          'PAYMENT_VERIFIED',
-          { donationId: result.donation?.id || '', paymentId: finalUtr, method: 'DIRECT_UPI_QR' },
-          ip,
-          session.memberId
-        );
+      clearPaymentFailures(ip);
+      await logPaymentEvent(
+        'PAYMENT_VERIFIED',
+        { donationId: result.donation?.id || '', paymentId: finalUtr, method: 'DIRECT_UPI_QR' },
+        ip,
+        session.memberId
+      );
 
-        const successBody = {
-          success: true,
-          status: 'COMPLETED',
-          message: 'Payment confirmed successfully. Official receipt generated.',
-          donationId: result.donation?.id,
-          receiptNumber: result.receipt?.receiptNumber,
-          alreadyProcessed: result.alreadyProcessed,
-        };
+      const successBody = {
+        success: true,
+        status: 'COMPLETED',
+        message: 'Payment confirmed successfully. Official receipt generated.',
+        donationId: result.donation?.id,
+        receiptNumber: result.receipt?.receiptNumber,
+        alreadyProcessed: result.alreadyProcessed,
+      };
 
-        if (idempotencyKey) idempotencyCache.set(idempotencyKey, { status: 200, body: successBody, ts: Date.now() });
-        return NextResponse.json(successBody, { headers: rateLimitHeaders(ip, RATE_OPTS) });
-      } catch (txErr: any) {
-        // If UTR already existed, retry with unique suffix
-        if (txErr?.message?.includes('Duplicate transaction')) {
-          const uniqueUtr = `${finalUtr}_${Date.now().toString().slice(-4)}`;
-          const result = await completeDonationSession(
-            session.id,
-            uniqueUtr,
-            'UPI_DONOR_CONFIRMED',
-            { source: 'DIRECT_UPI_QR_DONOR_CONFIRMED', ip, utr: uniqueUtr }
-          );
-
-          const successBody = {
-            success: true,
-            status: 'COMPLETED',
-            message: 'Payment confirmed successfully. Official receipt generated.',
-            donationId: result.donation?.id,
-            receiptNumber: result.receipt?.receiptNumber,
-            alreadyProcessed: result.alreadyProcessed,
-          };
-
-          if (idempotencyKey) idempotencyCache.set(idempotencyKey, { status: 200, body: successBody, ts: Date.now() });
-          return NextResponse.json(successBody, { headers: rateLimitHeaders(ip, RATE_OPTS) });
-        }
-        throw txErr;
-      }
+      if (idempotencyKey) idempotencyCache.set(idempotencyKey, { status: 200, body: successBody, ts: Date.now() });
+      return NextResponse.json(successBody, { headers: rateLimitHeaders(ip, RATE_OPTS) });
     }
 
     // If still pending, return HTTP 202 (Accepted / In Progress)

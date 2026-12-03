@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useMemberPortalContext } from "@/components/member/MemberPortalContext";
 import { 
   Building, 
   Smartphone, 
@@ -264,6 +265,7 @@ export default function GiveForm({ initialPurposes = [], initialBranches = [] }:
   const pollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const socketRef = useRef<any>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const portalCtx = useMemberPortalContext();
 
   const scrollToCard = () => {
     if (cardRef.current) {
@@ -360,24 +362,22 @@ export default function GiveForm({ initialPurposes = [], initialBranches = [] }:
         const res = await fetch(`/api/member/profile?userId=${currentUserId}`);
         if (res.ok) {
           const data = await res.json();
-          if (data.success && data.user) {
-            setDonorName(cleanDonorName(data.user.name) || currentUserName);
-            setDonorEmail(data.user.email || currentUserEmail);
-            setDonorPhone(cleanIndianPhone(data.user.phone));
+          const profileUser = data?.data?.user ?? data?.user;
+          if (data.success && profileUser) {
+            setDonorName(cleanDonorName(profileUser.name) || currentUserName);
+            setDonorEmail(profileUser.email || currentUserEmail);
+            setDonorPhone(cleanIndianPhone(profileUser.phone));
 
-            // Auto-select preferred branch if saved in member address
-            if (data.user.address) {
-              const addr = data.user.address.toLowerCase();
-              if (addr.includes("subhash")) {
-                const sub = branches.find((b) => b.name.toLowerCase().includes("subhash"));
-                if (sub) setSelectedBranch(sub.id);
-              } else if (addr.includes("shapur")) {
-                const sh = branches.find((b) => b.name.toLowerCase().includes("shapur"));
-                if (sh) setSelectedBranch(sh.id);
-              } else if (addr.includes("bahadur")) {
-                const ba = branches.find((b) => b.name.toLowerCase().includes("bahadur"));
-                if (ba) setSelectedBranch(ba.id);
-              }
+            const branchHint = (profileUser.branch || profileUser.address || "").toLowerCase();
+            if (branchHint.includes("subhash")) {
+              const sub = branches.find((b) => b.name.toLowerCase().includes("subhash"));
+              if (sub) setSelectedBranch(sub.id);
+            } else if (branchHint.includes("shapur")) {
+              const sh = branches.find((b) => b.name.toLowerCase().includes("shapur"));
+              if (sh) setSelectedBranch(sh.id);
+            } else if (branchHint.includes("bahadur")) {
+              const ba = branches.find((b) => b.name.toLowerCase().includes("bahadur"));
+              if (ba) setSelectedBranch(ba.id);
             }
           }
         }
@@ -395,11 +395,12 @@ export default function GiveForm({ initialPurposes = [], initialBranches = [] }:
     if (!user?.uid) return;
     if (!silent) setHistoryLoading(true);
     try {
-      const res = await fetch(`/api/donations/history?userId=${user.uid}&limit=5`);
+      const res = await fetch(`/api/member/donations?limit=5&t=${Date.now()}`, { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
+        const payload = data?.data ?? data;
         if (data.success) {
-          setHistory(data.donations || []);
+          setHistory(payload.donations || []);
           setLastHistorySynced(new Date());
         }
       }
@@ -630,6 +631,7 @@ export default function GiveForm({ initialPurposes = [], initialBranches = [] }:
         setVerificationLoading(false);
         setVerificationStatus("COMPLETED");
         setPaymentSuccess(true);
+        portalCtx?.refreshNow(true);
         setTimeout(() => {
           window.location.href = `/give/receipt/${result.donationId}`;
         }, 2600);

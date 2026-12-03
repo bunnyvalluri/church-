@@ -3,16 +3,19 @@
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useEffect, useState, useCallback, useRef, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import {
   Calendar, MapPin, Clock, CheckCircle2, UserCheck,
-  Loader2, RefreshCw, Bell, Users, TrendingUp, Activity,
-  Filter, Search, ChevronRight, AlertCircle, Sparkles, X,
-  Church, ExternalLink, Download, Video, Image as ImageIcon,
-  Check, Share2, Compass
+  Loader2, RefreshCw, Users, Activity, TrendingUp,
+  Search, AlertCircle, X, ExternalLink,
+  Download, Video, Image as ImageIcon,
+  Check, Compass
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useMemberRealtime } from "@/hooks/useMemberRealtime";
+import { MemberErrorBoundary } from "@/components/member/MemberErrorBoundary";
+import { MemberListSkeleton, MemberEmptyState } from "@/components/member/MemberSkeletons";
 
 /* ────────────────────────── Types ────────────────────────── */
 interface ChurchEvent {
@@ -23,9 +26,12 @@ interface ChurchEvent {
   time: string;
   location: string;
   category: string;
-  speaker?: string;
+  speaker?: string | null;
   mapsUrl?: string;
   isRecurring?: boolean;
+  remainingSeats?: number | null;
+  registrationLimit?: number | null;
+  branch?: { id: string; name: string } | null;
 }
 
 type FilterTab = "ALL" | "UPCOMING" | "REGISTERED";
@@ -221,25 +227,34 @@ export default function MemberEvents() {
 
   const et = eventsTranslations[language as keyof typeof eventsTranslations] || eventsTranslations.en;
 
-  const [dbEvents, setDbEvents] = useState<ChurchEvent[]>([]);
-  const [registeredIds, setRegisteredIds] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [processingId, setProcessingId] = useState<string | null>(null);
+  const {
+    events: realtimeEvents,
+    registeredEventIds: registeredIds,
+    registrations,
+    loading,
+    syncing: refreshing,
+    lastSyncedAt: lastSynced,
+    activeBranch,
+    setActiveBranch,
+    refreshNow,
+    toggleEventRsvp,
+    isActionPending,
+    showToast,
+  } = useMemberRealtime();
+
+  const dbEvents = realtimeEvents as ChurchEvent[];
   const [filter, setFilter] = useState<FilterTab>("ALL");
-  const [campusFilter, setCampusFilter] = useState<CampusFilter>("ALL");
+  const campusFilter = (
+    activeBranch === "Subhash Nagar" ||
+    activeBranch === "Shapur Nagar" ||
+    activeBranch === "Bahadurpally"
+      ? activeBranch
+      : "ALL"
+  ) as CampusFilter;
+  const setCampusFilter = (next: CampusFilter) => setActiveBranch(next);
+
   const [search, setSearch] = useState("");
-  const [lastSynced, setLastSynced] = useState<Date | null>(null);
-  const [toast, setToast] = useState<{ msg: string; type: "success" | "error" | "info" } | null>(null);
   const [activeCalendarMenu, setActiveCalendarMenu] = useState<string | null>(null);
-
-  const prevIds = useRef<string[]>([]);
-  const interval = useRef<NodeJS.Timeout | null>(null);
-
-  const showToast = (msg: string, type: "success" | "error" | "info" = "info") => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 3500);
-  };
 
   useEffect(() => {
     if (mounted && status === "unauthenticated") router.replace("/login");
@@ -252,84 +267,23 @@ export default function MemberEvents() {
     return () => window.removeEventListener("click", handleClickOutside);
   }, []);
 
-  /* ── Load Events From Server ─────────────────────────────── */
-  const load = useCallback(async (silent = false) => {
-    if (!user?.uid) return;
-    if (!silent) setRefreshing(true);
-    try {
-      const res = await fetch(`/api/member/events?userId=${user.uid}&t=${Date.now()}`);
-      const data = await res.json();
-      if (res.ok && data.success) {
-        const fetchedEvents: ChurchEvent[] = data.events || [];
-        const newIds = fetchedEvents.map((e: ChurchEvent) => e.id);
-        if (prevIds.current.length && newIds.filter((id: string) => !prevIds.current.includes(id)).length) {
-          showToast(et.newEventAlert, "info");
-        }
-        prevIds.current = newIds;
-        setDbEvents(fetchedEvents);
-        setRegisteredIds(data.registeredEventIds || []);
-        setLastSynced(new Date());
-      }
-    } catch {
-      if (!silent) showToast(et.loadError, "error");
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [user?.uid, et.newEventAlert, et.loadError]);
-
-  useEffect(() => {
-    if (status === "authenticated" && user?.uid) {
-      load();
-      interval.current = setInterval(() => load(true), 30000);
-    }
-    return () => {
-      if (interval.current) clearInterval(interval.current);
-    };
-  }, [status, user, load]);
+  const load = async (silent = false) => {
+    await refreshNow(silent);
+    if (!silent) showToast("Events synced!", "info");
+  };
 
   /* ── Events List (Exclusively Real Events From Church Database) ── */
   const allEvents = useMemo(() => {
     return [...dbEvents].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   }, [dbEvents]);
 
-  /* ── RSVP Handler ────────────────────────────────────────── */
+  /* ── Real Optimistic RSVP + Cancel Handler ───────────────── */
   const handleRegister = async (eventId: string) => {
-    setProcessingId(eventId);
-    const wasRegistered = registeredIds.includes(eventId);
-
-    if (wasRegistered) {
-      // Toggle off / cancel
-      setRegisteredIds(prev => prev.filter(id => id !== eventId));
-      showToast(et.unrsvpSuccess, "info");
-      setProcessingId(null);
-      return;
-    }
-
-    // Add optimistic registration
-    setRegisteredIds(prev => [...prev, eventId]);
-
-    try {
-      const res = await fetch("/api/member/events", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: user?.uid, eventId }),
-      });
-      if (res.ok) {
-        showToast(et.successRsvp, "success");
-      } else {
-        setRegisteredIds(prev => prev.filter(id => id !== eventId));
-        showToast(et.failRsvp, "error");
-      }
-    } catch {
-      setRegisteredIds(prev => prev.filter(id => id !== eventId));
-      showToast(et.netError, "error");
-    } finally {
-      setProcessingId(null);
-    }
+    await toggleEventRsvp(eventId);
   };
 
-  const now = new Date();
+  const [nowTs] = useState(() => Date.now());
+  const now = useMemo(() => new Date(nowTs), [nowTs]);
 
   /* ── Filtering Logic ─────────────────────────────────────── */
   const filtered = useMemo(() => {
@@ -340,12 +294,14 @@ export default function MemberEvents() {
       if (filter === "REGISTERED" && !registeredIds.includes(e.id)) return false;
       if (filter === "UPCOMING" && isPast) return false;
 
-      // Campus Filter
+      // Campus Filter (checks canonical Branch relation or location text)
       if (campusFilter !== "ALL") {
+        const branchName = (e.branch?.name || "").toLowerCase();
         const locLower = (e.location || "").toLowerCase();
-        if (campusFilter === "Subhash Nagar" && !locLower.includes("subhash")) return false;
-        if (campusFilter === "Shapur Nagar" && !locLower.includes("shapur")) return false;
-        if (campusFilter === "Bahadurpally" && !locLower.includes("bahadur")) return false;
+        const combined = `${branchName} ${locLower}`;
+        if (campusFilter === "Subhash Nagar" && !combined.includes("subhash")) return false;
+        if (campusFilter === "Shapur Nagar" && !combined.includes("shapur")) return false;
+        if (campusFilter === "Bahadurpally" && !combined.includes("bahadur")) return false;
       }
 
       // Search Query
@@ -373,28 +329,8 @@ export default function MemberEvents() {
   if (status === "unauthenticated" && mounted) return null;
 
   return (
+    <MemberErrorBoundary sectionName="Church Events" onRetry={() => refreshNow(false)}>
     <div className="w-full max-w-5xl xl:max-w-6xl mx-auto px-2 sm:px-4 py-2 sm:py-4 space-y-4 sm:space-y-6">
-      {/* Toast Notification */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className={`fixed bottom-20 left-1/2 -translate-x-1/2 sm:bottom-8 sm:left-auto sm:right-6 sm:translate-x-0 z-[9999] flex items-center gap-3 px-4 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold border max-w-[92vw] sm:max-w-md backdrop-blur-xl transition-all ${
-              toast.type === "success" ? "bg-emerald-600 text-white border-emerald-400/40 shadow-emerald-600/30" :
-              toast.type === "error"   ? "bg-red-600 text-white border-red-400/40 shadow-red-600/30" :
-                                         "bg-indigo-600 text-white border-indigo-400/40 shadow-indigo-600/30"
-            }`}
-          >
-            {toast.type === "success" ? <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-white" /> :
-             toast.type === "error"   ? <AlertCircle className="w-4 h-4 flex-shrink-0 text-white" /> :
-                                        <Bell className="w-4 h-4 flex-shrink-0 text-white" />}
-            <span className="leading-snug whitespace-normal">{toast.msg}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* ── Page Header ────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-gray-900/60 p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-gray-100 dark:border-white/5 shadow-xs">
@@ -729,36 +665,43 @@ export default function MemberEvents() {
                     {/* Action Block */}
                     <div className="flex md:flex-col items-stretch md:items-end justify-between md:justify-center gap-2 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-gray-100 dark:border-white/5 w-full md:w-auto">
                       {!isPast ? (
-                        isRegistered ? (
-                          <button
-                            type="button"
-                            onClick={() => handleRegister(event.id)}
-                            disabled={processingId === event.id}
-                            className="flex items-center justify-center gap-1.5 px-4 py-2.5 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded-2xl text-xs font-black border border-emerald-300 dark:border-emerald-800 transition-all shadow-xs w-full md:w-auto cursor-pointer"
-                            title="Click to cancel registration"
-                          >
-                            {processingId === event.id ? (
-                              <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
-                            ) : (
-                              <UserCheck className="w-4 h-4 text-emerald-600" />
-                            )}
-                            <span>{et.statusRegistered}</span>
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => handleRegister(event.id)}
-                            disabled={processingId === event.id}
-                            className="flex items-center justify-center gap-2 px-5 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-2xl text-xs font-black transition-all shadow-md shadow-purple-500/20 active:scale-95 disabled:opacity-50 w-full md:w-auto cursor-pointer"
-                          >
-                            {processingId === event.id ? (
-                              <Loader2 className="w-4 h-4 animate-spin text-white" />
-                            ) : (
-                              <CheckCircle2 className="w-4 h-4 text-white" />
-                            )}
-                            <span>{et.statusRsvp}</span>
-                          </button>
-                        )
+                        (() => {
+                          const busy = isActionPending(`event:rsvp:${event.id}`);
+                          const regObj = registrations.find((r) => r.eventId === event.id);
+                          const isWaitlisted = regObj?.status === "WAITLISTED";
+                          return isRegistered ? (
+                            <button
+                              type="button"
+                              onClick={() => handleRegister(event.id)}
+                              disabled={busy}
+                              className="flex items-center justify-center gap-1.5 px-4 py-2.5 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded-2xl text-xs font-black border border-emerald-300 dark:border-emerald-800 transition-all shadow-xs w-full md:w-auto cursor-pointer disabled:opacity-60"
+                              title="Click to cancel registration"
+                            >
+                              {busy ? (
+                                <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
+                              ) : (
+                                <UserCheck className="w-4 h-4 text-emerald-600" />
+                              )}
+                              <span>{isWaitlisted ? "Waitlisted (Cancel)" : et.statusRegistered}</span>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleRegister(event.id)}
+                              disabled={busy}
+                              className="flex items-center justify-center gap-2 px-5 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-2xl text-xs font-black transition-all shadow-md shadow-purple-500/20 active:scale-95 disabled:opacity-50 w-full md:w-auto cursor-pointer"
+                            >
+                              {busy ? (
+                                <Loader2 className="w-4 h-4 animate-spin text-white" />
+                              ) : (
+                                <CheckCircle2 className="w-4 h-4 text-white" />
+                              )}
+                              <span>
+                                {event.remainingSeats === 0 ? "Join Waitlist" : et.statusRsvp}
+                              </span>
+                            </button>
+                          );
+                        })()
                       ) : (
                         /* Past Event Engagement: View Highlights & Watch Sermon */
                         <div className="flex flex-col sm:flex-row md:flex-col gap-2 w-full md:w-auto">
@@ -794,5 +737,6 @@ export default function MemberEvents() {
         </div>
       )}
     </div>
+    </MemberErrorBoundary>
   );
 }

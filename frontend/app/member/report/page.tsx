@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useRouter, useSearchParams } from "next/navigation";
+import { MemberErrorBoundary } from "@/components/member/MemberErrorBoundary";
 import {
   AlertTriangle,
   Bug,
@@ -747,7 +748,7 @@ export default function MemberReportPage() {
       const res = await fetch("/api/member/reports?limit=25");
       if (res.ok) {
         const data = await res.json();
-        setReports(data.reports || []);
+        setReports(data.data?.reports || data.reports || []);
       }
     } catch (err) {
       console.error("Failed to load reports:", err);
@@ -837,7 +838,7 @@ export default function MemberReportPage() {
 
         if (uploadRes.ok) {
           const uploadData = await uploadRes.json();
-          finalScreenshotUrl = uploadData.url;
+          finalScreenshotUrl = uploadData.data?.url || uploadData.url;
           setScreenshotUrl(finalScreenshotUrl);
         } else {
           console.warn("Screenshot upload failed, proceeding with report submission.");
@@ -910,6 +911,7 @@ export default function MemberReportPage() {
   };
 
   return (
+    <MemberErrorBoundary sectionName="Problem Report" onRetry={() => fetchMyReports()}>
     <div className="min-h-screen bg-gradient-to-b from-slate-50 via-slate-100/60 to-slate-50 dark:from-slate-950 dark:via-slate-900/80 dark:to-slate-950 text-slate-900 dark:text-slate-100 py-4 sm:py-8 px-3 sm:px-6 lg:px-8 pb-28 sm:pb-32 lg:pb-12 max-w-full overflow-x-hidden">
       <div className="max-w-5xl mx-auto space-y-4 sm:space-y-6">
         
@@ -1749,5 +1751,6 @@ export default function MemberReportPage() {
 
       </div>
     </div>
+    </MemberErrorBoundary>
   );
 }

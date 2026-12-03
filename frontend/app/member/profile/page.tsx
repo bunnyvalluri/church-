@@ -14,6 +14,8 @@ import {
   Sparkles, ExternalLink
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useMemberRealtime } from "@/hooks/useMemberRealtime";
+import { MemberErrorBoundary } from "@/components/member/MemberErrorBoundary";
 
 /* ────────────────────────── Types & Helpers ────────────────────────── */
 interface ProfileSnapshot {
@@ -360,6 +362,16 @@ export default function MemberProfile() {
 
   const pt = profileTranslations[language as keyof typeof profileTranslations] || profileTranslations.en;
 
+  const {
+    profile: realtimeProfile,
+    syncing,
+    lastSyncedAt: lastSynced,
+    isActionPending,
+    updateProfile,
+    refreshNow,
+    showToast,
+  } = useMemberRealtime();
+
   // Form State
   const [name, setName] = useState("");
   const [campus, setCampus] = useState("Subhash Nagar");
@@ -374,39 +386,19 @@ export default function MemberProfile() {
   const [photoUploading, setPhotoUploading] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
-  const [saving, setSaving] = useState(false);
-  const [syncing, setSyncing] = useState(false);
+  const saving = isActionPending("profile:update");
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
-  const [lastSynced, setLastSynced] = useState<Date | null>(null);
   const [hasChanges, setHasChanges] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
-  const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
 
   const original = useRef<ProfileSnapshot>({ name: "", phone: "", address: "", role: "MEMBER", joinedAt: "", image: "" });
-  const syncTimer = useRef<NodeJS.Timeout | null>(null);
   const autoSaveTimer = useRef<NodeJS.Timeout | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const showToast = (msg: string, type: "success" | "error") => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 3500);
-  };
+  const initializedFromServer = useRef(false);
 
   useEffect(() => {
     if (mounted && status === "unauthenticated") router.replace("/login");
   }, [mounted, status, router]);
-
-  // Pre-fill name/image from auth user if state is empty
-  useEffect(() => {
-    if (user) {
-      if (!name && user.name && !original.current.name) {
-        setName(user.name);
-      }
-      if (!image && user.image && !original.current.image) {
-        setImage(user.image);
-      }
-    }
-  }, [user, name, image]);
 
   useEffect(() => {
     const on = () => setIsOnline(true);
@@ -419,102 +411,119 @@ export default function MemberProfile() {
     };
   }, []);
 
-  /* ── Load Profile Data ───────────────────────────────────── */
-  const loadProfile = useCallback(async (silent = false) => {
+  /* ── Sync form fields from SSE/realtime profile when user hasn't dirty-edited ── */
+  useEffect(() => {
+    if (!realtimeProfile) return;
+    if (initializedFromServer.current && hasChanges) return;
+
+    const snap: ProfileSnapshot = {
+      name: realtimeProfile.name || user?.name || "",
+      phone: realtimeProfile.phone || "",
+      address: `${realtimeProfile.branch || "Subhash Nagar"}|${realtimeProfile.address || ""}`,
+      role: realtimeProfile.role || "MEMBER",
+      joinedAt: (user as { createdAt?: string } | null)?.createdAt || "",
+      image: realtimeProfile.image || user?.image || "",
+    };
+
+    setName(snap.name);
+    setPhoneDigits(cleanIndianPhone(snap.phone));
+    setCampus(realtimeProfile.branch && realtimeProfile.branch !== "ALL" ? realtimeProfile.branch : parseCampusAndAddress(realtimeProfile.address).campus);
+    setStreetAddress(realtimeProfile.address || "");
+    setRole(snap.role);
+    setJoinedAt(snap.joinedAt);
+    setImage(snap.image);
+    original.current = snap;
+    setHasChanges(false);
+    initializedFromServer.current = true;
+  }, [realtimeProfile, user, hasChanges]);
+
+  /* ── Load notification preferences once ───────────────────── */
+  useEffect(() => {
     if (!user?.uid) return;
-    if (!silent) setSyncing(true);
-    try {
-      const res = await fetch(`/api/member/profile?userId=${user.uid}&email=${encodeURIComponent(user.email || "")}`);
-      const data = await res.json();
-      if (res.ok && data.success && data.user) {
-        const p = data.user;
-        const snap: ProfileSnapshot = {
-          name: p.name || user?.name || "",
-          phone: p.phone || "",
-          address: p.address || "",
-          role: p.role || "MEMBER",
-          joinedAt: p.createdAt || "",
-          image: p.image || user?.image || "",
-        };
-
-        setName(snap.name);
-        setPhoneDigits(cleanIndianPhone(snap.phone));
-
-        const parsed = parseCampusAndAddress(snap.address);
-        setCampus(parsed.campus);
-        setStreetAddress(parsed.street);
-
-        setRole(snap.role);
-        setJoinedAt(snap.joinedAt);
-        setImage(snap.image);
-        original.current = snap;
-        setHasChanges(false);
-      }
-      setLastSynced(new Date());
-    } catch {
-      if (!silent) showToast(pt.toasts.loadError, "error");
-    } finally {
-      setSyncing(false);
-    }
-  }, [user?.uid, user?.email, user?.name, user?.image, pt.toasts.loadError]);
-
-  /* ── Save Profile Handler ────────────────────────────────── */
-  const handleSave = useCallback(async (e?: React.FormEvent, currentImage?: string) => {
-    if (e) e.preventDefault();
-    if (!user?.uid) return;
-
-    setSaving(true);
-    setSaveState("saving");
-
-    const imageToSave = currentImage !== undefined ? currentImage : image;
-    const formattedAddress = formatCampusAndAddress(campus, streetAddress);
-    const formattedPhone = phoneDigits ? `+91 ${phoneDigits}` : "";
-
-    try {
-      const res = await fetch("/api/member/profile", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userId: user?.uid,
-          email: user?.email,
-          name,
-          phone: formattedPhone,
-          address: formattedAddress,
-          image: imageToSave
-        }),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        original.current = {
-          ...original.current,
-          name,
-          phone: formattedPhone,
-          address: formattedAddress,
-          image: imageToSave
-        };
-        setHasChanges(false);
-        setSaveState("saved");
-        setLastSynced(new Date());
-        showToast(pt.toasts.savedSuccess, "success");
-
-        if (updateUser) {
-          updateUser({ name, image: imageToSave });
+    fetch(`/api/member/notification-preferences?t=${Date.now()}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const pref = d?.data?.preferences || d?.preferences;
+        if (pref) {
+          if (typeof pref.smsEnabled === "boolean") setWhatsappAlerts(pref.smsEnabled);
+          if (typeof pref.sundayService === "boolean") setServiceReminders(pref.sundayService);
         }
-        if (refreshUser) {
-          await refreshUser();
+      })
+      .catch(() => {});
+  }, [user?.uid]);
+
+  const loadProfile = useCallback(
+    async (silent = false) => {
+      initializedFromServer.current = false;
+      await refreshNow(silent);
+      if (!silent) showToast("Profile synced with server.", "info");
+    },
+    [refreshNow, showToast]
+  );
+
+  /* ── Save Profile Handler (Optimistic + Atomic + Double-Submit Safe) ── */
+  const handleSave = useCallback(
+    async (e?: React.FormEvent, currentImage?: string) => {
+      if (e) e.preventDefault();
+      if (!user?.uid || saving) return;
+
+      setSaveState("saving");
+      const imageToSave = currentImage !== undefined ? currentImage : image;
+      const formattedPhone = phoneDigits ? `+91 ${phoneDigits}` : "";
+
+      try {
+        const success = await updateProfile({
+          name: name.trim(),
+          phone: formattedPhone || null,
+          address: streetAddress.trim() || null,
+          branch: campus,
+          image: imageToSave || null,
+        });
+
+        await fetch("/api/member/notification-preferences", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            smsEnabled: whatsappAlerts,
+            sundayService: serviceReminders,
+          }),
+        }).catch(() => {});
+
+        if (success) {
+          original.current = {
+            ...original.current,
+            name: name.trim(),
+            phone: formattedPhone,
+            address: `${campus}|${streetAddress.trim()}`,
+            image: imageToSave,
+          };
+          setHasChanges(false);
+          setSaveState("saved");
+          if (refreshUser) await refreshUser();
+          setTimeout(() => setSaveState("idle"), 2500);
+        } else {
+          setSaveState("error");
+          setTimeout(() => setSaveState("idle"), 3000);
         }
-        setTimeout(() => setSaveState("idle"), 2500);
-      } else {
-        throw new Error(data.error || "Save failed");
+      } catch {
+        setSaveState("error");
+        setTimeout(() => setSaveState("idle"), 3000);
       }
-    } catch (err: any) {
-      setSaveState("error");
-      showToast(err.message || pt.toasts.saveError, "error");
-      setTimeout(() => setSaveState("idle"), 3000);
-    } finally {
-      setSaving(false);
-    }
-  }, [user?.uid, user?.email, name, campus, streetAddress, phoneDigits, image, refreshUser, updateUser, pt.toasts.savedSuccess, pt.toasts.saveError]);
+    },
+    [
+      user?.uid,
+      saving,
+      image,
+      phoneDigits,
+      name,
+      streetAddress,
+      campus,
+      whatsappAlerts,
+      serviceReminders,
+      updateProfile,
+      refreshUser,
+    ]
+  );
 
   /* ── Photo Upload Handler ────────────────────────────────── */
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -527,7 +536,7 @@ export default function MemberProfile() {
       setImage(compressed);
       await handleSave(undefined, compressed);
       showToast(pt.toasts.photoSuccess, "success");
-    } catch (err) {
+    } catch {
       showToast(pt.toasts.photoError, "error");
     } finally {
       setPhotoUploading(false);
@@ -542,21 +551,10 @@ export default function MemberProfile() {
     }
   };
 
+  /* ── Race-Free Change Detection + Debounced Auto-Save (2.5s) ── */
   useEffect(() => {
-    let activeSyncTimer: NodeJS.Timeout | null = null;
-    if (status === "authenticated" && user?.uid) {
-      loadProfile();
-      activeSyncTimer = setInterval(() => loadProfile(true), 60000);
-      syncTimer.current = activeSyncTimer;
-    }
-    return () => {
-      if (activeSyncTimer) clearInterval(activeSyncTimer);
-    };
-  }, [status, user, loadProfile]);
-
-  /* ── Smart Debounced Auto-Save (2.5s) ────────────────────── */
-  useEffect(() => {
-    const currentCombinedAddress = formatCampusAndAddress(campus, streetAddress);
+    if (!initializedFromServer.current) return;
+    const currentCombinedAddress = `${campus}|${streetAddress.trim()}`;
     const currentFormattedPhone = phoneDigits ? `+91 ${phoneDigits}` : "";
 
     const changed =
@@ -567,23 +565,17 @@ export default function MemberProfile() {
 
     setHasChanges(changed);
 
-    if (changed) {
-      if (saveState === "saved") setSaveState("idle");
-
-      // Professional 2.5-second debounce (standard in modern cloud software)
+    if (changed && !saving) {
       const timer = setTimeout(() => {
-        if (isOnline) {
+        if (isOnline && !saving) {
           handleSave();
         }
       }, 2500);
 
       autoSaveTimer.current = timer;
-
-      return () => {
-        clearTimeout(timer);
-      };
+      return () => clearTimeout(timer);
     }
-  }, [name, campus, streetAddress, phoneDigits, image, isOnline, saveState, handleSave]);
+  }, [name, campus, streetAddress, phoneDigits, image, isOnline, saving, handleSave]);
 
   const roleConfig: Record<string, { label: string; color: string; bg: string }> = {
     ADMIN: { label: pt.avatarRole.ADMIN, color: "text-red-700 dark:text-red-300 font-extrabold", bg: "bg-red-50 dark:bg-red-950/60 border-red-200 dark:border-red-800" },
@@ -597,26 +589,8 @@ export default function MemberProfile() {
   if (status === "unauthenticated" && mounted) return null;
 
   return (
+    <MemberErrorBoundary sectionName="Member Profile" onRetry={() => refreshNow(false)}>
     <div className="w-full max-w-6xl mx-auto px-2 sm:px-4 py-2 sm:py-4 space-y-4 sm:space-y-6">
-      {/* Toast Notification Pop-up */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className={`fixed bottom-20 left-1/2 -translate-x-1/2 sm:bottom-8 sm:left-auto sm:right-6 sm:translate-x-0 z-[9999] flex items-center gap-3 px-4 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold border max-w-[92vw] sm:max-w-md backdrop-blur-xl transition-all ${
-              toast.type === "success"
-                ? "bg-emerald-600 text-white border-emerald-400/40 shadow-emerald-600/30"
-                : "bg-red-600 text-white border-red-400/40 shadow-red-600/30"
-            }`}
-          >
-            {toast.type === "success" ? <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-white" /> : <AlertCircle className="w-4 h-4 flex-shrink-0 text-white" />}
-            <span className="leading-snug whitespace-normal">{toast.msg}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* ── Page Header ────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-gray-900/60 p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-gray-100 dark:border-white/5 shadow-xs">
@@ -1144,5 +1118,6 @@ export default function MemberProfile() {
         </motion.div>
       </div>
     </div>
+    </MemberErrorBoundary>
   );
 }

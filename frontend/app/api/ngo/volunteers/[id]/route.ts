@@ -1,7 +1,15 @@
 export const dynamic = 'force-dynamic';
+
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdminOrDev } from '@/lib/authMiddleware';
+import { ok, err, safeJson, handleApiError } from '@/lib/apiResponse';
+import { z } from 'zod';
+
+const NgoVolunteerStatusSchema = z.object({
+  status: z.enum(['PENDING', 'APPROVED', 'REJECTED']),
+  reviewNotes: z.string().trim().max(1000).optional().nullable(),
+});
 
 /**
  * PUT /api/ngo/volunteers/[id]
@@ -15,49 +23,62 @@ export async function PUT(
   if (auth instanceof NextResponse) return auth;
 
   try {
-    const body = await req.json();
-    const { status } = body;
-
-    if (!status || !['PENDING', 'APPROVED', 'REJECTED'].includes(status)) {
-      return NextResponse.json(
-        { error: 'Invalid volunteer status' },
-        { status: 400 }
-      );
+    const rawBody = await safeJson(req);
+    if (!rawBody) {
+      return err('Invalid JSON request body', 400);
     }
 
-    const volunteer = await prisma.ngoVolunteer.update({
-      where: { id: params.id },
-      data: { status },
-      include: {
-        project: { select: { title: true } },
-      },
+    const parsed = NgoVolunteerStatusSchema.parse(rawBody);
+
+    const volunteer = await prisma.$transaction(async (tx) => {
+      const updated = await tx.ngoVolunteer.update({
+        where: { id: params.id },
+        data: {
+          status: parsed.status,
+          ...(parsed.reviewNotes !== undefined ? { reviewNotes: parsed.reviewNotes } : {}),
+        },
+        include: {
+          project: { select: { title: true } },
+        },
+      });
+
+      await tx.auditLog
+        .create({
+          data: {
+            userId: auth.uid,
+            action: 'NGO_VOLUNTEER_STATUS_UPDATED',
+            details: JSON.stringify({ ngoVolunteerId: updated.id, status: parsed.status }),
+          },
+        })
+        .catch(() => {});
+
+      return updated;
     });
 
-    if (status === 'APPROVED' && volunteer.email) {
+    if (parsed.status === 'APPROVED' && volunteer.email) {
       try {
         const { emailService } = await import('@/lib/email');
-        emailService.send({
-          template: 'VOLUNTEER_APPROVAL',
-          to: volunteer.email,
-          data: {
-            email: volunteer.email,
-            firstName: volunteer.name.split(' ')[0],
-            ministry: volunteer.project?.title || 'Community & NGO Outreach',
-            orientationDate: 'Next Sunday Fellowship',
-          },
-        }).catch((err) => console.warn('[NGO/VOLUNTEER/APPROVAL] Email notice:', err?.message));
+        emailService
+          .send({
+            template: 'VOLUNTEER_APPROVAL',
+            to: volunteer.email,
+            data: {
+              email: volunteer.email,
+              firstName: volunteer.name.split(' ')[0],
+              ministry: volunteer.project?.title || volunteer.ministry || 'Community & NGO Outreach',
+              orientationDate: 'Next Sunday Fellowship',
+            },
+          })
+          .catch((e) => console.warn('[NGO/VOLUNTEER/APPROVAL] Email notice:', e?.message));
       } catch {
         /* ignore */
       }
     }
 
-    return NextResponse.json({ success: true, volunteer });
-  } catch (err: any) {
-    console.error('[API/NGO/VOLUNTEERS/ID/PUT] Error:', err);
-    return NextResponse.json(
-      { error: err?.message || 'Database error occurred' },
-      { status: 500 }
-    );
+    return ok({ volunteer }, 200, { volunteer });
+  } catch (error) {
+    console.error('[API/NGO/VOLUNTEERS/ID/PUT] Error:', error);
+    return handleApiError(error, 'Failed to update NGO volunteer status');
   }
 }
 
@@ -77,12 +98,9 @@ export async function DELETE(
       where: { id: params.id },
     });
 
-    return NextResponse.json({ success: true, message: 'Volunteer record deleted' });
-  } catch (err: any) {
-    console.error('[API/NGO/VOLUNTEERS/ID/DELETE] Error:', err);
-    return NextResponse.json(
-      { error: err?.message || 'Database error occurred' },
-      { status: 500 }
-    );
+    return ok({ id: params.id }, 200, { message: 'Volunteer record deleted' });
+  } catch (error) {
+    console.error('[API/NGO/VOLUNTEERS/ID/DELETE] Error:', error);
+    return handleApiError(error, 'Failed to delete NGO volunteer record');
   }
 }

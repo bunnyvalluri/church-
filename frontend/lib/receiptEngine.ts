@@ -110,37 +110,46 @@ export function generateVerificationCode(donationId: string, amount: number): st
  * Idempotent — calling multiple times for same donationId returns same receipt.
  */
 export async function getOrCreateReceipt(input: ReceiptGeneratorInput): Promise<GeneratedReceipt> {
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || 'https://kcmchurch.vercel.app';
+
+  const toGenerated = async (rec: {
+    id: string;
+    receiptNumber: string;
+    verificationCode: string;
+    amount: number;
+    issuedAt: Date;
+    qrCode: string | null;
+  }): Promise<GeneratedReceipt> => {
+    const verificationUrl = `${baseUrl}/verify-receipt/${rec.verificationCode}`;
+    const qrCodeDataUrl =
+      rec.qrCode ||
+      (await QRCode.toDataURL(verificationUrl, {
+        width: 160,
+        margin: 1,
+        errorCorrectionLevel: 'M',
+        color: { dark: '#4F1C91', light: '#FFFFFF' },
+      }));
+
+    return {
+      id: rec.id,
+      receiptNumber: rec.receiptNumber,
+      verificationCode: rec.verificationCode,
+      qrCodeDataUrl,
+      verificationUrl,
+      amount: rec.amount,
+      issuedAt: rec.issuedAt,
+    };
+  };
+
   const existingReceipt = await prisma.receipt.findUnique({
     where: { donationId: input.donationId },
   });
-
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || 'https://kcmchurch.vercel.app';
-
   if (existingReceipt) {
-    const verificationUrl = `${baseUrl}/verify-receipt/${existingReceipt.verificationCode}`;
-    const qrCodeDataUrl = await QRCode.toDataURL(verificationUrl, {
-      width: 160,
-      margin: 1,
-      errorCorrectionLevel: 'M',
-      color: { dark: '#4F1C91', light: '#FFFFFF' },
-    });
-
-    return {
-      id: existingReceipt.id,
-      receiptNumber: existingReceipt.receiptNumber,
-      verificationCode: existingReceipt.verificationCode,
-      qrCodeDataUrl,
-      verificationUrl,
-      amount: existingReceipt.amount,
-      issuedAt: existingReceipt.issuedAt,
-    };
+    return toGenerated(existingReceipt);
   }
 
-  // Generate new receipt details
-  const receiptNumber = await generateNextReceiptNumber();
   const verificationCode = generateVerificationCode(input.donationId, input.amount);
   const verificationUrl = `${baseUrl}/verify-receipt/${verificationCode}`;
-
   const qrCodeDataUrl = await QRCode.toDataURL(verificationUrl, {
     width: 160,
     margin: 1,
@@ -148,29 +157,60 @@ export async function getOrCreateReceipt(input: ReceiptGeneratorInput): Promise<
     color: { dark: '#4F1C91', light: '#FFFFFF' },
   });
 
-  const receipt = await prisma.receipt.create({
-    data: {
-      receiptNumber,
-      donationId: input.donationId,
-      referenceNumber: input.razorpayOrderId || input.razorpayPaymentId || null,
-      amount: input.amount,
-      currency: input.currency || 'INR',
-      verificationCode,
-      qrCode: qrCodeDataUrl,
-      pdfUrl: `${baseUrl}/api/donations/receipt/${input.donationId}`,
-      issuedAt: input.issuedAt || new Date(),
-    },
-  });
+  // Concurrency-safe creation inside transaction with unique collision retry
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const year = new Date().getFullYear();
+    const baseNum = await generateNextReceiptNumber();
+    const receiptNumber =
+      attempt === 0
+        ? baseNum
+        : `KCM-REC-${year}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 
-  return {
-    id: receipt.id,
-    receiptNumber: receipt.receiptNumber,
-    verificationCode: receipt.verificationCode,
-    qrCodeDataUrl,
-    verificationUrl,
-    amount: receipt.amount,
-    issuedAt: receipt.issuedAt,
-  };
+    try {
+      const receipt = await prisma.$transaction(async (tx) => {
+        const dup = await tx.receipt.findUnique({
+          where: { donationId: input.donationId },
+        });
+        if (dup) return dup;
+
+        const donationRow = await tx.donation.findUnique({
+          where: { id: input.donationId },
+          select: { userId: true },
+        });
+
+        return tx.receipt.create({
+          data: {
+            receiptNumber,
+            donationId: input.donationId,
+            memberId: donationRow?.userId ?? null,
+            referenceNumber: input.razorpayOrderId || input.razorpayPaymentId || null,
+            amount: input.amount,
+            currency: input.currency || 'INR',
+            verificationCode,
+            qrCode: qrCodeDataUrl,
+            pdfUrl: `${baseUrl}/api/donations/receipt/${input.donationId}`,
+            issuedAt: input.issuedAt || new Date(),
+          },
+        });
+      });
+
+      return toGenerated(receipt);
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code;
+      if (code === 'P2002') {
+        const existingConcurrent = await prisma.receipt.findUnique({
+          where: { donationId: input.donationId },
+        });
+        if (existingConcurrent) {
+          return toGenerated(existingConcurrent);
+        }
+        continue; // Retry with unique receipt number
+      }
+      throw err;
+    }
+  }
+
+  throw new Error('Failed to issue unique receipt after retries');
 }
 
 // ─── Church SVG Logo ──────────────────────────────────────────────────────────

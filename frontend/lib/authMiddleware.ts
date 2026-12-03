@@ -29,11 +29,28 @@ export interface AuthenticatedUser {
   uid: string;
   email: string;
   name?: string;
-  role: 'SUPER_ADMIN' | 'ADMIN' | 'PASTOR' | 'MEMBER' | 'EVENT_MANAGER' | 'FIELD_VOLUNTEER' | 'NGO_ADMIN';
+  role:
+    | 'SUPER_ADMIN'
+    | 'ADMIN'
+    | 'PASTOR'
+    | 'MEMBER'
+    | 'EVENT_MANAGER'
+    | 'FIELD_VOLUNTEER'
+    | 'NGO_ADMIN'
+    | 'BRANCH_MANAGER'
+    | 'MEDIA_TEAM';
 }
 
 type AdminRole = 'SUPER_ADMIN' | 'ADMIN';
 type StaffRole = 'SUPER_ADMIN' | 'ADMIN' | 'PASTOR';
+
+export function isStaffRole(role: string | undefined | null): boolean {
+  return role === 'PASTOR' || role === 'ADMIN' || role === 'SUPER_ADMIN';
+}
+
+export function isAdminRole(role: string | undefined | null): boolean {
+  return role === 'ADMIN' || role === 'SUPER_ADMIN';
+}
 
 // ── Internal: Extract Bearer token from request ────────────────────────────────
 function extractToken(req: Request): string | null {
@@ -145,7 +162,7 @@ export async function requireAuth(req: Request): Promise<AuthenticatedUser | Nex
   const user = await getAuthenticatedUser(req);
   if (!user) {
     return NextResponse.json(
-      { error: 'Authentication required. Please sign in.' },
+      { success: false, error: 'Authentication required. Please sign in.' },
       { status: 401 }
     );
   }
@@ -162,7 +179,7 @@ export async function requireAdmin(req: Request): Promise<AuthenticatedUser | Ne
 
   if (!user) {
     return NextResponse.json(
-      { error: 'Authentication required. Please sign in.' },
+      { success: false, error: 'Authentication required. Please sign in.' },
       { status: 401 }
     );
   }
@@ -170,7 +187,7 @@ export async function requireAdmin(req: Request): Promise<AuthenticatedUser | Ne
   const adminRoles: AdminRole[] = ['ADMIN', 'SUPER_ADMIN'];
   if (!adminRoles.includes(user.role as AdminRole)) {
     return NextResponse.json(
-      { error: 'Access denied. Admin privileges required.' },
+      { success: false, error: 'Access denied. Admin privileges required.' },
       { status: 403 }
     );
   }
@@ -188,7 +205,7 @@ export async function requireStaff(req: Request): Promise<AuthenticatedUser | Ne
 
   if (!user) {
     return NextResponse.json(
-      { error: 'Authentication required. Please sign in.' },
+      { success: false, error: 'Authentication required. Please sign in.' },
       { status: 401 }
     );
   }
@@ -196,7 +213,7 @@ export async function requireStaff(req: Request): Promise<AuthenticatedUser | Ne
   const staffRoles: StaffRole[] = ['PASTOR', 'ADMIN', 'SUPER_ADMIN'];
   if (!staffRoles.includes(user.role as StaffRole)) {
     return NextResponse.json(
-      { error: 'Access denied. Staff privileges required.' },
+      { success: false, error: 'Access denied. Staff privileges required.' },
       { status: 403 }
     );
   }

@@ -8,12 +8,17 @@ import {
   Briefcase, Send, Loader2, Check, Bell, Users, Gift, Lock, Info,
   Music, Tv, Heart, Star, Megaphone, Settings, Compass, ClipboardList,
   AlertCircle, CheckCircle2, MapPin, Phone, MessageSquare, Clock,
-  Calendar, ShieldCheck, Sparkles, X, ChevronRight, HelpCircle, PhoneCall
+  Calendar, ShieldCheck, Sparkles, X, ChevronRight, HelpCircle, PhoneCall,
+  Trash2, RefreshCw
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useMemberRealtime, type MemberVolunteerItem } from "@/hooks/useMemberRealtime";
+import { MemberErrorBoundary } from "@/components/member/MemberErrorBoundary";
+import { MemberListSkeleton, MemberEmptyState } from "@/components/member/MemberSkeletons";
 
 interface VolunteerApplication {
   id: string;
+  type: "MINISTRY" | "NGO";
   ministryId: string;
   ministryName: string;
   campus: string;
@@ -21,8 +26,10 @@ interface VolunteerApplication {
   skills: string;
   phone: string;
   contactMethod: string;
-  status: "Pending" | "Approved";
+  reviewNotes?: string | null;
+  status: "PENDING" | "APPROVED" | "ACTIVE" | "REJECTED";
   appliedAt: string;
+  optimistic?: boolean;
 }
 
 const MINISTRIES = [
@@ -341,12 +348,25 @@ export default function MemberVolunteer() {
 
   const vt = volunteerTranslations[language as keyof typeof volunteerTranslations] || volunteerTranslations.en;
 
+  const {
+    volunteers: realtimeVolunteers,
+    profile: realtimeProfile,
+    loading: initialLoading,
+    syncing,
+    isActionPending,
+    submitVolunteer,
+    withdrawVolunteer,
+    refreshNow,
+    showToast,
+  } = useMemberRealtime();
+
   // View & Filter states
   const [activeTab, setActiveTab] = useState<"ALL" | "URGENT" | "MY_APPS">("ALL");
   const [selected, setSelected] = useState<string | null>(null);
+  const [applicationTrack, setApplicationTrack] = useState<"MINISTRY" | "NGO">("MINISTRY");
 
   // Form Fields
-  const [campus, setCampus] = useState("Subhash Nagar (Main Branch)");
+  const [campus, setCampus] = useState("Subhash Nagar");
   const [phone, setPhone] = useState("");
   const [contactMethod, setContactMethod] = useState<"WhatsApp" | "Call" | "Email">("WhatsApp");
   const [availability, setAvailability] = useState<string[]>([vt.availSunday]);
@@ -354,50 +374,70 @@ export default function MemberVolunteer() {
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
   // State & Feedback
-  const [loading, setLoading] = useState(false);
+  const submitting = isActionPending("volunteer:create");
   const [submitted, setSubmitted] = useState(false);
   const [lastSubmittedApp, setLastSubmittedApp] = useState<VolunteerApplication | null>(null);
-  const [myApplications, setMyApplications] = useState<VolunteerApplication[]>([]);
-  const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
 
   const formRef = useRef<HTMLDivElement>(null);
 
-  // Load existing user info & stored volunteer applications
+  const myApplications: VolunteerApplication[] = useMemo(() => {
+    return (realtimeVolunteers || []).map((v: MemberVolunteerItem) => {
+      const matchedMinistry = MINISTRIES.find((m) => {
+        const engName = volunteerTranslations.en.ministries[m.id as keyof typeof volunteerTranslations.en.ministries]?.name;
+        return (
+          v.ministry.toLowerCase().includes(m.id.toLowerCase()) ||
+          (engName && v.ministry.toLowerCase().includes(engName.toLowerCase().split(" ")[0]))
+        );
+      });
+      return {
+        id: v.id,
+        type: v.type,
+        ministryId: matchedMinistry?.id || (v.type === "NGO" ? "OUTREACH" : "WORSHIP"),
+        ministryName: v.ministry,
+        campus: v.branch || "Subhash Nagar",
+        availability: v.availability?.length ? v.availability : ["Sunday Services"],
+        skills: v.skills || "",
+        phone: v.phone || "",
+        contactMethod: v.contactMethod || "WhatsApp",
+        reviewNotes: v.reviewNotes,
+        status: v.status,
+        appliedAt: new Date(v.createdAt || v.appliedAt).toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        }),
+        optimistic: v.optimistic,
+      };
+    });
+  }, [realtimeVolunteers]);
+
   useEffect(() => {
     if (mounted && status === "unauthenticated") {
       router.replace("/login");
       return;
     }
-    if ((user as any)?.phone) {
-      setPhone((user as any).phone);
+    const profilePhone = realtimeProfile?.phone || (user as { phone?: string } | null)?.phone;
+    if (profilePhone && !phone) {
+      setPhone(profilePhone);
     }
-    // Load local persisted applications for this user
-    if (typeof window !== "undefined") {
-      const storageKey = `kcm_volunteers_${user?.email || "member"}`;
-      try {
-        const saved = localStorage.getItem(storageKey);
-        if (saved) {
-          setMyApplications(JSON.parse(saved));
-        }
-      } catch {
-        // Ignore JSON error
-      }
+    if (realtimeProfile?.branch && realtimeProfile.branch !== "ALL") {
+      setCampus(realtimeProfile.branch);
     }
-  }, [mounted, status, router, user]);
+  }, [mounted, status, router, user, realtimeProfile, phone]);
 
   // Smooth scroll to form on mobile when ministry is selected
   useEffect(() => {
     if (selected && typeof window !== "undefined") {
+      if (selected === "OUTREACH") {
+        setApplicationTrack("NGO");
+      } else {
+        setApplicationTrack("MINISTRY");
+      }
       setTimeout(() => {
         formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 150);
     }
   }, [selected]);
-
-  const showToast = (msg: string, type: "success" | "error") => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 4000);
-  };
 
   const selectedData = MINISTRIES.find(m => m.id === selected);
   const selectedDetails = selected ? vt.ministries[selected as keyof typeof vt.ministries] : null;
@@ -425,58 +465,40 @@ export default function MemberVolunteer() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selected || !selectedDetails) return;
-    setLoading(true);
+    if (!selected || !selectedDetails || submitting) return;
 
     const targetMinistryName = selectedDetails.name;
-    const applicationRecord: VolunteerApplication = {
-      id: `vol-${Date.now()}`,
-      ministryId: selected,
-      ministryName: targetMinistryName,
-      campus,
+    const normalizedBranch = campus.replace(/\s*\(.*?\)/g, "").trim() || "Subhash Nagar";
+
+    const ok = await submitVolunteer({
+      type: applicationTrack,
+      ministry: targetMinistryName,
+      branch: normalizedBranch,
+      phone: phone.trim(),
       availability,
-      skills,
-      phone: phone || (user as any)?.phone || "Not specified",
+      skills: skills.trim(),
       contactMethod,
-      status: "Pending",
-      appliedAt: new Date().toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }),
-    };
+    });
 
-    try {
-      // 1. Submit to Pastor Volunteer API
-      await fetch("/api/pastor/volunteers", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: user?.name || "Church Member",
-          email: user?.email || "member@kcmchurch.org",
-          phone: phone || (user as any)?.phone || null,
-          ministry: `${targetMinistryName} — ${campus}`,
-          status: "Pending",
-          appliedAt: new Date().toISOString().slice(0, 10),
+    if (ok) {
+      setLastSubmittedApp({
+        id: `app_${Date.now()}`,
+        type: applicationTrack,
+        ministryId: selected,
+        ministryName: targetMinistryName,
+        campus: normalizedBranch,
+        availability,
+        skills: skills.trim(),
+        phone: phone.trim(),
+        contactMethod,
+        status: "PENDING",
+        appliedAt: new Date().toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
         }),
-      }).catch(() => {});
-
-      // 2. Also persist in local applications state for immediate member visibility
-      const updatedList = [applicationRecord, ...myApplications.filter(a => a.ministryId !== selected)];
-      setMyApplications(updatedList);
-      setLastSubmittedApp(applicationRecord);
-
-      if (typeof window !== "undefined") {
-        const storageKey = `kcm_volunteers_${user?.email || "member"}`;
-        localStorage.setItem(storageKey, JSON.stringify(updatedList));
-      }
-
+      });
       setSubmitted(true);
-      showToast(vt.toastSuccess, "success");
-    } catch (err: any) {
-      showToast(err.message || vt.toastFail, "error");
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -493,31 +515,8 @@ export default function MemberVolunteer() {
   if (status === "unauthenticated" && mounted) return null;
 
   return (
+    <MemberErrorBoundary sectionName="Volunteer Portal" onRetry={() => refreshNow(false)}>
     <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-6 space-y-6 pb-28 sm:pb-32 lg:pb-12 animate-in fade-in duration-300">
-      {/* Floating Bottom Toast */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className={`fixed bottom-24 sm:bottom-8 left-1/2 -translate-x-1/2 sm:left-auto sm:right-6 sm:translate-x-0 z-[9999] flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold border max-w-[92vw] sm:max-w-md backdrop-blur-xl transition-all ${
-              toast.type === "success"
-                ? "bg-emerald-600 text-white border-emerald-400/40 shadow-emerald-600/30"
-                : "bg-rose-600 text-white border-rose-400/40 shadow-rose-600/30"
-            }`}
-          >
-            {toast.type === "success" ? (
-              <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-white" />
-            ) : (
-              <AlertCircle className="w-4 h-4 flex-shrink-0 text-white" />
-            )}
-            <span className="leading-snug whitespace-normal">{toast.msg}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* HEADER SECTION */}
       <div className="relative overflow-hidden p-5 sm:p-8 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm">
         <div className="absolute right-0 top-0 w-64 h-64 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
@@ -589,64 +588,89 @@ export default function MemberVolunteer() {
       {/* ── MY APPLICATIONS VIEW ─────────────────────────────────────────── */}
       {activeTab === "MY_APPS" ? (
         <div className="space-y-4">
-          <div className="flex items-center justify-between px-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
             <h2 className="text-xs font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest">
               {vt.tabMyApps}
             </h2>
-            <button
-              type="button"
-              onClick={() => setActiveTab("ALL")}
-              className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
-            >
-              Browse All Ministries →
-            </button>
-          </div>
-
-          {myApplications.length === 0 ? (
-            <div className="text-center py-12 px-4 bg-white dark:bg-gray-900 rounded-3xl border border-dashed border-gray-200 dark:border-gray-800 shadow-sm">
-              <ClipboardList className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
-              <h3 className="font-extrabold text-sm sm:text-base text-gray-900 dark:text-white">
-                {vt.noApplications}
-              </h3>
-              <p className="text-xs text-gray-400 dark:text-gray-500 mt-1 max-w-sm mx-auto">
-                {vt.noApplicationsDesc}
-              </p>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => refreshNow(false)}
+                disabled={syncing}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-gray-100 dark:bg-gray-800 text-xs font-bold text-gray-700 dark:text-gray-200 hover:bg-purple-50 dark:hover:bg-purple-950/40 cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`} />
+                <span>Sync</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setActiveTab("ALL")}
-                className="mt-4 px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-md active:scale-95 cursor-pointer"
+                className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
               >
-                Apply for Ministry
+                Browse All Ministries →
               </button>
             </div>
+          </div>
+
+          {initialLoading ? (
+            <MemberListSkeleton count={2} />
+          ) : myApplications.length === 0 ? (
+            <MemberEmptyState
+              icon={<ClipboardList className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />}
+              title={vt.noApplications}
+              description={vt.noApplicationsDesc}
+              action={
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("ALL")}
+                  className="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-md active:scale-95 cursor-pointer"
+                >
+                  Apply for Ministry
+                </button>
+              }
+            />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {myApplications.map(app => {
                 const ministryObj = MINISTRIES.find(m => m.id === app.ministryId);
                 const Icon = ministryObj?.icon || Gift;
+                const withdrawing = isActionPending(`volunteer:delete:${app.id}`);
+                const statusBadgeStyle =
+                  app.status === "APPROVED" || app.status === "ACTIVE"
+                    ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800"
+                    : app.status === "REJECTED"
+                    ? "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border-rose-300 dark:border-rose-800"
+                    : "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border-amber-300 dark:border-amber-800";
+
                 return (
                   <div
                     key={app.id}
-                    className="p-5 rounded-3xl bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800 shadow-md flex flex-col justify-between"
+                    className={`p-5 rounded-3xl bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800 shadow-md flex flex-col justify-between ${
+                      app.optimistic ? "opacity-80" : ""
+                    }`}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-3">
-                        <div className="flex items-center gap-2.5">
-                          <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${ministryObj?.gradient || "from-indigo-500 to-purple-600"} flex items-center justify-center text-white shadow-xs`}>
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${ministryObj?.gradient || "from-indigo-500 to-purple-600"} flex items-center justify-center text-white shadow-xs shrink-0`}>
                             <Icon className="w-5 h-5" />
                           </div>
-                          <div>
-                            <h4 className="font-black text-gray-900 dark:text-white text-sm sm:text-base">
+                          <div className="min-w-0">
+                            <h4 className="font-black text-gray-900 dark:text-white text-sm sm:text-base truncate">
                               {app.ministryName}
                             </h4>
-                            <p className="text-[11px] text-gray-400 font-semibold">
-                              {vt.campusLabel}: {app.campus}
+                            <p className="text-[11px] text-gray-400 font-semibold truncate">
+                              {vt.campusLabel}: {app.campus} • {app.type}
                             </p>
                           </div>
                         </div>
-                        <span className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300 dark:border-amber-800 flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
-                          {vt.appStatusPending}
+                        <span className={`px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-full border flex items-center gap-1 shrink-0 ${statusBadgeStyle}`}>
+                          {app.status === "APPROVED" || app.status === "ACTIVE" ? (
+                            <CheckCircle2 className="w-3 h-3" />
+                          ) : (
+                            <Clock className="w-3 h-3" />
+                          )}
+                          {app.status}
                         </span>
                       </div>
 
@@ -654,6 +678,13 @@ export default function MemberVolunteer() {
                         <p className="text-xs text-gray-600 dark:text-gray-300 line-clamp-2 bg-gray-50 dark:bg-gray-800/60 p-2.5 rounded-xl border border-gray-100 dark:border-gray-800 mb-3 font-medium">
                           &ldquo;{app.skills}&rdquo;
                         </p>
+                      )}
+
+                      {app.reviewNotes && (
+                        <div className="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200/70 dark:border-purple-900/50 text-[11px] text-purple-800 dark:text-purple-200 mb-3">
+                          <span className="font-extrabold">Coordinator Note: </span>
+                          {app.reviewNotes}
+                        </div>
                       )}
 
                       <div className="flex flex-wrap gap-1 mb-2">
@@ -668,9 +699,22 @@ export default function MemberVolunteer() {
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-gray-100 dark:border-gray-800 text-[10px] text-gray-400 font-semibold flex items-center justify-between">
+                    <div className="pt-3 border-t border-gray-100 dark:border-gray-800 text-[10px] text-gray-400 font-semibold flex items-center justify-between gap-2">
                       <span>{vt.appliedOn} {app.appliedAt}</span>
-                      <span className="text-indigo-600 dark:text-indigo-400 font-bold">Contact via {app.contactMethod}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-indigo-600 dark:text-indigo-400 font-bold">Contact via {app.contactMethod}</span>
+                        {!app.optimistic && (
+                          <button
+                            type="button"
+                            onClick={() => withdrawVolunteer(app.id, app.type)}
+                            disabled={withdrawing}
+                            title="Withdraw application"
+                            className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors disabled:opacity-50 cursor-pointer"
+                          >
+                            {withdrawing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 );
@@ -1030,10 +1074,10 @@ export default function MemberVolunteer() {
                     {/* Submit Button */}
                     <button
                       type="submit"
-                      disabled={loading || !skills.trim() || !phone.trim()}
+                      disabled={submitting || !skills.trim() || !phone.trim()}
                       className="w-full py-3.5 bg-gradient-to-r from-indigo-600 via-purple-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white rounded-2xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/25 transition-all active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
-                      {loading ? (
+                      {submitting ? (
                         <>
                           <Loader2 className="w-4.5 h-4.5 animate-spin" />
                           <span>{vt.btnSubmitting}</span>
@@ -1096,5 +1140,6 @@ export default function MemberVolunteer() {
         </div>
       </div>
     </div>
+    </MemberErrorBoundary>
   );
 }

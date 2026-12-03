@@ -20,11 +20,17 @@ model User {
   role               UserRole            @default(MEMBER)
   phone              String?
   address            String?
+  branch             String?
+  branchId           String?             @map("branch_id")
+  branchRef          Branch?             @relation("MemberBranch", fields: [branchId], references: [id], onDelete: SetNull)
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
   donations          Donation[]
   eventRegistrations EventRegistration[]
   prayerRequests     PrayerRequest[]
+  volunteers         Volunteer[]
+  ngoVolunteers      NgoVolunteer[]
+  announcements      Announcement[]      @relation("AnnouncementAuthor")
   testimonials       Testimonial[]
   eventReports       EventReport[]
   mediaReports       MediaReport[]
@@ -47,6 +53,8 @@ model User {
   sessions           Session[]
   issueReports       IssueReport[]
 
+  @@index([branch])
+  @@index([branchId])
   @@map("members")
 }
 
@@ -127,6 +135,7 @@ model Event {
 
   @@index([branchId])
   @@index([createdById])
+  @@index([isDeleted, isPublished, date])
   @@map("events")
 }
 
@@ -171,21 +180,26 @@ model EventVideo {
 }
 
 model EventRegistration {
-  id        String            @id @default(cuid())
-  userId    String?           @map("user_id") // Nullable for guest registrations
-  eventId   String            @map("event_id")
-  name      String            // Registrant name
-  email     String            // Registrant email
-  phone     String?           // Registrant phone
-  qrCode    String?           @map("qr_code") // QR ticket contents
-  status    String            @default("REGISTERED") // REGISTERED, CANCELLED, WAITLISTED
-  createdAt DateTime          @default(now()) @map("created_at")
-  updatedAt DateTime          @updatedAt @map("updated_at")
-  event     Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  user      User?             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  attendance EventAttendance[]
+  id             String            @id @default(cuid())
+  userId         String?           @map("user_id") // Nullable for guest registrations
+  eventId        String            @map("event_id")
+  name           String            // Registrant name
+  email          String            // Registrant email
+  phone          String?           // Registrant phone
+  branch         String?
+  qrCode         String?           @map("qr_code") // QR ticket contents
+  status         String            @default("REGISTERED") // REGISTERED, CANCELLED, WAITLISTED
+  idempotencyKey String?           @unique @map("idempotency_key")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+  event          Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user           User?             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attendance     EventAttendance[]
 
   @@unique([userId, eventId])
+  @@index([userId, createdAt])
+  @@index([eventId, status])
+  @@index([branch])
   @@map("event_registrations")
 }
 
@@ -376,20 +390,26 @@ model SermonBookmark {
 }
 
 model PrayerRequest {
-  id           String         @id @default(cuid())
-  userId       String
-  title        String
-  description  String
-  category     PrayerCategory
-  urgencyLevel String?        @default("NORMAL") @map("urgency_level")
-  aiSummary    String?        @db.Text @map("ai_summary")
-  isAnonymous  Boolean        @default(false)
-  status       PrayerStatus   @default(PENDING)
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
-  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id             String         @id @default(cuid())
+  userId         String
+  title          String
+  description    String
+  category       PrayerCategory
+  urgencyLevel   String?        @default("NORMAL") @map("urgency_level")
+  aiSummary      String?        @db.Text @map("ai_summary")
+  branch         String?
+  pastoralNote   String?        @db.Text @map("pastoral_note")
+  isAnonymous    Boolean        @default(false)
+  status         PrayerStatus   @default(PENDING)
+  idempotencyKey String?        @unique @map("idempotency_key")
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([userId, createdAt])
+  @@index([branch])
+  @@index([status])
 }
 
 model Donation {
@@ -400,6 +420,7 @@ model Donation {
   purpose           String
   purposeId         String?          @map("purpose_id")
   purposeRelation   DonationPurpose? @relation(fields: [purposeId], references: [id])
+  branchName        String?          @map("branch_name")
   branchId          String?          @map("branch_id")
   branch            Branch?          @relation(fields: [branchId], references: [id], onDelete: SetNull)
   sessionId         String?          @map("session_id")
@@ -412,6 +433,7 @@ model Donation {
   razorpayOrderId   String?
   razorpayPaymentId String?
   razorpaySignature String?
+  idempotencyKey    String?          @unique @map("idempotency_key")
   donorName         String?
   donorEmail        String?
   donorPhone        String?
@@ -430,10 +452,14 @@ model Donation {
   receipt           Receipt?
 
   @@index([userId])
+  @@index([userId, createdAt])
   @@index([purposeId])
+  @@index([branchName])
   @@index([branchId])
   @@index([sessionId])
   @@index([razorpayOrderId])
+  @@index([razorpayPaymentId])
+  @@index([status])
   @@index([campaignId])
   @@map("donations")
 }
@@ -444,9 +470,20 @@ model Announcement {
   title     String
   content   String
   priority  Priority  @default(NORMAL)
+  branch    String    @default("ALL")
+  branchId  String?   @map("branch_id")
+  branchRef Branch?   @relation("AnnouncementBranch", fields: [branchId], references: [id], onDelete: SetNull)
+  authorId  String?   @map("author_id")
+  author    User?     @relation("AnnouncementAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  isActive  Boolean   @default(true) @map("is_active")
   expiresAt DateTime?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+
+  @@index([branch])
+  @@index([branch, createdAt])
+  @@index([branchId])
+  @@index([createdAt])
 }
 
 model Testimonial {
@@ -584,14 +621,33 @@ model SmallGroup {
 }
 
 model Volunteer {
-  id        String   @id @default(cuid())
-  name      String
-  email     String
-  phone     String?
-  ministry  String
-  status    String   @default("Pending")
-  appliedAt String
-  createdAt DateTime @default(now())
+  id              String   @id @default(cuid())
+  memberId        String?  @map("member_id")
+  member          User?    @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  name            String
+  email           String
+  phone           String?
+  ministry        String
+  branch          String?
+  branchId        String?  @map("branch_id")
+  branchRef       Branch?  @relation("VolunteerBranch", fields: [branchId], references: [id], onDelete: SetNull)
+  availability    String[] @default([])
+  skills          String?  @db.Text
+  experience      String?  @db.Text
+  contactMethod   String?  @map("contact_method")
+  applicationType String   @default("MINISTRY") @map("application_type")
+  reviewNotes     String?  @db.Text @map("review_notes")
+  status          String   @default("Pending")
+  appliedAt       String
+  idempotencyKey  String?  @unique @map("idempotency_key")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@index([memberId, createdAt])
+  @@index([email, createdAt])
+  @@index([branch])
+  @@index([branchId])
+  @@index([status])
 }
 
 model BibleStudy {
@@ -752,16 +808,32 @@ model NgoMedia {
 }
 
 model NgoVolunteer {
-  id        String      @id @default(cuid())
-  name      String
-  email     String
-  phone     String?
-  skills    String?     @db.Text
-  status    String      @default("PENDING") // PENDING, APPROVED, REJECTED
-  projectId String?
-  project   NgoProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
+  id             String      @id @default(cuid())
+  memberId       String?     @map("member_id")
+  member         User?       @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  name           String
+  email          String
+  phone          String?
+  ministry       String?
+  branch         String?
+  branchId       String?     @map("branch_id")
+  branchRef      Branch?     @relation("NgoVolunteerBranch", fields: [branchId], references: [id], onDelete: SetNull)
+  availability   String[]    @default([])
+  contactMethod  String?     @map("contact_method")
+  skills         String?     @db.Text
+  reviewNotes    String?     @db.Text @map("review_notes")
+  status         String      @default("PENDING") // PENDING, APPROVED, REJECTED
+  idempotencyKey String?     @unique @map("idempotency_key")
+  projectId      String?
+  project        NgoProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@index([memberId, createdAt])
+  @@index([email, createdAt])
+  @@index([branch])
+  @@index([branchId])
+  @@index([status])
 }
 
 model Branch {
@@ -773,6 +845,11 @@ model Branch {
   phone            String?
   isActive         Boolean           @default(true) @map("is_active")
   createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @default(now()) @updatedAt @map("updated_at")
+  members          User[]            @relation("MemberBranch")
+  announcements    Announcement[]    @relation("AnnouncementBranch")
+  volunteers       Volunteer[]       @relation("VolunteerBranch")
+  ngoVolunteers    NgoVolunteer[]    @relation("NgoVolunteerBranch")
   eventReports     EventReport[]
   events           Event[]
   donationSessions DonationSession[]
@@ -781,6 +858,7 @@ model Branch {
   churchServices   ChurchService[]
   pastors          Pastor[]
 
+  @@index([name])
   @@map("branches")
 }
 
@@ -949,6 +1027,7 @@ model DonationSession {
   id                  String               @id @default(cuid())
   memberId            String?              @map("member_id")
   member              User?                @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  branchName          String?              @map("branch_name")
   branchId            String?              @map("branch_id")
   branch              Branch?              @relation(fields: [branchId], references: [id], onDelete: SetNull)
   purposeId           String               @map("purpose_id")
@@ -957,6 +1036,7 @@ model DonationSession {
   currency            String               @default("INR")
   referenceNumber     String               @unique @map("reference_number") // Razorpay Order ID
   razorpayOrderId     String?              @map("razorpay_order_id")
+  idempotencyKey      String?              @unique @map("idempotency_key")
   campaignId          String?              @map("campaign_id")
   campaignName        String?              @map("campaign_name")
   donorName           String?              @map("donor_name")
@@ -980,6 +1060,10 @@ model DonationSession {
   paymentTransactions PaymentTransaction[]
   donations           Donation[]
 
+  @@index([memberId, createdAt])
+  @@index([branchName])
+  @@index([branchId])
+  @@index([razorpayOrderId])
   @@map("donation_sessions")
 }
 
@@ -1017,6 +1101,7 @@ model Receipt {
   createdAt        DateTime @default(now()) @map("created_at")
   updatedAt        DateTime @updatedAt @map("updated_at")
 
+  @@index([memberId, createdAt])
   @@map("receipts")
 }
 

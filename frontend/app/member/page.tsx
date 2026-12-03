@@ -2,7 +2,7 @@
 
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -21,6 +21,7 @@ import {
   Gift,
   RefreshCw,
   Wifi,
+  WifiOff,
   Activity,
   ChevronRight,
   ChevronDown,
@@ -35,6 +36,8 @@ import {
   MapPin,
   Star,
   LifeBuoy,
+  CheckCircle2,
+  Download,
 } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -42,6 +45,10 @@ import ThemeToggle from "@/components/ThemeToggle";
 import PaletteToggle from "@/components/PaletteToggle";
 import { motion, AnimatePresence } from "framer-motion";
 import ChurchFeedbackWidget from "@/components/ChurchFeedbackWidget";
+import { useMemberRealtime } from "@/hooks/useMemberRealtime";
+import { MemberErrorBoundary } from "@/components/member/MemberErrorBoundary";
+import { MemberCardSkeleton, MemberEmptyState } from "@/components/member/MemberSkeletons";
+import { CHURCH_BRANCHES } from "@/lib/validators/member";
 
 /* ────────────────────────── Types ────────────────────────── */
 interface DashboardStats {
@@ -57,6 +64,7 @@ interface Announcement {
   title: string;
   content: string;
   priority: string;
+  branch?: string;
   createdAt: string;
 }
 
@@ -349,24 +357,40 @@ export default function MemberDashboard() {
   const dt = dashboardTranslations[language as keyof typeof dashboardTranslations] || dashboardTranslations.en;
   const activeGreeting = getGreeting(language);
 
-  const [stats, setStats] = useState<DashboardStats>({
-    prayers: 0,
-    prayersAnswered: 0,
-    events: 0,
-    sermons: 0,
-    announcements: [],
-  });
-  const [loadingFeeds, setLoadingFeeds] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
+  const {
+    profile: realtimeProfile,
+    prayers: realtimePrayers,
+    announcements: realtimeAnnouncements,
+    registeredEventIds: realtimeEventIds,
+    volunteers: realtimeVolunteers,
+    donations: realtimeDonations,
+    activeBranch,
+    setActiveBranch,
+    loading: loadingFeeds,
+    syncing: isRefreshing,
+    connected: sseConnected,
+    lastSyncedAt: lastSynced,
+    refreshNow,
+    showToast,
+  } = useMemberRealtime();
+
+  const [sermonsCount, setSermonsCount] = useState(0);
   const [isFeedbackExpanded, setIsFeedbackExpanded] = useState(false);
-  const [lastSynced, setLastSynced] = useState<Date | null>(null);
-  const [toast, setToast] = useState<{ msg: string; type: "success" | "info" | "error" } | null>(null);
   const [scriptureIndex, setScriptureIndex] = useState(0);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
   const profileMenuRef = useRef<HTMLDivElement>(null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
-  const prevAnnouncementCount = useRef(0);
+
+  const stats = useMemo<DashboardStats>(
+    () => ({
+      prayers: realtimePrayers.length,
+      prayersAnswered: realtimePrayers.filter((p) => p.status === "ANSWERED").length,
+      events: realtimeEventIds.length,
+      sermons: sermonsCount,
+      announcements: realtimeAnnouncements,
+    }),
+    [realtimePrayers, realtimeEventIds, sermonsCount, realtimeAnnouncements]
+  );
 
   const scripture = dt.scriptures[scriptureIndex % dt.scriptures.length] || dt.scriptures[0];
 
@@ -397,106 +421,46 @@ export default function MemberDashboard() {
   /* ── Random scripture index (client-only to avoid hydration mismatch) */
   useEffect(() => {
     setScriptureIndex(Math.floor(Math.random() * dt.scriptures.length));
-  }, []);
+  }, [dt.scriptures.length]);
 
-  /* ── Toast ─────────────────────────────────────────────── */
-  const showToast = (msg: string, type: "success" | "info" | "error" = "info") => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 4000);
-  };
-
-  /* ── Data fetch ─────────────────────────────────────────── */
-  const loadFeeds = useCallback(async (silent = false) => {
-    if (!user?.uid) return;
-    if (!silent) setIsRefreshing(true);
+  /* ── Public sermons count fetch + manual refresh ──────── */
+  const loadSermonsCount = useCallback(async () => {
     try {
-      const [eventsRes, prayersRes, sermonsRes, announcementsRes] = await Promise.allSettled([
-        fetch(`/api/member/events?userId=${encodeURIComponent(user.uid)}&t=${Date.now()}`),
-        fetch(`/api/member/prayers?userId=${encodeURIComponent(user.uid)}&t=${Date.now()}`),
-        fetch(`/api/pastor/sermons?t=${Date.now()}`),
-        fetch(`/api/pastor/announcements?t=${Date.now()}`),
-      ]);
-
-      let eventsCount = 0;
-      let prayersCount = 0;
-      let prayersAnswered = 0;
-      let sermonsCount = 0;
-      let announcements: Announcement[] = [];
-
-      if (eventsRes.status === "fulfilled" && eventsRes.value.ok) {
-        const d = await eventsRes.value.json().catch(() => null);
-        if (d?.success) eventsCount = d.registeredEventIds?.length || 0;
+      const res = await fetch(`/api/pastor/sermons?t=${Date.now()}`);
+      if (res.ok) {
+        const d = await res.json().catch(() => null);
+        if (d?.success) setSermonsCount(d.sermons?.length || 0);
       }
-      if (prayersRes.status === "fulfilled" && prayersRes.value.ok) {
-        const d = await prayersRes.value.json().catch(() => null);
-        if (d?.success) {
-          prayersCount = d.prayers?.length || 0;
-          prayersAnswered = d.prayers?.filter((p: { status: string }) => p.status === "ANSWERED").length || 0;
-        }
-      }
-      if (sermonsRes.status === "fulfilled" && sermonsRes.value.ok) {
-        const d = await sermonsRes.value.json().catch(() => null);
-        if (d?.success) sermonsCount = d.sermons?.length || 0;
-      }
-      if (announcementsRes.status === "fulfilled" && announcementsRes.value.ok) {
-        const d = await announcementsRes.value.json().catch(() => null);
-        announcements = d?.announcements || [];
-        if (prevAnnouncementCount.current > 0 && announcements.length > prevAnnouncementCount.current) {
-          showToast(`📢 ${announcements.length - prevAnnouncementCount.current} new announcement(s)!`, "info");
-        }
-        prevAnnouncementCount.current = announcements.length;
-      } else {
-        announcements = [];
-      }
-
-      setStats({ prayers: prayersCount, prayersAnswered, events: eventsCount, sermons: sermonsCount, announcements });
-      setLastSynced(new Date());
-    } catch (err) {
-      if (!silent) console.error("Dashboard feeds error:", err);
-      // Fallback to empty
-      setStats(prev => ({ ...prev, announcements: [] }));
-    } finally {
-      setLoadingFeeds(false);
-      setIsRefreshing(false);
+    } catch {
+      // Non-critical sermons count
     }
-  }, [user?.uid]);
+  }, []);
 
   useEffect(() => {
     if (status === "authenticated" && user?.uid) {
-      loadFeeds();
-      intervalRef.current = setInterval(() => loadFeeds(true), 30000);
+      loadSermonsCount();
     }
-    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
-  }, [user, status, loadFeeds]);
+  }, [user?.uid, status, loadSermonsCount]);
+
+  const loadFeeds = useCallback(
+    async (silent = false) => {
+      await Promise.allSettled([refreshNow(silent), loadSermonsCount()]);
+      if (!silent) {
+        showToast("Member portal synced with latest updates.", "info");
+      }
+    },
+    [refreshNow, loadSermonsCount, showToast]
+  );
 
   if (status === "unauthenticated" && mounted) return null;
 
-  const firstName = getHumanFriendlyName(user?.name);
+  const firstName = getHumanFriendlyName(realtimeProfile?.name || user?.name);
 
   /* ═════════════════════════════════════════════════════════
      RENDER
   ═════════════════════════════════════════════════════════ */
   return (
     <div className="w-full max-w-7xl mx-auto space-y-4 sm:space-y-6 lg:space-y-8 pb-12 px-1 sm:px-2 md:px-4">
-      {/* ── Toast ─────────────────────────────────────────── */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            initial={{ opacity: 0, y: -60, x: 60 }}
-            animate={{ opacity: 1, y: 0, x: 0 }}
-            exit={{ opacity: 0, y: -40 }}
-            className={`fixed top-6 right-6 z-[100] px-5 py-3 rounded-2xl shadow-2xl text-sm font-semibold flex items-center gap-2.5 max-w-xs backdrop-blur-xl border ${
-              toast.type === "success" ? "bg-emerald-500/90 text-white border-emerald-400/30"
-              : toast.type === "error"   ? "bg-red-500/90 text-white border-red-400/30"
-              :                            "bg-violet-600/90 text-white border-violet-400/30"
-            }`}
-          >
-            <Bell className="w-4 h-4 flex-shrink-0" />
-            {toast.msg}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* ── Refresh & Header Utility Bar ─────────────────── */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-gray-900/60 p-3 sm:px-5 rounded-2xl border border-gray-200/80 dark:border-white/5 shadow-xs">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -506,15 +470,22 @@ export default function MemberDashboard() {
           </div>
           {mounted && lastSynced && (
             <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-semibold text-gray-500 dark:text-gray-400 truncate">
-              <Wifi className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-              <span>{dt.syncText} {lastSynced.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</span>
+              {isOnline && sseConnected ? (
+                <Wifi className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+              ) : (
+                <WifiOff className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              )}
+              <span>
+                {sseConnected ? "Live SSE" : "Sync"} • {dt.syncText}{" "}
+                {lastSynced.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
+              </span>
             </div>
           )}
         </div>
         <button
           onClick={() => loadFeeds(false)}
           disabled={isRefreshing}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-white/5 hover:bg-purple-50 dark:hover:bg-purple-950/40 border border-gray-200 dark:border-white/10 text-xs font-bold text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-300 transition-all active:scale-95 cursor-pointer ml-auto"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-white/5 hover:bg-purple-50 dark:hover:bg-purple-950/40 border border-gray-200 dark:border-white/10 text-xs font-bold text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-300 transition-all active:scale-95 cursor-pointer ml-auto disabled:opacity-50"
           title="Refresh Data"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-purple-600" : ""}`} />
@@ -745,9 +716,10 @@ export default function MemberDashboard() {
 
       {/* ── 2-Column Section for Secondary Content ──────── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-        {/* Left Col (Announcements & Activity) */}
+        {/* Left Col (Announcements & Activity & Live Tracking) */}
         <div className="lg:col-span-7 xl:col-span-7 space-y-5 sm:space-y-6">
-          {/* Announcements Card */}
+          {/* Announcements Card (Branch-Filtered) */}
+          <MemberErrorBoundary compact sectionName={dt.announcementsTitle} onRetry={() => refreshNow(false)}>
           <motion.div
             id="announcements"
             initial={{ opacity: 0, y: 16 }}
@@ -759,7 +731,7 @@ export default function MemberDashboard() {
             <div className="pointer-events-none absolute -top-12 -right-12 w-36 h-36 bg-purple-500/10 rounded-full blur-2xl" />
             <div className="pointer-events-none absolute -bottom-12 -left-12 w-36 h-36 bg-indigo-500/10 rounded-full blur-2xl" />
 
-            <div className="relative z-10 flex items-center justify-between gap-2 mb-4">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-8 h-8 sm:w-9 sm:h-9 bg-purple-100 dark:bg-purple-950/60 rounded-xl flex items-center justify-center border border-purple-200 dark:border-purple-800/60 shadow-xs shrink-0">
                   <Bell className="w-4 h-4 text-purple-600 dark:text-purple-300" />
@@ -769,7 +741,7 @@ export default function MemberDashboard() {
                     {dt.announcementsTitle}
                   </h4>
                   <p className="text-[10px] text-gray-400 dark:text-gray-500 font-medium hidden sm:block truncate">
-                    Church updates, notifications & schedules
+                    Branch-filtered church updates & schedules
                   </p>
                 </div>
               </div>
@@ -779,23 +751,40 @@ export default function MemberDashboard() {
               </div>
             </div>
 
+            {/* Branch Filter Pills */}
+            <div className="relative z-10 flex flex-wrap items-center gap-1.5 mb-4">
+              {["ALL", ...CHURCH_BRANCHES].map((b) => {
+                const selected = activeBranch === b;
+                return (
+                  <button
+                    key={b}
+                    type="button"
+                    onClick={() => setActiveBranch(b)}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                      selected
+                        ? "bg-purple-600 text-white shadow-xs"
+                        : "bg-gray-100 dark:bg-gray-800/70 text-gray-600 dark:text-gray-300 hover:bg-purple-50 dark:hover:bg-purple-950/40"
+                    }`}
+                  >
+                    {b === "ALL" ? "All Branches" : b}
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="relative z-10 min-h-[220px] sm:min-h-[250px] flex flex-col justify-center">
               {loadingFeeds ? (
-                <div className="space-y-3 p-2">
-                  {[1, 2, 3].map(i => (
-                    <div key={i} className="h-16 bg-gray-50 dark:bg-gray-800/40 animate-pulse rounded-2xl" />
-                  ))}
-                </div>
+                <MemberCardSkeleton rows={3} />
               ) : stats.announcements.length === 0 ? (
-                <div className="text-center py-8 sm:py-12 px-4 rounded-2xl bg-gray-50/60 dark:bg-gray-800/30 border border-dashed border-gray-200/80 dark:border-white/5 flex flex-col items-center justify-center">
-                  <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-950/60 flex items-center justify-center text-purple-600 dark:text-purple-400 mb-3 shadow-xs">
-                    <Bell className="w-6 h-6" />
-                  </div>
-                  <h5 className="text-sm font-extrabold text-gray-900 dark:text-white mb-1">All Caught Up!</h5>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 max-w-sm leading-relaxed">
-                    There are no new announcements at this time. Stay connected for upcoming ministry events and pastoral updates.
-                  </p>
-                </div>
+                <MemberEmptyState
+                  icon={<Bell className="w-6 h-6" />}
+                  title="All Caught Up!"
+                  description={
+                    activeBranch === "ALL"
+                      ? "There are no new announcements at this time. Stay connected for upcoming ministry events and pastoral updates."
+                      : `No announcements currently scheduled for ${activeBranch}. Try switching to All Branches.`
+                  }
+                />
               ) : (
                 <div className="space-y-2.5 max-h-[360px] overflow-y-auto pr-1 custom-scrollbar">
                   {stats.announcements.map((anc) => {
@@ -811,11 +800,18 @@ export default function MemberDashboard() {
                       >
                         <div className="flex items-center justify-between gap-2 mb-1.5">
                           <span className="text-xs sm:text-sm font-extrabold text-gray-900 dark:text-white">{anc.title}</span>
-                          {isUrgent && (
-                            <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-500 text-white shrink-0">
-                              Urgent
-                            </span>
-                          )}
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {anc.branch && anc.branch !== "ALL" && (
+                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300">
+                                {anc.branch}
+                              </span>
+                            )}
+                            {isUrgent && (
+                              <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-500 text-white">
+                                Urgent
+                              </span>
+                            )}
+                          </div>
                         </div>
                         <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">{anc.content}</p>
                       </div>
@@ -825,8 +821,10 @@ export default function MemberDashboard() {
               )}
             </div>
           </motion.div>
+          </MemberErrorBoundary>
 
           {/* Activity Progress */}
+          <MemberErrorBoundary compact sectionName={dt.activityTitle} onRetry={() => refreshNow(false)}>
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -870,11 +868,113 @@ export default function MemberDashboard() {
               ))}
             </div>
           </motion.div>
+          </MemberErrorBoundary>
+
+          {/* Volunteer Applications & Verified Giving Receipts Live Tracker */}
+          <MemberErrorBoundary compact sectionName="Volunteer & Receipts" onRetry={() => refreshNow(false)}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Volunteer Applications Status */}
+              <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-gray-900/80 border border-purple-200/80 dark:border-purple-900/40 p-4 sm:p-5 shadow-xl shadow-purple-500/5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Briefcase className="w-4 h-4 text-amber-500" />
+                    <h4 className="text-sm font-black text-gray-900 dark:text-white">Volunteer Status</h4>
+                  </div>
+                  <Link href="/member/volunteer" className="text-[11px] font-bold text-purple-600 dark:text-purple-400 hover:underline">
+                    Manage
+                  </Link>
+                </div>
+                {loadingFeeds ? (
+                  <div className="h-16 bg-gray-100 dark:bg-gray-800 rounded-xl animate-pulse" />
+                ) : realtimeVolunteers.length === 0 ? (
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    No active volunteer applications yet. Serve in church ministry or NGO outreach.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {realtimeVolunteers.slice(0, 3).map((v) => (
+                      <div key={v.id} className="p-2.5 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-800 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-xs font-extrabold text-gray-900 dark:text-white truncate">{v.ministry}</p>
+                          <p className="text-[10px] text-gray-500 truncate">{v.branch} • {v.type}</p>
+                        </div>
+                        <span
+                          className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
+                            v.status === "APPROVED" || v.status === "ACTIVE"
+                              ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300"
+                              : v.status === "REJECTED"
+                              ? "bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300"
+                              : "bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300"
+                          }`}
+                        >
+                          {v.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Instant Receipts & Giving Summary */}
+              <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-gray-900/80 border border-purple-200/80 dark:border-purple-900/40 p-4 sm:p-5 shadow-xl shadow-purple-500/5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Gift className="w-4 h-4 text-emerald-500" />
+                    <h4 className="text-sm font-black text-gray-900 dark:text-white">Recent Receipts</h4>
+                  </div>
+                  <Link href="/member/give" className="text-[11px] font-bold text-purple-600 dark:text-purple-400 hover:underline">
+                    Give / History
+                  </Link>
+                </div>
+                {loadingFeeds ? (
+                  <div className="h-16 bg-gray-100 dark:bg-gray-800 rounded-xl animate-pulse" />
+                ) : realtimeDonations.length === 0 ? (
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    Your verified Razorpay offerings and 80G tax receipts will appear here immediately.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {realtimeDonations.slice(0, 3).map((d) => (
+                      <div key={d.id} className="p-2.5 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-800 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-xs font-extrabold text-gray-900 dark:text-white truncate">
+                            ₹{d.amount.toLocaleString("en-IN")} • {d.purpose}
+                          </p>
+                          <p className="text-[10px] text-gray-500 truncate">
+                            {d.status === "COMPLETED" ? (
+                              <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
+                                <CheckCircle2 className="w-3 h-3" />
+                                {d.receipt?.receiptNumber || "Verified"}
+                              </span>
+                            ) : (
+                              d.status
+                            )}
+                          </p>
+                        </div>
+                        {d.status === "COMPLETED" && (
+                          <a
+                            href={d.receipt?.htmlUrl || `/api/donations/receipt/${d.id}?format=html`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 text-[10px] font-bold hover:bg-purple-200 dark:hover:bg-purple-900/60 shrink-0"
+                          >
+                            <Download className="w-3 h-3" />
+                            <span>Receipt</span>
+                          </a>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </MemberErrorBoundary>
         </div>
 
         {/* Right Col (Service Spotlight & Collapsible Feedback) */}
         <div className="lg:col-span-5 xl:col-span-5 space-y-5 sm:space-y-6">
           {/* ── Upcoming Service & Fellowship Spotlight ─── */}
+          <MemberErrorBoundary compact sectionName={dt.serviceSpotlight.title}>
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -937,8 +1037,10 @@ export default function MemberDashboard() {
               </div>
             </div>
           </motion.div>
+          </MemberErrorBoundary>
 
           {/* ── Collapsible Church Platform Feedback ─── */}
+          <MemberErrorBoundary compact sectionName={dt.feedbackToggle.title}>
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -982,6 +1084,7 @@ export default function MemberDashboard() {
               )}
             </AnimatePresence>
           </motion.div>
+          </MemberErrorBoundary>
         </div>
       </div>
     </div>

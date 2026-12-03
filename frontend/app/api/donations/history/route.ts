@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { getAuthenticatedUser } from '@/lib/authMiddleware';
+import { getAuthenticatedUser, isStaffRole } from '@/lib/authMiddleware';
 import { isRateLimited } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
@@ -10,85 +10,77 @@ export async function GET(req: Request) {
 
   // Rate Limiting: Max 60 queries per 15 minutes per IP
   if (isRateLimited(ip, { windowMs: 15 * 60 * 1000, maxRequests: 60 })) {
-    return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
+    return NextResponse.json(
+      { success: false, error: 'Too many requests. Please try again later.' },
+      { status: 429 }
+    );
   }
 
   try {
-    const { searchParams } = new URL(req.url);
-    const userId = searchParams.get('userId');
-    const status = searchParams.get('status');
-    const purpose = searchParams.get('purpose');
-    const limit = parseInt(searchParams.get('limit') || '10');
-    const cursor = searchParams.get('cursor'); // Donation ID cursor for pagination
-
-    if (!userId) {
-      return NextResponse.json({ error: 'User ID is required to fetch donation history.' }, { status: 400 });
-    }
-
-    // Authorization Guard
     const authUser = await getAuthenticatedUser(req);
-    const devRole = process.env.NODE_ENV !== 'production'
-      ? (process.env.NEXT_PUBLIC_DEV_AUTO_LOGIN?.toLowerCase() ?? '')
-      : '';
-    const isDevBypass = ['admin', 'super_admin', 'pastor', 'member'].includes(devRole);
-
-    if (!isDevBypass) {
-      if (!authUser) {
-        return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
-      }
-
-      const isAdmin = ['ADMIN', 'SUPER_ADMIN', 'PASTOR', 'BRANCH_MANAGER'].includes(authUser.role);
-      if (!isAdmin && authUser.uid !== userId) {
-        return NextResponse.json({ error: 'Forbidden: You can only view your own donation history.' }, { status: 403 });
-      }
+    if (!authUser) {
+      return NextResponse.json({ success: false, error: 'Authentication required.' }, { status: 401 });
     }
 
-    // Build Prisma query filters
-    const whereClause: any = { userId };
-    
-    if (status) {
-      whereClause.status = status as any;
-    }
-    
-    if (purpose) {
-      whereClause.purpose = purpose;
+    const { searchParams } = new URL(req.url);
+    const requestedUserId = searchParams.get('userId')?.trim();
+    const status = searchParams.get('status')?.trim();
+    const purpose = searchParams.get('purpose')?.trim();
+    const limitParam = parseInt(searchParams.get('limit') || '20', 10);
+    const limit = Number.isFinite(limitParam) ? Math.min(Math.max(limitParam, 1), 100) : 20;
+    const cursor = searchParams.get('cursor')?.trim();
+
+    const canInspectOthers = isStaffRole(authUser.role) || authUser.role === 'BRANCH_MANAGER';
+    if (requestedUserId && requestedUserId !== authUser.uid && !canInspectOthers) {
+      return NextResponse.json(
+        { success: false, error: 'Forbidden: You can only view your own donation history.' },
+        { status: 403 }
+      );
     }
 
-    // Cursor Pagination & Fetch Query
-    const queryOpts: any = {
+    const userId = canInspectOthers && requestedUserId ? requestedUserId : authUser.uid;
+
+    const whereClause: Record<string, unknown> = { userId };
+    if (status) whereClause.status = status;
+    if (purpose) whereClause.purpose = purpose;
+
+    const donations = await prisma.donation.findMany({
       where: whereClause,
-      take: limit + 1, // Fetch limit + 1 to check if there is a next page
+      take: limit + 1,
+      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
       orderBy: { createdAt: 'desc' },
       include: {
         purposeRelation: true,
         branch: true,
+        receipt: {
+          select: {
+            id: true,
+            receiptNumber: true,
+            verificationCode: true,
+            pdfUrl: true,
+            issuedAt: true,
+          },
+        },
       },
-    };
+    });
 
-    if (cursor) {
-      queryOpts.cursor = { id: cursor };
-      queryOpts.skip = 1; // Skip the cursor element itself
-    }
-
-    const donations = await prisma.donation.findMany(queryOpts);
-
-    // Determine pagination cursor for next page
     let nextCursor: string | null = null;
     if (donations.length > limit) {
       const nextItem = donations[limit];
       nextCursor = nextItem.id;
-      donations.pop(); // Remove the extra item used for checking
+      donations.pop();
     }
 
     return NextResponse.json({
       success: true,
+      data: { donations, nextCursor },
       donations,
       nextCursor,
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[API/DONATIONS/HISTORY] Error:', err);
     return NextResponse.json(
-      { error: err?.message || 'Database error occurred.' },
+      { success: false, error: (err as Error)?.message || 'Database error occurred.' },
       { status: 500 }
     );
   }

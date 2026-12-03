@@ -254,30 +254,82 @@ export async function POST(req: Request) {
       );
     }
 
-    // 5. Server-Side payment verification workflow
+    // 5. Server-Side payment verification workflow (atomic & idempotent)
     logEvent(LogLevel.INFO, 'DONATION_VERIFY_START', `Executing payment verification for ${donationId}`);
-    
-    // Simulate server-side bank ledger/payment gateway network check (2 seconds)
-    await new Promise((resolve) => setTimeout(resolve, 2000));
 
-    // Generate dynamic payment reference
-    const upiUtr = `upi_${Math.random().toString(36).substring(2, 6).toUpperCase()}${Date.now().toString().slice(-8)}`;
+    const deterministicUtr = `UPI_${donation.id.slice(-10).toUpperCase()}`;
 
-    // 6. Update PostgreSQL database status
-    const updatedDonation = await prisma.donation.update({
-      where: { id: donationId },
-      data: {
-        status: 'COMPLETED',
-        paymentMethod: 'UPI',
-        razorpayPaymentId: upiUtr, // Re-use existing column as the UPI Transaction ID (UTR)
-        razorpaySignature: `upi_verified_server_${Date.now()}`,
-      },
+    const txOutcome = await prisma.$transaction(async (tx) => {
+      const claimed = await tx.donation.updateMany({
+        where: { id: donationId, status: 'PENDING' },
+        data: {
+          status: 'COMPLETED',
+          paymentMethod: 'UPI',
+          razorpayPaymentId: deterministicUtr,
+          razorpaySignature: `upi_verified_server_${donation.id}`,
+          verifiedBy: 'DIRECT_UPI_SESSION',
+        },
+      });
+
+      const currentDonation = await tx.donation.findUnique({
+        where: { id: donationId },
+        include: { receipt: true },
+      });
+
+      if (!currentDonation) {
+        return { error: 'not_found' as const };
+      }
+
+      if (claimed.count === 0) {
+        return { donation: currentDonation, receipt: currentDonation.receipt, alreadyProcessed: true };
+      }
+
+      const verificationCode = `VER-${donation.id.slice(-12).toUpperCase()}`;
+      const receiptNumber = `KCM-REC-${new Date().getFullYear()}-${donation.id.slice(-6).toUpperCase()}`;
+
+      const receipt = await tx.receipt.upsert({
+        where: { donationId: currentDonation.id },
+        create: {
+          receiptNumber,
+          donationId: currentDonation.id,
+          memberId: currentDonation.userId,
+          referenceNumber: deterministicUtr,
+          amount: currentDonation.amount,
+          currency: currentDonation.currency,
+          verificationCode,
+        },
+        update: {},
+      });
+
+      await tx.transaction.create({
+        data: {
+          type: 'INFLOW',
+          amount: currentDonation.amount,
+          category: `DONATION_${currentDonation.purpose}`,
+          description: `Verified donation session ${currentDonation.id}. Ref: ${deterministicUtr}`,
+          account: 'Online Giving Gateway',
+        },
+      });
+
+      return { donation: currentDonation, receipt, alreadyProcessed: false };
     });
+
+    if ('error' in txOutcome) {
+      return NextResponse.json({ error: 'Donation session not found.' }, { status: 404 });
+    }
+
+    const updatedDonation = txOutcome.donation;
+    if (txOutcome.alreadyProcessed) {
+      return NextResponse.json(
+        { success: true, alreadyProcessed: true, donation: updatedDonation, receipt: txOutcome.receipt },
+        { status: 200, headers: rateLimitHeaders(ip, rateLimitOpts) }
+      );
+    }
 
     logEvent(
       LogLevel.INFO,
       'DONATION_VERIFY_SUCCESS',
-      `Donation ${donationId} successfully verified server-side. UTR: ${upiUtr}`
+      `Donation ${donationId} successfully verified server-side. UTR: ${deterministicUtr}`
     );
 
     // 7. Generate database notification entry for Admin Dashboard

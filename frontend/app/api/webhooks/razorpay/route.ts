@@ -103,66 +103,90 @@ export async function POST(req: Request) {
   const webhookData = parsed.data;
   const eventType = webhookData.event;
 
-  // 7. Persist Webhook Audit Record
-  const webhookRecord = await prisma.paymentWebhook.create({
-    data: {
-      payload: payload as any,
-      signature: maskSensitive(signatureHeader || '', 12),
-      ipAddress: ip,
-      status: 'PENDING',
-      webhookEventId: null,
-    },
-  });
+  // 7. Extract Entity Identifiers & Compute Idempotency Key BEFORE persisting
+  const paymentEntity = webhookData.payload.payment?.entity;
+  const orderEntity = webhookData.payload.order?.entity;
+
+  const paymentId = paymentEntity?.id || '';
+  const notes = ((paymentEntity?.notes || orderEntity?.notes || {}) as Record<string, any>);
+  let orderId =
+    paymentEntity?.order_id ||
+    orderEntity?.id ||
+    notes.orderId ||
+    notes.referenceNumber ||
+    notes.sessionId ||
+    '';
+
+  if (!orderId && (paymentEntity as any)?.description) {
+    const match = String((paymentEntity as any).description).match(/(order_[a-zA-Z0-9]+|REC-[a-zA-Z0-9-]+)/i);
+    if (match) orderId = match[1];
+  }
+  const paidAmountPaise = paymentEntity?.amount || orderEntity?.amount || 0;
+
+  if (!paymentId && !orderId) {
+    await prisma.paymentWebhook.create({
+      data: {
+        payload: payload as any,
+        signature: maskSensitive(signatureHeader || '', 12),
+        ipAddress: ip,
+        status: 'IGNORED',
+        errorMessage: 'No payment or order entity found',
+        webhookEventId: null,
+      },
+    });
+    return NextResponse.json({ received: true, processed: false, reason: 'no_entities' }, { status: 200 });
+  }
+
+  // Deterministic Deduplication Key: SHA-256(orderId|paymentId:eventType)
+  const webhookEventId = generateWebhookEventId(orderId || paymentId, `${paymentId}:${eventType}`);
+
+  // Atomic database idempotency check (Vercel-safe across serverless cold starts)
+  let webhookRecord;
+  try {
+    webhookRecord = await prisma.$transaction(async (tx) => {
+      const existing = await tx.paymentWebhook.findUnique({
+        where: { webhookEventId },
+      });
+
+      if (existing && (existing.status === 'PROCESSED' || existing.status === 'DUPLICATE')) {
+        return null; // Signal already processed
+      }
+
+      if (existing) {
+        return tx.paymentWebhook.update({
+          where: { id: existing.id },
+          data: { status: 'PENDING', ipAddress: ip },
+        });
+      }
+
+      return tx.paymentWebhook.create({
+        data: {
+          payload: payload as any,
+          signature: maskSensitive(signatureHeader || '', 12),
+          ipAddress: ip,
+          status: 'PENDING',
+          webhookEventId,
+        },
+      });
+    });
+  } catch (createErr: unknown) {
+    if ((createErr as { code?: string })?.code === 'P2002') {
+      webhookRecord = null;
+    } else {
+      throw createErr;
+    }
+  }
+
+  if (!webhookRecord) {
+    await logPaymentEvent(
+      'WEBHOOK_DUPLICATE_SKIPPED',
+      { webhookEventId: maskSensitive(webhookEventId, 8), paymentId: maskSensitive(paymentId, 10) },
+      ip
+    );
+    return NextResponse.json({ received: true, processed: false, reason: 'duplicate' }, { status: 200 });
+  }
 
   try {
-    // 8. Event Routing
-    const paymentEntity = webhookData.payload.payment?.entity;
-    const orderEntity = webhookData.payload.order?.entity;
-
-    const paymentId = paymentEntity?.id || '';
-    const notes = ((paymentEntity?.notes || orderEntity?.notes || {}) as Record<string, any>);
-    let orderId =
-      paymentEntity?.order_id ||
-      orderEntity?.id ||
-      notes.orderId ||
-      notes.referenceNumber ||
-      notes.sessionId ||
-      '';
-
-    if (!orderId && (paymentEntity as any)?.description) {
-      const match = String((paymentEntity as any).description).match(/(order_[a-zA-Z0-9]+|REC-[a-zA-Z0-9-]+)/i);
-      if (match) orderId = match[1];
-    }
-    const paidAmountPaise = paymentEntity?.amount || orderEntity?.amount || 0;
-
-    if (!paymentId && !orderId) {
-      await prisma.paymentWebhook.update({
-        where: { id: webhookRecord.id },
-        data: { status: 'IGNORED', errorMessage: 'No payment or order entity found' },
-      });
-      return NextResponse.json({ received: true, processed: false, reason: 'no_entities' }, { status: 200 });
-    }
-
-    // 9. Deduplication Key: SHA-256(orderId|paymentId|eventType)
-    const webhookEventId = generateWebhookEventId(orderId || paymentId, `${paymentId}:${eventType}`);
-
-    await prisma.paymentWebhook.update({
-      where: { id: webhookRecord.id },
-      data: { webhookEventId },
-    });
-
-    if (await isWebhookAlreadyProcessed(webhookEventId)) {
-      await prisma.paymentWebhook.update({
-        where: { id: webhookRecord.id },
-        data: { status: 'DUPLICATE' },
-      });
-      await logPaymentEvent(
-        'WEBHOOK_DUPLICATE_SKIPPED',
-        { webhookEventId: maskSensitive(webhookEventId, 8), paymentId: maskSensitive(paymentId, 10) },
-        ip
-      );
-      return NextResponse.json({ received: true, processed: false, reason: 'duplicate' }, { status: 200 });
-    }
 
     // 10. Replay Prevention: Verify Timestamp (5 min window)
     const webhookCreatedAt = webhookData.created_at;
@@ -248,6 +272,18 @@ export async function POST(req: Request) {
         const donorPhone = paymentEntity?.contact || null;
 
         const newDonation = await prisma.$transaction(async (tx) => {
+          const dupDonation = await tx.donation.findFirst({
+            where: { razorpayPaymentId: paymentId },
+            include: { receipt: true },
+          });
+          if (dupDonation) {
+            await tx.paymentWebhook.update({
+              where: { id: webhookRecord.id },
+              data: { status: 'DUPLICATE', processedAt: new Date(), webhookEventId },
+            });
+            return { donation: dupDonation, receipt: dupDonation.receipt, alreadyProcessed: true };
+          }
+
           const d = await tx.donation.create({
             data: {
               amount: amountInRupees,
@@ -268,8 +304,9 @@ export async function POST(req: Request) {
             },
           });
 
-          const r = await tx.receipt.create({
-            data: {
+          const r = await tx.receipt.upsert({
+            where: { donationId: d.id },
+            create: {
               receiptNumber,
               donationId: d.id,
               referenceNumber: paymentId,
@@ -278,15 +315,26 @@ export async function POST(req: Request) {
               verificationCode,
               issuedAt: new Date(),
             },
+            update: {},
           });
 
-          return { donation: d, receipt: r };
+          await tx.paymentWebhook.update({
+            where: { id: webhookRecord.id },
+            data: { status: 'PROCESSED', processedAt: new Date(), webhookEventId },
+          });
+
+          return { donation: d, receipt: r, alreadyProcessed: false };
         });
 
-        await prisma.paymentWebhook.update({
-          where: { id: webhookRecord.id },
-          data: { status: 'PROCESSED', processedAt: new Date(), webhookEventId },
-        });
+        if (newDonation.alreadyProcessed) {
+          return NextResponse.json({
+            received: true,
+            processed: true,
+            alreadyProcessed: true,
+            donationId: newDonation.donation.id,
+            receiptNumber: newDonation.receipt?.receiptNumber,
+          }, { status: 200 });
+        }
 
         // Trigger real-time notifications to NGO and Donors
         await safeTriggerCompanionEvent(
@@ -295,7 +343,7 @@ export async function POST(req: Request) {
             paymentId,
             orderId,
             donationId: newDonation.donation.id,
-            receiptNumber: newDonation.receipt.receiptNumber,
+            receiptNumber: newDonation.receipt?.receiptNumber,
             amount: amountInRupees,
             donorName,
             status: 'COMPLETED',
@@ -307,7 +355,7 @@ export async function POST(req: Request) {
           received: true,
           processed: true,
           donationId: newDonation.donation.id,
-          receiptNumber: newDonation.receipt.receiptNumber,
+          receiptNumber: newDonation.receipt?.receiptNumber,
         }, { status: 200 });
       }
 
@@ -380,33 +428,35 @@ export async function POST(req: Request) {
     }
 
     if (eventType === 'payment.failed') {
-      const session = await prisma.donationSession.findFirst({
-        where: {
-          OR: [{ referenceNumber: orderId }, { razorpayOrderId: orderId }],
-        },
-      });
-
-      if (session) {
-        await prisma.donationSession.update({
-          where: { id: session.id },
-          data: { status: 'FAILED', paymentState: 'FAILED' },
+      await prisma.$transaction(async (tx) => {
+        const session = await tx.donationSession.findFirst({
+          where: {
+            OR: [{ referenceNumber: orderId }, { razorpayOrderId: orderId }],
+          },
         });
 
-        await prisma.donation.updateMany({
-          where: { sessionId: session.id },
-          data: { status: 'FAILED' },
+        if (session && session.status !== 'COMPLETED') {
+          await tx.donationSession.update({
+            where: { id: session.id },
+            data: { status: 'FAILED', paymentState: 'FAILED' },
+          });
+
+          await tx.donation.updateMany({
+            where: { sessionId: session.id, status: { not: 'COMPLETED' } },
+            data: { status: 'FAILED' },
+          });
+
+          safeTriggerCompanionEvent(
+            'donation.failed',
+            { sessionId: session.id, orderId, reason: paymentEntity?.error_description || 'Payment failed' },
+            `member:${session.memberId || 'guest'}`
+          ).catch(() => {});
+        }
+
+        await tx.paymentWebhook.update({
+          where: { id: webhookRecord.id },
+          data: { status: 'PROCESSED', processedAt: new Date(), webhookEventId },
         });
-
-        safeTriggerCompanionEvent(
-          'donation.failed',
-          { sessionId: session.id, orderId, reason: paymentEntity?.error_description || 'Payment failed' },
-          `member:${session.memberId || 'guest'}`
-        ).catch(() => {});
-      }
-
-      await prisma.paymentWebhook.update({
-        where: { id: webhookRecord.id },
-        data: { status: 'PROCESSED', processedAt: new Date(), webhookEventId },
       });
 
       await logPaymentEvent(
@@ -423,48 +473,53 @@ export async function POST(req: Request) {
       const refundId = refundEntity?.id;
       const refundedAmount = refundEntity?.amount ? refundEntity.amount / 100 : 0;
 
-      const donation = await prisma.donation.findFirst({
-        where: {
-          OR: [
-            { razorpayPaymentId: paymentId },
-            { razorpayOrderId: orderId },
-          ],
-        },
-      });
-
-      if (donation) {
-        await prisma.donation.update({
-          where: { id: donation.id },
-          data: { status: 'REFUNDED' },
-        });
-
-        if (donation.sessionId) {
-          await prisma.donationSession.update({
-            where: { id: donation.sessionId },
-            data: { status: 'REFUNDED', paymentState: 'REFUNDED' },
-          }).catch(() => {});
-        }
-
-        // Record financial ledger outflow entry for accounting
-        await prisma.transaction.create({
-          data: {
-            type: 'OUTFLOW',
-            amount: refundedAmount || donation.amount,
-            category: 'DONATION_REFUND',
-            description: `Refund for donation ${donation.id}. Payment ID: ${paymentId}. Refund ID: ${refundId || 'N/A'}`,
-            account: 'Online Giving Gateway',
+      const refundedDonationId = await prisma.$transaction(async (tx) => {
+        const donation = await tx.donation.findFirst({
+          where: {
+            OR: [
+              { razorpayPaymentId: paymentId },
+              { razorpayOrderId: orderId },
+            ],
           },
         });
-      }
 
-      await prisma.paymentWebhook.update({
-        where: { id: webhookRecord.id },
-        data: { status: 'PROCESSED', processedAt: new Date(), webhookEventId },
+        if (donation && donation.status !== 'REFUNDED') {
+          const claimed = await tx.donation.updateMany({
+            where: { id: donation.id, status: { not: 'REFUNDED' } },
+            data: { status: 'REFUNDED' },
+          });
+
+          if (claimed.count > 0) {
+            if (donation.sessionId) {
+              await tx.donationSession.update({
+                where: { id: donation.sessionId },
+                data: { status: 'REFUNDED', paymentState: 'REFUNDED' },
+              }).catch(() => {});
+            }
+
+            await tx.transaction.create({
+              data: {
+                type: 'OUTFLOW',
+                amount: refundedAmount || donation.amount,
+                category: 'DONATION_REFUND',
+                description: `Refund for donation ${donation.id}. Payment ID: ${paymentId}. Refund ID: ${refundId || 'N/A'}`,
+                account: 'Online Giving Gateway',
+              },
+            });
+          }
+        }
+
+        await tx.paymentWebhook.update({
+          where: { id: webhookRecord.id },
+          data: { status: 'PROCESSED', processedAt: new Date(), webhookEventId },
+        });
+
+        return donation?.id;
       });
 
       await logPaymentEvent(
         'WEBHOOK_PROCESSED',
-        { action: 'refund', paymentId: maskSensitive(paymentId, 10), donationId: donation?.id },
+        { action: 'refund', paymentId: maskSensitive(paymentId, 10), donationId: refundedDonationId },
         ip
       );
 

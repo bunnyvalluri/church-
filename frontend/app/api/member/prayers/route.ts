@@ -1,8 +1,15 @@
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAuth } from '@/lib/authMiddleware';
+import { requireAuth, isStaffRole } from '@/lib/authMiddleware';
+import { ok, err, safeJson, handleApiError } from '@/lib/apiResponse';
+import {
+  MemberPrayerCreateSchema,
+  MemberPrayerUpdateSchema,
+  normalizeBranchName,
+} from '@/lib/validators/member';
 import { emailService } from '@/lib/email';
 
 export async function GET(req: Request) {
@@ -11,17 +18,32 @@ export async function GET(req: Request) {
     if (auth instanceof NextResponse) return auth;
 
     const { searchParams } = new URL(req.url);
-    const userId = searchParams.get('userId');
+    const requestedUserId = searchParams.get('userId');
+    const branchParam = normalizeBranchName(searchParams.get('branch'));
+    const statusParam = searchParams.get('status');
 
-    const isStaff = ['ADMIN', 'SUPER_ADMIN', 'PASTOR'].includes(auth.role);
+    const staff = isStaffRole(auth.role);
 
-    // IDOR Protection: Members can ONLY query their own prayer requests.
-    let where: Record<string, any>;
-    if (isStaff) {
-      const isAll = !userId || userId === 'all' || userId === 'all_admin_peek' || userId === 'admin';
-      where = isAll ? {} : { userId };
+    const where: Record<string, unknown> = {};
+    if (staff) {
+      const isAll =
+        !requestedUserId ||
+        requestedUserId === 'all' ||
+        requestedUserId === 'all_admin_peek' ||
+        requestedUserId === 'admin';
+      if (!isAll) {
+        where.userId = requestedUserId;
+      }
     } else {
-      where = { userId: auth.uid };
+      // Strict IDOR protection: members ONLY see their own prayer requests
+      where.userId = auth.uid;
+    }
+
+    if (branchParam && branchParam !== 'ALL') {
+      where.branch = branchParam;
+    }
+    if (statusParam && ['PENDING', 'PRAYING', 'ANSWERED'].includes(statusParam)) {
+      where.status = statusParam;
     }
 
     const prayers = await prisma.prayerRequest.findMany({
@@ -39,13 +61,10 @@ export async function GET(req: Request) {
       },
     });
 
-    return NextResponse.json({ success: true, prayers });
-  } catch (err: any) {
-    console.error('[PRAYERS/GET] Error:', err);
-    return NextResponse.json(
-      { error: err?.message || 'Database error occurred while fetching prayer requests' },
-      { status: 500 }
-    );
+    return ok({ prayers });
+  } catch (error) {
+    console.error('[PRAYERS/GET] Error:', error);
+    return handleApiError(error, 'Database error occurred while fetching prayer requests');
   }
 }
 
@@ -54,77 +73,115 @@ export async function POST(req: Request) {
     const auth = await requireAuth(req);
     if (auth instanceof NextResponse) return auth;
 
-    const body = await req.json();
-    let { title, description, category, isAnonymous } = body;
-
-    if (!title || !description || !category) {
-      return NextResponse.json({ error: 'Title, description, and category are required' }, { status: 400 });
+    const rawBody = await safeJson(req);
+    if (!rawBody) {
+      return err('Invalid JSON request body', 400);
     }
 
-    const prayerData: any = {
-      title: String(title).trim(),
-      description: String(description).trim(),
-      category: String(category).trim(),
-      isAnonymous: Boolean(isAnonymous),
-      status: 'PENDING',
-      user: { connect: { id: auth.uid } },
-    };
+    const data = MemberPrayerCreateSchema.parse(rawBody);
 
-    const newPrayer = await prisma.prayerRequest.create({
-      data: prayerData,
-      include: {
-        user: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
+    const { prayer: newPrayer, deduplicated } = await prisma.$transaction(async (tx) => {
+      if (data.idempotencyKey) {
+        const existing = await tx.prayerRequest.findUnique({
+          where: { idempotencyKey: data.idempotencyKey },
+          include: {
+            user: { select: { id: true, name: true, email: true } },
+          },
+        });
+        if (existing && existing.userId === auth.uid) {
+          return { prayer: existing, deduplicated: true };
+        }
+      }
+
+      const memberRow = await tx.user.findUnique({
+        where: { id: auth.uid },
+        select: { branch: true },
+      });
+
+      const resolvedBranch =
+        data.branch && data.branch !== 'ALL'
+          ? data.branch
+          : memberRow?.branch || null;
+
+      const created = await tx.prayerRequest.create({
+        data: {
+          userId: auth.uid,
+          title: data.title,
+          description: data.description,
+          category: data.category,
+          branch: resolvedBranch,
+          isAnonymous: data.isAnonymous,
+          status: 'PENDING',
+          idempotencyKey: data.idempotencyKey ?? null,
+        },
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            },
           },
         },
-      },
+      });
+
+      await tx.auditLog
+        .create({
+          data: {
+            userId: auth.uid,
+            action: 'PRAYER_REQUEST_CREATED',
+            details: JSON.stringify({
+              prayerId: created.id,
+              category: created.category,
+              branch: created.branch,
+              isAnonymous: created.isAnonymous,
+            }),
+          },
+        })
+        .catch(() => {});
+
+      return { prayer: created, deduplicated: false };
     });
 
-    // Trigger notification
-    try {
-      const { createNotification } = await import('@/lib/notification');
-      await createNotification({
-        type: 'PRAYER_REQUEST',
-        title: 'New Prayer Request',
-        content: `${isAnonymous ? 'Anonymous' : (auth.name || 'A member')} requested prayers: "${title.substring(0, 40)}"`,
-        link: 'prayers',
-      });
-    } catch (notifErr) {
-      console.warn('[PRAYERS/CREATE] Notification creation failed:', notifErr);
+    if (!deduplicated) {
+      try {
+        const { createNotification } = await import('@/lib/notification');
+        await createNotification({
+          type: 'PRAYER_REQUEST',
+          title: 'New Prayer Request',
+          content: `${data.isAnonymous ? 'Anonymous' : auth.name || 'A member'} requested prayers: "${data.title.substring(0, 40)}"`,
+          link: 'prayers',
+        });
+      } catch (notifErr) {
+        console.warn('[PRAYERS/CREATE] Notification creation failed:', notifErr);
+      }
+
+      const recipientEmail = newPrayer.user?.email || auth.email;
+      if (recipientEmail && !data.isAnonymous) {
+        emailService
+          .sendPrayerConfirmation(
+            recipientEmail,
+            {
+              prayerRequestId: newPrayer.id,
+              title: newPrayer.title,
+              category: newPrayer.category,
+              submittedAt: new Date(newPrayer.createdAt).toLocaleDateString('en-IN', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              }),
+              firstName: (newPrayer.user?.name || auth.name)?.split(' ')[0] || 'Member',
+            },
+            auth.uid
+          )
+          .catch((e) => console.warn('[PRAYERS/CREATE] Email dispatch warning:', e?.message));
+      }
     }
 
-    // Send prayer request confirmation email if user email is available
-    const recipientEmail = newPrayer.user?.email || auth.email;
-    if (recipientEmail && !isAnonymous) {
-      emailService
-        .sendPrayerConfirmation(
-          recipientEmail,
-          {
-            prayerRequestId: newPrayer.id,
-            title: newPrayer.title,
-            category: newPrayer.category,
-            submittedAt: new Date(newPrayer.createdAt).toLocaleDateString('en-IN', {
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-            }),
-            firstName: (newPrayer.user?.name || auth.name)?.split(' ')[0] || 'Member',
-          },
-          auth.uid
-        )
-        .catch((err) => console.warn('[PRAYERS/CREATE] Email dispatch warning:', err?.message));
-    }
-
-    return NextResponse.json({ success: true, prayer: newPrayer });
-  } catch (err: any) {
-    console.error('[PRAYERS/CREATE] Error:', err);
-    return NextResponse.json(
-      { error: err?.message || 'Database error occurred while submitting prayer request' },
-      { status: 500 }
-    );
+    return ok({ prayer: newPrayer, deduplicated }, deduplicated ? 200 : 201);
+  } catch (error) {
+    console.error('[PRAYERS/CREATE] Error:', error);
+    return handleApiError(error, 'Database error occurred while submitting prayer request');
   }
 }
 
@@ -133,52 +190,105 @@ export async function PATCH(req: Request) {
     const auth = await requireAuth(req);
     if (auth instanceof NextResponse) return auth;
 
-    const body = await req.json();
-    const { id, status, category, title, description } = body;
-
-    if (!id) {
-      return NextResponse.json({ error: 'Prayer ID is required' }, { status: 400 });
+    const rawBody = await safeJson(req);
+    if (!rawBody) {
+      return err('Invalid JSON request body', 400);
     }
 
-    const isStaff = auth.role === 'ADMIN' || auth.role === 'SUPER_ADMIN' || auth.role === 'PASTOR';
+    const data = MemberPrayerUpdateSchema.parse(rawBody);
+    const staff = isStaffRole(auth.role);
 
-    const existingPrayer = await prisma.prayerRequest.findUnique({ where: { id } });
-    if (!existingPrayer) {
-      return NextResponse.json({ error: 'Prayer request not found' }, { status: 404 });
+    if ((data.status !== undefined || data.pastoralNote !== undefined) && !staff) {
+      return err('Forbidden: Only pastors or admins can update pastoral prayer status', 403);
     }
 
-    // Ownership check: staff or prayer owner
-    if (!isStaff && existingPrayer.userId !== auth.uid) {
-      return NextResponse.json({ error: 'Forbidden: You can only edit your own prayer request' }, { status: 403 });
-    }
+    const result = await prisma.$transaction(async (tx) => {
+      const existing = await tx.prayerRequest.findUnique({ where: { id: data.id } });
+      if (!existing) {
+        return { error: 'not_found' as const };
+      }
 
-    const updateData: any = {};
-    if (status && isStaff) updateData.status = status;
-    if (category) updateData.category = category;
-    if (title) updateData.title = title;
-    if (description) updateData.description = description;
+      if (!staff && existing.userId !== auth.uid) {
+        return { error: 'forbidden' as const };
+      }
 
-    const updatedPrayer = await prisma.prayerRequest.update({
-      where: { id },
-      data: updateData,
-      include: {
-        user: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
+      const updateData: {
+        status?: 'PENDING' | 'PRAYING' | 'ANSWERED';
+        pastoralNote?: string | null;
+        category?: 'HEALTH' | 'FAMILY' | 'FINANCIAL' | 'SPIRITUAL' | 'GUIDANCE' | 'THANKSGIVING' | 'OTHER';
+        title?: string;
+        description?: string;
+        isAnonymous?: boolean;
+      } = {};
+
+      if (staff && data.status !== undefined) updateData.status = data.status;
+      if (staff && data.pastoralNote !== undefined) updateData.pastoralNote = data.pastoralNote;
+      if (data.category !== undefined) updateData.category = data.category;
+      if (data.title !== undefined) updateData.title = data.title;
+      if (data.description !== undefined) updateData.description = data.description;
+      if (data.isAnonymous !== undefined) updateData.isAnonymous = data.isAnonymous;
+
+      if (Object.keys(updateData).length === 0) {
+        return { error: 'empty' as const };
+      }
+
+      const updated = await tx.prayerRequest.update({
+        where: { id: data.id },
+        data: updateData,
+        include: {
+          user: { select: { id: true, name: true, email: true } },
         },
-      },
+      });
+
+      await tx.auditLog
+        .create({
+          data: {
+            userId: auth.uid,
+            action: 'PRAYER_REQUEST_UPDATED',
+            details: JSON.stringify({
+              prayerId: updated.id,
+              status: updated.status,
+              updatedByRole: auth.role,
+            }),
+          },
+        })
+        .catch(() => {});
+
+      return { prayer: updated, previousStatus: existing.status };
     });
 
-    return NextResponse.json({ success: true, prayer: updatedPrayer });
-  } catch (err: any) {
-    console.error('[PRAYERS/PATCH] Error:', err);
-    return NextResponse.json(
-      { error: err?.message || 'Failed to update prayer request' },
-      { status: 500 }
-    );
+    if ('error' in result) {
+      if (result.error === 'not_found') return err('Prayer request not found', 404);
+      if (result.error === 'forbidden') return err('Forbidden: You can only edit your own prayer request', 403);
+      return err('No valid fields provided for update', 400);
+    }
+
+    if (
+      staff &&
+      data.status &&
+      data.status !== result.previousStatus &&
+      result.prayer.user?.email &&
+      !result.prayer.isAnonymous
+    ) {
+      emailService
+        .sendPrayerStatusUpdate(
+          result.prayer.user.email,
+          {
+            prayerRequestId: result.prayer.id,
+            title: result.prayer.title,
+            status: data.status,
+            pastoralNote: data.pastoralNote ?? undefined,
+            firstName: result.prayer.user.name ? result.prayer.user.name.split(' ')[0] : 'Member',
+          },
+          result.prayer.user.id
+        )
+        .catch(() => {});
+    }
+
+    return ok({ prayer: result.prayer });
+  } catch (error) {
+    console.error('[PRAYERS/PATCH] Error:', error);
+    return handleApiError(error, 'Failed to update prayer request');
   }
 }
 
@@ -188,34 +298,42 @@ export async function DELETE(req: Request) {
     if (auth instanceof NextResponse) return auth;
 
     const { searchParams } = new URL(req.url);
-    const id = searchParams.get('id');
+    let id = searchParams.get('id')?.trim();
+    if (!id) {
+      const body = await safeJson<{ id?: string }>(req);
+      id = body?.id?.trim();
+    }
 
     if (!id) {
-      return NextResponse.json({ error: 'Prayer ID is required' }, { status: 400 });
+      return err('Prayer ID is required', 400);
     }
 
-    const isStaff = auth.role === 'ADMIN' || auth.role === 'SUPER_ADMIN' || auth.role === 'PASTOR';
+    const staff = isStaffRole(auth.role);
 
-    const existingPrayer = await prisma.prayerRequest.findUnique({ where: { id } });
-    if (!existingPrayer) {
-      return NextResponse.json({ error: 'Prayer request not found' }, { status: 404 });
-    }
+    const outcome = await prisma.$transaction(async (tx) => {
+      const existing = await tx.prayerRequest.findUnique({ where: { id } });
+      if (!existing) return 'not_found' as const;
+      if (!staff && existing.userId !== auth.uid) return 'forbidden' as const;
 
-    // Ownership check: staff or prayer owner
-    if (!isStaff && existingPrayer.userId !== auth.uid) {
-      return NextResponse.json({ error: 'Forbidden: You can only delete your own prayer request' }, { status: 403 });
-    }
-
-    await prisma.prayerRequest.delete({
-      where: { id },
+      await tx.prayerRequest.delete({ where: { id } });
+      await tx.auditLog
+        .create({
+          data: {
+            userId: auth.uid,
+            action: 'PRAYER_REQUEST_DELETED',
+            details: `Deleted prayer request ${id}`,
+          },
+        })
+        .catch(() => {});
+      return 'deleted' as const;
     });
 
-    return NextResponse.json({ success: true, id });
-  } catch (err: any) {
-    console.error('[PRAYERS/DELETE] Error:', err);
-    return NextResponse.json(
-      { error: err?.message || 'Failed to delete prayer request' },
-      { status: 500 }
-    );
+    if (outcome === 'not_found') return err('Prayer request not found', 404);
+    if (outcome === 'forbidden') return err('Forbidden: You can only delete your own prayer request', 403);
+
+    return ok({ id });
+  } catch (error) {
+    console.error('[PRAYERS/DELETE] Error:', error);
+    return handleApiError(error, 'Failed to delete prayer request');
   }
 }

@@ -55,11 +55,15 @@ export async function GET(
       screenshotUrl: report.screenshotUrl,
     };
 
-    return NextResponse.json({ success: true, report: memberView });
+    return NextResponse.json({
+      success: true,
+      data: { report: memberView },
+      report: memberView,
+    });
   } catch (err: any) {
     console.error('[API/MEMBER/REPORTS/GET_ONE] Error:', err);
     return NextResponse.json(
-      { error: 'Failed to retrieve report. Please try again.' },
+      { success: false, error: 'Failed to retrieve report. Please try again.' },
       { status: 500 }
     );
   }

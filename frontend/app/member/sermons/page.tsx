@@ -14,6 +14,7 @@ import {
   Filter, Check, ArrowRight, Radio
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { MemberErrorBoundary } from "@/components/member/MemberErrorBoundary";
 
 const SermonCinemaModal = dynamic(
   () => import("@/components/sections/SermonCinemaModal"),
@@ -424,6 +425,7 @@ export default function MemberSermons() {
   if (status === "unauthenticated" && mounted) return null;
 
   return (
+    <MemberErrorBoundary sectionName="Sermon Library" onRetry={() => fetchSermons(false)}>
     <div className="w-full max-w-5xl xl:max-w-6xl mx-auto px-3 sm:px-4 py-2 sm:py-4 space-y-4 sm:space-y-6 pb-28 sm:pb-32 lg:pb-12">
       {/* Hidden Audio Player Element */}
       <audio
@@ -1022,5 +1024,6 @@ export default function MemberSermons() {
         )}
       </AnimatePresence>
     </div>
+    </MemberErrorBoundary>
   );
 }

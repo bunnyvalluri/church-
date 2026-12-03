@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import MemberFooter from "@/components/layout/MemberFooter";
+import { MemberPortalProvider } from "@/components/member/MemberPortalContext";
+import { MemberErrorBoundary } from "@/components/member/MemberErrorBoundary";
 
 const layoutTranslations = {
   en: {
@@ -158,10 +160,18 @@ export default function MemberLayout({ children }: { children: React.ReactNode }
   // Warm up Next.js client router cache by prefetching all member route bundles aggressively
   useEffect(() => {
     if (status === "authenticated" && router) {
-      translatedLinks.forEach((link) => {
-        router.prefetch(link.href);
+      [
+        "/member",
+        "/member/profile",
+        "/member/events",
+        "/member/prayers",
+        "/member/sermons",
+        "/member/volunteer",
+        "/member/give",
+        "/member/report",
+      ].forEach((href) => {
+        router.prefetch(href);
       });
-      router.prefetch("/member");
     }
   }, [status, router]);
 
@@ -403,6 +413,7 @@ export default function MemberLayout({ children }: { children: React.ReactNode }
   );
 
   return (
+    <MemberPortalProvider>
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex" suppressHydrationWarning>
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex w-64 xl:w-72 flex-col bg-white dark:bg-gray-900 border-r border-gray-100 dark:border-white/5 shadow-sm fixed top-0 left-0 h-full z-30" suppressHydrationWarning>
@@ -743,14 +754,16 @@ export default function MemberLayout({ children }: { children: React.ReactNode }
         )}
 
         <main className="flex-1 p-3 sm:p-5 md:p-6 lg:p-8 pb-28 sm:pb-32 lg:pb-12">
-          <motion.div
-            key={pathname}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-          >
-            {children}
-          </motion.div>
+          <MemberErrorBoundary sectionName="Member Workspace">
+            <motion.div
+              key={pathname}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25, ease: "easeOut" }}
+            >
+              {children}
+            </motion.div>
+          </MemberErrorBoundary>
         </main>
         <MemberFooter />
 
@@ -807,5 +820,6 @@ export default function MemberLayout({ children }: { children: React.ReactNode }
         )}
       </div>
     </div>
+    </MemberPortalProvider>
   );
 }

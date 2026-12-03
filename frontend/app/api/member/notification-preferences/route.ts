@@ -1,8 +1,10 @@
+export const dynamic = 'force-dynamic';
+
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth } from '@/lib/authMiddleware';
-
-export const dynamic = 'force-dynamic';
+import { ok, err, safeJson, handleApiError } from '@/lib/apiResponse';
+import { MemberNotificationPreferencesSchema } from '@/lib/validators/member';
 
 // GET /api/member/notification-preferences
 export async function GET(req: Request) {
@@ -10,16 +12,11 @@ export async function GET(req: Request) {
   if (auth instanceof NextResponse) return auth;
 
   try {
-    const userId = (auth as any).uid;
-    const prefModel = (prisma as any).memberNotificationPreference;
+    const userId = auth.uid;
+    let pref = await prisma.memberNotificationPreference.findUnique({ where: { userId } });
 
-    if (!prefModel) {
-      return NextResponse.json({ success: true, preferences: { smsEnabled: true, emailEnabled: true, pushEnabled: true } });
-    }
-
-    let pref = await prefModel.findUnique({ where: { userId } });
     if (!pref) {
-      pref = await prefModel.create({
+      pref = await prisma.memberNotificationPreference.create({
         data: {
           userId,
           smsEnabled: true,
@@ -37,34 +34,43 @@ export async function GET(req: Request) {
       });
     }
 
-    return NextResponse.json({ success: true, preferences: pref });
-  } catch (err: any) {
-    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+    return ok({ preferences: pref });
+  } catch (error) {
+    console.error('[MEMBER/NOTIF_PREF/GET] Error:', error);
+    return handleApiError(error, 'Failed to load notification preferences');
+  }
+}
+
+async function handlePreferencesUpdate(req: Request) {
+  const auth = await requireAuth(req);
+  if (auth instanceof NextResponse) return auth;
+
+  try {
+    const rawBody = await safeJson(req);
+    if (!rawBody) {
+      return err('Invalid JSON request body', 400);
+    }
+
+    const validated = MemberNotificationPreferencesSchema.parse(rawBody);
+    const pref = await prisma.memberNotificationPreference.upsert({
+      where: { userId: auth.uid },
+      create: { userId: auth.uid, ...validated },
+      update: validated,
+    });
+
+    return ok({ preferences: pref });
+  } catch (error) {
+    console.error('[MEMBER/NOTIF_PREF/UPDATE] Error:', error);
+    return handleApiError(error, 'Failed to save notification preferences');
   }
 }
 
 // POST /api/member/notification-preferences
 export async function POST(req: Request) {
-  const auth = await requireAuth(req);
-  if (auth instanceof NextResponse) return auth;
+  return handlePreferencesUpdate(req);
+}
 
-  try {
-    const userId = (auth as any).uid;
-    const body = await req.json();
-    const prefModel = (prisma as any).memberNotificationPreference;
-
-    if (!prefModel) {
-      return NextResponse.json({ success: true, preferences: body });
-    }
-
-    const pref = await prefModel.upsert({
-      where: { userId },
-      create: { userId, ...body },
-      update: body,
-    });
-
-    return NextResponse.json({ success: true, preferences: pref });
-  } catch (err: any) {
-    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
-  }
+// PATCH /api/member/notification-preferences
+export async function PATCH(req: Request) {
+  return handlePreferencesUpdate(req);
 }

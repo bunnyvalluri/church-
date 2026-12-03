@@ -8019,6 +8019,9 @@ export namespace Prisma {
     donations: number
     eventRegistrations: number
     prayerRequests: number
+    volunteers: number
+    ngoVolunteers: number
+    announcements: number
     testimonials: number
     eventReports: number
     mediaReports: number
@@ -8045,6 +8048,9 @@ export namespace Prisma {
     donations?: boolean | UserCountOutputTypeCountDonationsArgs
     eventRegistrations?: boolean | UserCountOutputTypeCountEventRegistrationsArgs
     prayerRequests?: boolean | UserCountOutputTypeCountPrayerRequestsArgs
+    volunteers?: boolean | UserCountOutputTypeCountVolunteersArgs
+    ngoVolunteers?: boolean | UserCountOutputTypeCountNgoVolunteersArgs
+    announcements?: boolean | UserCountOutputTypeCountAnnouncementsArgs
     testimonials?: boolean | UserCountOutputTypeCountTestimonialsArgs
     eventReports?: boolean | UserCountOutputTypeCountEventReportsArgs
     mediaReports?: boolean | UserCountOutputTypeCountMediaReportsArgs
@@ -8097,6 +8103,27 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountPrayerRequestsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PrayerRequestWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountVolunteersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VolunteerWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountNgoVolunteersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: NgoVolunteerWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountAnnouncementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AnnouncementWhereInput
   }
 
   /**
@@ -8517,6 +8544,10 @@ export namespace Prisma {
    */
 
   export type BranchCountOutputType = {
+    members: number
+    announcements: number
+    volunteers: number
+    ngoVolunteers: number
     eventReports: number
     events: number
     donationSessions: number
@@ -8527,6 +8558,10 @@ export namespace Prisma {
   }
 
   export type BranchCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    members?: boolean | BranchCountOutputTypeCountMembersArgs
+    announcements?: boolean | BranchCountOutputTypeCountAnnouncementsArgs
+    volunteers?: boolean | BranchCountOutputTypeCountVolunteersArgs
+    ngoVolunteers?: boolean | BranchCountOutputTypeCountNgoVolunteersArgs
     eventReports?: boolean | BranchCountOutputTypeCountEventReportsArgs
     events?: boolean | BranchCountOutputTypeCountEventsArgs
     donationSessions?: boolean | BranchCountOutputTypeCountDonationSessionsArgs
@@ -8545,6 +8580,34 @@ export namespace Prisma {
      * Select specific fields to fetch from the BranchCountOutputType
      */
     select?: BranchCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * BranchCountOutputType without action
+   */
+  export type BranchCountOutputTypeCountMembersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserWhereInput
+  }
+
+  /**
+   * BranchCountOutputType without action
+   */
+  export type BranchCountOutputTypeCountAnnouncementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AnnouncementWhereInput
+  }
+
+  /**
+   * BranchCountOutputType without action
+   */
+  export type BranchCountOutputTypeCountVolunteersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VolunteerWhereInput
+  }
+
+  /**
+   * BranchCountOutputType without action
+   */
+  export type BranchCountOutputTypeCountNgoVolunteersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: NgoVolunteerWhereInput
   }
 
   /**
@@ -8795,6 +8858,8 @@ export namespace Prisma {
     role: $Enums.UserRole | null
     phone: string | null
     address: string | null
+    branch: string | null
+    branchId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -8810,6 +8875,8 @@ export namespace Prisma {
     role: $Enums.UserRole | null
     phone: string | null
     address: string | null
+    branch: string | null
+    branchId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -8825,6 +8892,8 @@ export namespace Prisma {
     role: number
     phone: number
     address: number
+    branch: number
+    branchId: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -8842,6 +8911,8 @@ export namespace Prisma {
     role?: true
     phone?: true
     address?: true
+    branch?: true
+    branchId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -8857,6 +8928,8 @@ export namespace Prisma {
     role?: true
     phone?: true
     address?: true
+    branch?: true
+    branchId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -8872,6 +8945,8 @@ export namespace Prisma {
     role?: true
     phone?: true
     address?: true
+    branch?: true
+    branchId?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -8960,6 +9035,8 @@ export namespace Prisma {
     role: $Enums.UserRole
     phone: string | null
     address: string | null
+    branch: string | null
+    branchId: string | null
     createdAt: Date
     updatedAt: Date
     _count: UserCountAggregateOutputType | null
@@ -8992,11 +9069,17 @@ export namespace Prisma {
     role?: boolean
     phone?: boolean
     address?: boolean
+    branch?: boolean
+    branchId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    branchRef?: boolean | User$branchRefArgs<ExtArgs>
     donations?: boolean | User$donationsArgs<ExtArgs>
     eventRegistrations?: boolean | User$eventRegistrationsArgs<ExtArgs>
     prayerRequests?: boolean | User$prayerRequestsArgs<ExtArgs>
+    volunteers?: boolean | User$volunteersArgs<ExtArgs>
+    ngoVolunteers?: boolean | User$ngoVolunteersArgs<ExtArgs>
+    announcements?: boolean | User$announcementsArgs<ExtArgs>
     testimonials?: boolean | User$testimonialsArgs<ExtArgs>
     eventReports?: boolean | User$eventReportsArgs<ExtArgs>
     mediaReports?: boolean | User$mediaReportsArgs<ExtArgs>
@@ -9032,8 +9115,11 @@ export namespace Prisma {
     role?: boolean
     phone?: boolean
     address?: boolean
+    branch?: boolean
+    branchId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    branchRef?: boolean | User$branchRefArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectScalar = {
@@ -9047,14 +9133,20 @@ export namespace Prisma {
     role?: boolean
     phone?: boolean
     address?: boolean
+    branch?: boolean
+    branchId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    branchRef?: boolean | User$branchRefArgs<ExtArgs>
     donations?: boolean | User$donationsArgs<ExtArgs>
     eventRegistrations?: boolean | User$eventRegistrationsArgs<ExtArgs>
     prayerRequests?: boolean | User$prayerRequestsArgs<ExtArgs>
+    volunteers?: boolean | User$volunteersArgs<ExtArgs>
+    ngoVolunteers?: boolean | User$ngoVolunteersArgs<ExtArgs>
+    announcements?: boolean | User$announcementsArgs<ExtArgs>
     testimonials?: boolean | User$testimonialsArgs<ExtArgs>
     eventReports?: boolean | User$eventReportsArgs<ExtArgs>
     mediaReports?: boolean | User$mediaReportsArgs<ExtArgs>
@@ -9078,14 +9170,20 @@ export namespace Prisma {
     issueReports?: boolean | User$issueReportsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    branchRef?: boolean | User$branchRefArgs<ExtArgs>
+  }
 
   export type $UserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "User"
     objects: {
+      branchRef: Prisma.$BranchPayload<ExtArgs> | null
       donations: Prisma.$DonationPayload<ExtArgs>[]
       eventRegistrations: Prisma.$EventRegistrationPayload<ExtArgs>[]
       prayerRequests: Prisma.$PrayerRequestPayload<ExtArgs>[]
+      volunteers: Prisma.$VolunteerPayload<ExtArgs>[]
+      ngoVolunteers: Prisma.$NgoVolunteerPayload<ExtArgs>[]
+      announcements: Prisma.$AnnouncementPayload<ExtArgs>[]
       testimonials: Prisma.$TestimonialPayload<ExtArgs>[]
       eventReports: Prisma.$EventReportPayload<ExtArgs>[]
       mediaReports: Prisma.$MediaReportPayload<ExtArgs>[]
@@ -9119,6 +9217,8 @@ export namespace Prisma {
       role: $Enums.UserRole
       phone: string | null
       address: string | null
+      branch: string | null
+      branchId: string | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["user"]>
@@ -9485,9 +9585,13 @@ export namespace Prisma {
    */
   export interface Prisma__UserClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    branchRef<T extends User$branchRefArgs<ExtArgs> = {}>(args?: Subset<T, User$branchRefArgs<ExtArgs>>): Prisma__BranchClient<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
     donations<T extends User$donationsArgs<ExtArgs> = {}>(args?: Subset<T, User$donationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DonationPayload<ExtArgs>, T, "findMany"> | Null>
     eventRegistrations<T extends User$eventRegistrationsArgs<ExtArgs> = {}>(args?: Subset<T, User$eventRegistrationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EventRegistrationPayload<ExtArgs>, T, "findMany"> | Null>
     prayerRequests<T extends User$prayerRequestsArgs<ExtArgs> = {}>(args?: Subset<T, User$prayerRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PrayerRequestPayload<ExtArgs>, T, "findMany"> | Null>
+    volunteers<T extends User$volunteersArgs<ExtArgs> = {}>(args?: Subset<T, User$volunteersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VolunteerPayload<ExtArgs>, T, "findMany"> | Null>
+    ngoVolunteers<T extends User$ngoVolunteersArgs<ExtArgs> = {}>(args?: Subset<T, User$ngoVolunteersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NgoVolunteerPayload<ExtArgs>, T, "findMany"> | Null>
+    announcements<T extends User$announcementsArgs<ExtArgs> = {}>(args?: Subset<T, User$announcementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AnnouncementPayload<ExtArgs>, T, "findMany"> | Null>
     testimonials<T extends User$testimonialsArgs<ExtArgs> = {}>(args?: Subset<T, User$testimonialsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TestimonialPayload<ExtArgs>, T, "findMany"> | Null>
     eventReports<T extends User$eventReportsArgs<ExtArgs> = {}>(args?: Subset<T, User$eventReportsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EventReportPayload<ExtArgs>, T, "findMany"> | Null>
     mediaReports<T extends User$mediaReportsArgs<ExtArgs> = {}>(args?: Subset<T, User$mediaReportsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MediaReportPayload<ExtArgs>, T, "findMany"> | Null>
@@ -9548,6 +9652,8 @@ export namespace Prisma {
     readonly role: FieldRef<"User", 'UserRole'>
     readonly phone: FieldRef<"User", 'String'>
     readonly address: FieldRef<"User", 'String'>
+    readonly branch: FieldRef<"User", 'String'>
+    readonly branchId: FieldRef<"User", 'String'>
     readonly createdAt: FieldRef<"User", 'DateTime'>
     readonly updatedAt: FieldRef<"User", 'DateTime'>
   }
@@ -9771,6 +9877,10 @@ export namespace Prisma {
      */
     data: UserCreateManyInput | UserCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -9864,6 +9974,21 @@ export namespace Prisma {
   }
 
   /**
+   * User.branchRef
+   */
+  export type User$branchRefArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Branch
+     */
+    select?: BranchSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchInclude<ExtArgs> | null
+    where?: BranchWhereInput
+  }
+
+  /**
    * User.donations
    */
   export type User$donationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -9921,6 +10046,66 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: PrayerRequestScalarFieldEnum | PrayerRequestScalarFieldEnum[]
+  }
+
+  /**
+   * User.volunteers
+   */
+  export type User$volunteersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Volunteer
+     */
+    select?: VolunteerSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VolunteerInclude<ExtArgs> | null
+    where?: VolunteerWhereInput
+    orderBy?: VolunteerOrderByWithRelationInput | VolunteerOrderByWithRelationInput[]
+    cursor?: VolunteerWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: VolunteerScalarFieldEnum | VolunteerScalarFieldEnum[]
+  }
+
+  /**
+   * User.ngoVolunteers
+   */
+  export type User$ngoVolunteersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NgoVolunteer
+     */
+    select?: NgoVolunteerSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NgoVolunteerInclude<ExtArgs> | null
+    where?: NgoVolunteerWhereInput
+    orderBy?: NgoVolunteerOrderByWithRelationInput | NgoVolunteerOrderByWithRelationInput[]
+    cursor?: NgoVolunteerWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: NgoVolunteerScalarFieldEnum | NgoVolunteerScalarFieldEnum[]
+  }
+
+  /**
+   * User.announcements
+   */
+  export type User$announcementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Announcement
+     */
+    select?: AnnouncementSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnnouncementInclude<ExtArgs> | null
+    where?: AnnouncementWhereInput
+    orderBy?: AnnouncementOrderByWithRelationInput | AnnouncementOrderByWithRelationInput[]
+    cursor?: AnnouncementWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AnnouncementScalarFieldEnum | AnnouncementScalarFieldEnum[]
   }
 
   /**
@@ -15883,8 +16068,10 @@ export namespace Prisma {
     name: string | null
     email: string | null
     phone: string | null
+    branch: string | null
     qrCode: string | null
     status: string | null
+    idempotencyKey: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -15896,8 +16083,10 @@ export namespace Prisma {
     name: string | null
     email: string | null
     phone: string | null
+    branch: string | null
     qrCode: string | null
     status: string | null
+    idempotencyKey: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -15909,8 +16098,10 @@ export namespace Prisma {
     name: number
     email: number
     phone: number
+    branch: number
     qrCode: number
     status: number
+    idempotencyKey: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -15924,8 +16115,10 @@ export namespace Prisma {
     name?: true
     email?: true
     phone?: true
+    branch?: true
     qrCode?: true
     status?: true
+    idempotencyKey?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -15937,8 +16130,10 @@ export namespace Prisma {
     name?: true
     email?: true
     phone?: true
+    branch?: true
     qrCode?: true
     status?: true
+    idempotencyKey?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -15950,8 +16145,10 @@ export namespace Prisma {
     name?: true
     email?: true
     phone?: true
+    branch?: true
     qrCode?: true
     status?: true
+    idempotencyKey?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -16036,8 +16233,10 @@ export namespace Prisma {
     name: string
     email: string
     phone: string | null
+    branch: string | null
     qrCode: string | null
     status: string
+    idempotencyKey: string | null
     createdAt: Date
     updatedAt: Date
     _count: EventRegistrationCountAggregateOutputType | null
@@ -16066,8 +16265,10 @@ export namespace Prisma {
     name?: boolean
     email?: boolean
     phone?: boolean
+    branch?: boolean
     qrCode?: boolean
     status?: boolean
+    idempotencyKey?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     event?: boolean | EventDefaultArgs<ExtArgs>
@@ -16083,8 +16284,10 @@ export namespace Prisma {
     name?: boolean
     email?: boolean
     phone?: boolean
+    branch?: boolean
     qrCode?: boolean
     status?: boolean
+    idempotencyKey?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     event?: boolean | EventDefaultArgs<ExtArgs>
@@ -16098,8 +16301,10 @@ export namespace Prisma {
     name?: boolean
     email?: boolean
     phone?: boolean
+    branch?: boolean
     qrCode?: boolean
     status?: boolean
+    idempotencyKey?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
@@ -16129,8 +16334,10 @@ export namespace Prisma {
       name: string
       email: string
       phone: string | null
+      branch: string | null
       qrCode: string | null
       status: string
+      idempotencyKey: string | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["eventRegistration"]>
@@ -16535,8 +16742,10 @@ export namespace Prisma {
     readonly name: FieldRef<"EventRegistration", 'String'>
     readonly email: FieldRef<"EventRegistration", 'String'>
     readonly phone: FieldRef<"EventRegistration", 'String'>
+    readonly branch: FieldRef<"EventRegistration", 'String'>
     readonly qrCode: FieldRef<"EventRegistration", 'String'>
     readonly status: FieldRef<"EventRegistration", 'String'>
+    readonly idempotencyKey: FieldRef<"EventRegistration", 'String'>
     readonly createdAt: FieldRef<"EventRegistration", 'DateTime'>
     readonly updatedAt: FieldRef<"EventRegistration", 'DateTime'>
   }
@@ -26184,8 +26393,11 @@ export namespace Prisma {
     category: $Enums.PrayerCategory | null
     urgencyLevel: string | null
     aiSummary: string | null
+    branch: string | null
+    pastoralNote: string | null
     isAnonymous: boolean | null
     status: $Enums.PrayerStatus | null
+    idempotencyKey: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -26198,8 +26410,11 @@ export namespace Prisma {
     category: $Enums.PrayerCategory | null
     urgencyLevel: string | null
     aiSummary: string | null
+    branch: string | null
+    pastoralNote: string | null
     isAnonymous: boolean | null
     status: $Enums.PrayerStatus | null
+    idempotencyKey: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -26212,8 +26427,11 @@ export namespace Prisma {
     category: number
     urgencyLevel: number
     aiSummary: number
+    branch: number
+    pastoralNote: number
     isAnonymous: number
     status: number
+    idempotencyKey: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -26228,8 +26446,11 @@ export namespace Prisma {
     category?: true
     urgencyLevel?: true
     aiSummary?: true
+    branch?: true
+    pastoralNote?: true
     isAnonymous?: true
     status?: true
+    idempotencyKey?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -26242,8 +26463,11 @@ export namespace Prisma {
     category?: true
     urgencyLevel?: true
     aiSummary?: true
+    branch?: true
+    pastoralNote?: true
     isAnonymous?: true
     status?: true
+    idempotencyKey?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -26256,8 +26480,11 @@ export namespace Prisma {
     category?: true
     urgencyLevel?: true
     aiSummary?: true
+    branch?: true
+    pastoralNote?: true
     isAnonymous?: true
     status?: true
+    idempotencyKey?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -26343,8 +26570,11 @@ export namespace Prisma {
     category: $Enums.PrayerCategory
     urgencyLevel: string | null
     aiSummary: string | null
+    branch: string | null
+    pastoralNote: string | null
     isAnonymous: boolean
     status: $Enums.PrayerStatus
+    idempotencyKey: string | null
     createdAt: Date
     updatedAt: Date
     _count: PrayerRequestCountAggregateOutputType | null
@@ -26374,8 +26604,11 @@ export namespace Prisma {
     category?: boolean
     urgencyLevel?: boolean
     aiSummary?: boolean
+    branch?: boolean
+    pastoralNote?: boolean
     isAnonymous?: boolean
     status?: boolean
+    idempotencyKey?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -26389,8 +26622,11 @@ export namespace Prisma {
     category?: boolean
     urgencyLevel?: boolean
     aiSummary?: boolean
+    branch?: boolean
+    pastoralNote?: boolean
     isAnonymous?: boolean
     status?: boolean
+    idempotencyKey?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -26404,8 +26640,11 @@ export namespace Prisma {
     category?: boolean
     urgencyLevel?: boolean
     aiSummary?: boolean
+    branch?: boolean
+    pastoralNote?: boolean
     isAnonymous?: boolean
     status?: boolean
+    idempotencyKey?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
@@ -26430,8 +26669,11 @@ export namespace Prisma {
       category: $Enums.PrayerCategory
       urgencyLevel: string | null
       aiSummary: string | null
+      branch: string | null
+      pastoralNote: string | null
       isAnonymous: boolean
       status: $Enums.PrayerStatus
+      idempotencyKey: string | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["prayerRequest"]>
@@ -26835,8 +27077,11 @@ export namespace Prisma {
     readonly category: FieldRef<"PrayerRequest", 'PrayerCategory'>
     readonly urgencyLevel: FieldRef<"PrayerRequest", 'String'>
     readonly aiSummary: FieldRef<"PrayerRequest", 'String'>
+    readonly branch: FieldRef<"PrayerRequest", 'String'>
+    readonly pastoralNote: FieldRef<"PrayerRequest", 'String'>
     readonly isAnonymous: FieldRef<"PrayerRequest", 'Boolean'>
     readonly status: FieldRef<"PrayerRequest", 'PrayerStatus'>
+    readonly idempotencyKey: FieldRef<"PrayerRequest", 'String'>
     readonly createdAt: FieldRef<"PrayerRequest", 'DateTime'>
     readonly updatedAt: FieldRef<"PrayerRequest", 'DateTime'>
   }
@@ -27198,6 +27443,7 @@ export namespace Prisma {
     currency: string | null
     purpose: string | null
     purposeId: string | null
+    branchName: string | null
     branchId: string | null
     sessionId: string | null
     campaignId: string | null
@@ -27208,6 +27454,7 @@ export namespace Prisma {
     razorpayOrderId: string | null
     razorpayPaymentId: string | null
     razorpaySignature: string | null
+    idempotencyKey: string | null
     donorName: string | null
     donorEmail: string | null
     donorPhone: string | null
@@ -27230,6 +27477,7 @@ export namespace Prisma {
     currency: string | null
     purpose: string | null
     purposeId: string | null
+    branchName: string | null
     branchId: string | null
     sessionId: string | null
     campaignId: string | null
@@ -27240,6 +27488,7 @@ export namespace Prisma {
     razorpayOrderId: string | null
     razorpayPaymentId: string | null
     razorpaySignature: string | null
+    idempotencyKey: string | null
     donorName: string | null
     donorEmail: string | null
     donorPhone: string | null
@@ -27262,6 +27511,7 @@ export namespace Prisma {
     currency: number
     purpose: number
     purposeId: number
+    branchName: number
     branchId: number
     sessionId: number
     campaignId: number
@@ -27272,6 +27522,7 @@ export namespace Prisma {
     razorpayOrderId: number
     razorpayPaymentId: number
     razorpaySignature: number
+    idempotencyKey: number
     donorName: number
     donorEmail: number
     donorPhone: number
@@ -27304,6 +27555,7 @@ export namespace Prisma {
     currency?: true
     purpose?: true
     purposeId?: true
+    branchName?: true
     branchId?: true
     sessionId?: true
     campaignId?: true
@@ -27314,6 +27566,7 @@ export namespace Prisma {
     razorpayOrderId?: true
     razorpayPaymentId?: true
     razorpaySignature?: true
+    idempotencyKey?: true
     donorName?: true
     donorEmail?: true
     donorPhone?: true
@@ -27336,6 +27589,7 @@ export namespace Prisma {
     currency?: true
     purpose?: true
     purposeId?: true
+    branchName?: true
     branchId?: true
     sessionId?: true
     campaignId?: true
@@ -27346,6 +27600,7 @@ export namespace Prisma {
     razorpayOrderId?: true
     razorpayPaymentId?: true
     razorpaySignature?: true
+    idempotencyKey?: true
     donorName?: true
     donorEmail?: true
     donorPhone?: true
@@ -27368,6 +27623,7 @@ export namespace Prisma {
     currency?: true
     purpose?: true
     purposeId?: true
+    branchName?: true
     branchId?: true
     sessionId?: true
     campaignId?: true
@@ -27378,6 +27634,7 @@ export namespace Prisma {
     razorpayOrderId?: true
     razorpayPaymentId?: true
     razorpaySignature?: true
+    idempotencyKey?: true
     donorName?: true
     donorEmail?: true
     donorPhone?: true
@@ -27487,6 +27744,7 @@ export namespace Prisma {
     currency: string
     purpose: string
     purposeId: string | null
+    branchName: string | null
     branchId: string | null
     sessionId: string | null
     campaignId: string | null
@@ -27497,6 +27755,7 @@ export namespace Prisma {
     razorpayOrderId: string | null
     razorpayPaymentId: string | null
     razorpaySignature: string | null
+    idempotencyKey: string | null
     donorName: string | null
     donorEmail: string | null
     donorPhone: string | null
@@ -27538,6 +27797,7 @@ export namespace Prisma {
     currency?: boolean
     purpose?: boolean
     purposeId?: boolean
+    branchName?: boolean
     branchId?: boolean
     sessionId?: boolean
     campaignId?: boolean
@@ -27548,6 +27808,7 @@ export namespace Prisma {
     razorpayOrderId?: boolean
     razorpayPaymentId?: boolean
     razorpaySignature?: boolean
+    idempotencyKey?: boolean
     donorName?: boolean
     donorEmail?: boolean
     donorPhone?: boolean
@@ -27575,6 +27836,7 @@ export namespace Prisma {
     currency?: boolean
     purpose?: boolean
     purposeId?: boolean
+    branchName?: boolean
     branchId?: boolean
     sessionId?: boolean
     campaignId?: boolean
@@ -27585,6 +27847,7 @@ export namespace Prisma {
     razorpayOrderId?: boolean
     razorpayPaymentId?: boolean
     razorpaySignature?: boolean
+    idempotencyKey?: boolean
     donorName?: boolean
     donorEmail?: boolean
     donorPhone?: boolean
@@ -27611,6 +27874,7 @@ export namespace Prisma {
     currency?: boolean
     purpose?: boolean
     purposeId?: boolean
+    branchName?: boolean
     branchId?: boolean
     sessionId?: boolean
     campaignId?: boolean
@@ -27621,6 +27885,7 @@ export namespace Prisma {
     razorpayOrderId?: boolean
     razorpayPaymentId?: boolean
     razorpaySignature?: boolean
+    idempotencyKey?: boolean
     donorName?: boolean
     donorEmail?: boolean
     donorPhone?: boolean
@@ -27666,6 +27931,7 @@ export namespace Prisma {
       currency: string
       purpose: string
       purposeId: string | null
+      branchName: string | null
       branchId: string | null
       sessionId: string | null
       campaignId: string | null
@@ -27676,6 +27942,7 @@ export namespace Prisma {
       razorpayOrderId: string | null
       razorpayPaymentId: string | null
       razorpaySignature: string | null
+      idempotencyKey: string | null
       donorName: string | null
       donorEmail: string | null
       donorPhone: string | null
@@ -28093,6 +28360,7 @@ export namespace Prisma {
     readonly currency: FieldRef<"Donation", 'String'>
     readonly purpose: FieldRef<"Donation", 'String'>
     readonly purposeId: FieldRef<"Donation", 'String'>
+    readonly branchName: FieldRef<"Donation", 'String'>
     readonly branchId: FieldRef<"Donation", 'String'>
     readonly sessionId: FieldRef<"Donation", 'String'>
     readonly campaignId: FieldRef<"Donation", 'String'>
@@ -28103,6 +28371,7 @@ export namespace Prisma {
     readonly razorpayOrderId: FieldRef<"Donation", 'String'>
     readonly razorpayPaymentId: FieldRef<"Donation", 'String'>
     readonly razorpaySignature: FieldRef<"Donation", 'String'>
+    readonly idempotencyKey: FieldRef<"Donation", 'String'>
     readonly donorName: FieldRef<"Donation", 'String'>
     readonly donorEmail: FieldRef<"Donation", 'String'>
     readonly donorPhone: FieldRef<"Donation", 'String'>
@@ -28538,6 +28807,10 @@ export namespace Prisma {
     title: string | null
     content: string | null
     priority: $Enums.Priority | null
+    branch: string | null
+    branchId: string | null
+    authorId: string | null
+    isActive: boolean | null
     expiresAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -28548,6 +28821,10 @@ export namespace Prisma {
     title: string | null
     content: string | null
     priority: $Enums.Priority | null
+    branch: string | null
+    branchId: string | null
+    authorId: string | null
+    isActive: boolean | null
     expiresAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -28558,6 +28835,10 @@ export namespace Prisma {
     title: number
     content: number
     priority: number
+    branch: number
+    branchId: number
+    authorId: number
+    isActive: number
     expiresAt: number
     createdAt: number
     updatedAt: number
@@ -28570,6 +28851,10 @@ export namespace Prisma {
     title?: true
     content?: true
     priority?: true
+    branch?: true
+    branchId?: true
+    authorId?: true
+    isActive?: true
     expiresAt?: true
     createdAt?: true
     updatedAt?: true
@@ -28580,6 +28865,10 @@ export namespace Prisma {
     title?: true
     content?: true
     priority?: true
+    branch?: true
+    branchId?: true
+    authorId?: true
+    isActive?: true
     expiresAt?: true
     createdAt?: true
     updatedAt?: true
@@ -28590,6 +28879,10 @@ export namespace Prisma {
     title?: true
     content?: true
     priority?: true
+    branch?: true
+    branchId?: true
+    authorId?: true
+    isActive?: true
     expiresAt?: true
     createdAt?: true
     updatedAt?: true
@@ -28673,6 +28966,10 @@ export namespace Prisma {
     title: string
     content: string
     priority: $Enums.Priority
+    branch: string
+    branchId: string | null
+    authorId: string | null
+    isActive: boolean
     expiresAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -28700,9 +28997,15 @@ export namespace Prisma {
     title?: boolean
     content?: boolean
     priority?: boolean
+    branch?: boolean
+    branchId?: boolean
+    authorId?: boolean
+    isActive?: boolean
     expiresAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    branchRef?: boolean | Announcement$branchRefArgs<ExtArgs>
+    author?: boolean | Announcement$authorArgs<ExtArgs>
   }, ExtArgs["result"]["announcement"]>
 
   export type AnnouncementSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -28710,9 +29013,15 @@ export namespace Prisma {
     title?: boolean
     content?: boolean
     priority?: boolean
+    branch?: boolean
+    branchId?: boolean
+    authorId?: boolean
+    isActive?: boolean
     expiresAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    branchRef?: boolean | Announcement$branchRefArgs<ExtArgs>
+    author?: boolean | Announcement$authorArgs<ExtArgs>
   }, ExtArgs["result"]["announcement"]>
 
   export type AnnouncementSelectScalar = {
@@ -28720,20 +29029,39 @@ export namespace Prisma {
     title?: boolean
     content?: boolean
     priority?: boolean
+    branch?: boolean
+    branchId?: boolean
+    authorId?: boolean
+    isActive?: boolean
     expiresAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
+  export type AnnouncementInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    branchRef?: boolean | Announcement$branchRefArgs<ExtArgs>
+    author?: boolean | Announcement$authorArgs<ExtArgs>
+  }
+  export type AnnouncementIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    branchRef?: boolean | Announcement$branchRefArgs<ExtArgs>
+    author?: boolean | Announcement$authorArgs<ExtArgs>
+  }
 
   export type $AnnouncementPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Announcement"
-    objects: {}
+    objects: {
+      branchRef: Prisma.$BranchPayload<ExtArgs> | null
+      author: Prisma.$UserPayload<ExtArgs> | null
+    }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       title: string
       content: string
       priority: $Enums.Priority
+      branch: string
+      branchId: string | null
+      authorId: string | null
+      isActive: boolean
       expiresAt: Date | null
       createdAt: Date
       updatedAt: Date
@@ -29101,6 +29429,8 @@ export namespace Prisma {
    */
   export interface Prisma__AnnouncementClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    branchRef<T extends Announcement$branchRefArgs<ExtArgs> = {}>(args?: Subset<T, Announcement$branchRefArgs<ExtArgs>>): Prisma__BranchClient<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    author<T extends Announcement$authorArgs<ExtArgs> = {}>(args?: Subset<T, Announcement$authorArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -29134,6 +29464,10 @@ export namespace Prisma {
     readonly title: FieldRef<"Announcement", 'String'>
     readonly content: FieldRef<"Announcement", 'String'>
     readonly priority: FieldRef<"Announcement", 'Priority'>
+    readonly branch: FieldRef<"Announcement", 'String'>
+    readonly branchId: FieldRef<"Announcement", 'String'>
+    readonly authorId: FieldRef<"Announcement", 'String'>
+    readonly isActive: FieldRef<"Announcement", 'Boolean'>
     readonly expiresAt: FieldRef<"Announcement", 'DateTime'>
     readonly createdAt: FieldRef<"Announcement", 'DateTime'>
     readonly updatedAt: FieldRef<"Announcement", 'DateTime'>
@@ -29150,6 +29484,10 @@ export namespace Prisma {
      */
     select?: AnnouncementSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnnouncementInclude<ExtArgs> | null
+    /**
      * Filter, which Announcement to fetch.
      */
     where: AnnouncementWhereUniqueInput
@@ -29164,6 +29502,10 @@ export namespace Prisma {
      */
     select?: AnnouncementSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnnouncementInclude<ExtArgs> | null
+    /**
      * Filter, which Announcement to fetch.
      */
     where: AnnouncementWhereUniqueInput
@@ -29177,6 +29519,10 @@ export namespace Prisma {
      * Select specific fields to fetch from the Announcement
      */
     select?: AnnouncementSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnnouncementInclude<ExtArgs> | null
     /**
      * Filter, which Announcement to fetch.
      */
@@ -29222,6 +29568,10 @@ export namespace Prisma {
      */
     select?: AnnouncementSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnnouncementInclude<ExtArgs> | null
+    /**
      * Filter, which Announcement to fetch.
      */
     where?: AnnouncementWhereInput
@@ -29266,6 +29616,10 @@ export namespace Prisma {
      */
     select?: AnnouncementSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnnouncementInclude<ExtArgs> | null
+    /**
      * Filter, which Announcements to fetch.
      */
     where?: AnnouncementWhereInput
@@ -29305,6 +29659,10 @@ export namespace Prisma {
      */
     select?: AnnouncementSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnnouncementInclude<ExtArgs> | null
+    /**
      * The data needed to create a Announcement.
      */
     data: XOR<AnnouncementCreateInput, AnnouncementUncheckedCreateInput>
@@ -29334,6 +29692,10 @@ export namespace Prisma {
      */
     data: AnnouncementCreateManyInput | AnnouncementCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnnouncementIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -29344,6 +29706,10 @@ export namespace Prisma {
      * Select specific fields to fetch from the Announcement
      */
     select?: AnnouncementSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnnouncementInclude<ExtArgs> | null
     /**
      * The data needed to update a Announcement.
      */
@@ -29377,6 +29743,10 @@ export namespace Prisma {
      */
     select?: AnnouncementSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnnouncementInclude<ExtArgs> | null
+    /**
      * The filter to search for the Announcement to update in case it exists.
      */
     where: AnnouncementWhereUniqueInput
@@ -29399,6 +29769,10 @@ export namespace Prisma {
      */
     select?: AnnouncementSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnnouncementInclude<ExtArgs> | null
+    /**
      * Filter which Announcement to delete.
      */
     where: AnnouncementWhereUniqueInput
@@ -29415,6 +29789,36 @@ export namespace Prisma {
   }
 
   /**
+   * Announcement.branchRef
+   */
+  export type Announcement$branchRefArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Branch
+     */
+    select?: BranchSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchInclude<ExtArgs> | null
+    where?: BranchWhereInput
+  }
+
+  /**
+   * Announcement.author
+   */
+  export type Announcement$authorArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
    * Announcement without action
    */
   export type AnnouncementDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -29422,6 +29826,10 @@ export namespace Prisma {
      * Select specific fields to fetch from the Announcement
      */
     select?: AnnouncementSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnnouncementInclude<ExtArgs> | null
   }
 
 
@@ -38238,70 +38646,132 @@ export namespace Prisma {
 
   export type VolunteerMinAggregateOutputType = {
     id: string | null
+    memberId: string | null
     name: string | null
     email: string | null
     phone: string | null
     ministry: string | null
+    branch: string | null
+    branchId: string | null
+    skills: string | null
+    experience: string | null
+    contactMethod: string | null
+    applicationType: string | null
+    reviewNotes: string | null
     status: string | null
     appliedAt: string | null
+    idempotencyKey: string | null
     createdAt: Date | null
+    updatedAt: Date | null
   }
 
   export type VolunteerMaxAggregateOutputType = {
     id: string | null
+    memberId: string | null
     name: string | null
     email: string | null
     phone: string | null
     ministry: string | null
+    branch: string | null
+    branchId: string | null
+    skills: string | null
+    experience: string | null
+    contactMethod: string | null
+    applicationType: string | null
+    reviewNotes: string | null
     status: string | null
     appliedAt: string | null
+    idempotencyKey: string | null
     createdAt: Date | null
+    updatedAt: Date | null
   }
 
   export type VolunteerCountAggregateOutputType = {
     id: number
+    memberId: number
     name: number
     email: number
     phone: number
     ministry: number
+    branch: number
+    branchId: number
+    availability: number
+    skills: number
+    experience: number
+    contactMethod: number
+    applicationType: number
+    reviewNotes: number
     status: number
     appliedAt: number
+    idempotencyKey: number
     createdAt: number
+    updatedAt: number
     _all: number
   }
 
 
   export type VolunteerMinAggregateInputType = {
     id?: true
+    memberId?: true
     name?: true
     email?: true
     phone?: true
     ministry?: true
+    branch?: true
+    branchId?: true
+    skills?: true
+    experience?: true
+    contactMethod?: true
+    applicationType?: true
+    reviewNotes?: true
     status?: true
     appliedAt?: true
+    idempotencyKey?: true
     createdAt?: true
+    updatedAt?: true
   }
 
   export type VolunteerMaxAggregateInputType = {
     id?: true
+    memberId?: true
     name?: true
     email?: true
     phone?: true
     ministry?: true
+    branch?: true
+    branchId?: true
+    skills?: true
+    experience?: true
+    contactMethod?: true
+    applicationType?: true
+    reviewNotes?: true
     status?: true
     appliedAt?: true
+    idempotencyKey?: true
     createdAt?: true
+    updatedAt?: true
   }
 
   export type VolunteerCountAggregateInputType = {
     id?: true
+    memberId?: true
     name?: true
     email?: true
     phone?: true
     ministry?: true
+    branch?: true
+    branchId?: true
+    availability?: true
+    skills?: true
+    experience?: true
+    contactMethod?: true
+    applicationType?: true
+    reviewNotes?: true
     status?: true
     appliedAt?: true
+    idempotencyKey?: true
     createdAt?: true
+    updatedAt?: true
     _all?: true
   }
 
@@ -38379,13 +38849,24 @@ export namespace Prisma {
 
   export type VolunteerGroupByOutputType = {
     id: string
+    memberId: string | null
     name: string
     email: string
     phone: string | null
     ministry: string
+    branch: string | null
+    branchId: string | null
+    availability: string[]
+    skills: string | null
+    experience: string | null
+    contactMethod: string | null
+    applicationType: string
+    reviewNotes: string | null
     status: string
     appliedAt: string
+    idempotencyKey: string | null
     createdAt: Date
+    updatedAt: Date
     _count: VolunteerCountAggregateOutputType | null
     _min: VolunteerMinAggregateOutputType | null
     _max: VolunteerMaxAggregateOutputType | null
@@ -38407,50 +38888,109 @@ export namespace Prisma {
 
   export type VolunteerSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    memberId?: boolean
     name?: boolean
     email?: boolean
     phone?: boolean
     ministry?: boolean
+    branch?: boolean
+    branchId?: boolean
+    availability?: boolean
+    skills?: boolean
+    experience?: boolean
+    contactMethod?: boolean
+    applicationType?: boolean
+    reviewNotes?: boolean
     status?: boolean
     appliedAt?: boolean
+    idempotencyKey?: boolean
     createdAt?: boolean
+    updatedAt?: boolean
+    member?: boolean | Volunteer$memberArgs<ExtArgs>
+    branchRef?: boolean | Volunteer$branchRefArgs<ExtArgs>
   }, ExtArgs["result"]["volunteer"]>
 
   export type VolunteerSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    memberId?: boolean
     name?: boolean
     email?: boolean
     phone?: boolean
     ministry?: boolean
+    branch?: boolean
+    branchId?: boolean
+    availability?: boolean
+    skills?: boolean
+    experience?: boolean
+    contactMethod?: boolean
+    applicationType?: boolean
+    reviewNotes?: boolean
     status?: boolean
     appliedAt?: boolean
+    idempotencyKey?: boolean
     createdAt?: boolean
+    updatedAt?: boolean
+    member?: boolean | Volunteer$memberArgs<ExtArgs>
+    branchRef?: boolean | Volunteer$branchRefArgs<ExtArgs>
   }, ExtArgs["result"]["volunteer"]>
 
   export type VolunteerSelectScalar = {
     id?: boolean
+    memberId?: boolean
     name?: boolean
     email?: boolean
     phone?: boolean
     ministry?: boolean
+    branch?: boolean
+    branchId?: boolean
+    availability?: boolean
+    skills?: boolean
+    experience?: boolean
+    contactMethod?: boolean
+    applicationType?: boolean
+    reviewNotes?: boolean
     status?: boolean
     appliedAt?: boolean
+    idempotencyKey?: boolean
     createdAt?: boolean
+    updatedAt?: boolean
   }
 
+  export type VolunteerInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    member?: boolean | Volunteer$memberArgs<ExtArgs>
+    branchRef?: boolean | Volunteer$branchRefArgs<ExtArgs>
+  }
+  export type VolunteerIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    member?: boolean | Volunteer$memberArgs<ExtArgs>
+    branchRef?: boolean | Volunteer$branchRefArgs<ExtArgs>
+  }
 
   export type $VolunteerPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Volunteer"
-    objects: {}
+    objects: {
+      member: Prisma.$UserPayload<ExtArgs> | null
+      branchRef: Prisma.$BranchPayload<ExtArgs> | null
+    }
     scalars: $Extensions.GetPayloadResult<{
       id: string
+      memberId: string | null
       name: string
       email: string
       phone: string | null
       ministry: string
+      branch: string | null
+      branchId: string | null
+      availability: string[]
+      skills: string | null
+      experience: string | null
+      contactMethod: string | null
+      applicationType: string
+      reviewNotes: string | null
       status: string
       appliedAt: string
+      idempotencyKey: string | null
       createdAt: Date
+      updatedAt: Date
     }, ExtArgs["result"]["volunteer"]>
     composites: {}
   }
@@ -38815,6 +39355,8 @@ export namespace Prisma {
    */
   export interface Prisma__VolunteerClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    member<T extends Volunteer$memberArgs<ExtArgs> = {}>(args?: Subset<T, Volunteer$memberArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    branchRef<T extends Volunteer$branchRefArgs<ExtArgs> = {}>(args?: Subset<T, Volunteer$branchRefArgs<ExtArgs>>): Prisma__BranchClient<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -38845,13 +39387,24 @@ export namespace Prisma {
    */ 
   interface VolunteerFieldRefs {
     readonly id: FieldRef<"Volunteer", 'String'>
+    readonly memberId: FieldRef<"Volunteer", 'String'>
     readonly name: FieldRef<"Volunteer", 'String'>
     readonly email: FieldRef<"Volunteer", 'String'>
     readonly phone: FieldRef<"Volunteer", 'String'>
     readonly ministry: FieldRef<"Volunteer", 'String'>
+    readonly branch: FieldRef<"Volunteer", 'String'>
+    readonly branchId: FieldRef<"Volunteer", 'String'>
+    readonly availability: FieldRef<"Volunteer", 'String[]'>
+    readonly skills: FieldRef<"Volunteer", 'String'>
+    readonly experience: FieldRef<"Volunteer", 'String'>
+    readonly contactMethod: FieldRef<"Volunteer", 'String'>
+    readonly applicationType: FieldRef<"Volunteer", 'String'>
+    readonly reviewNotes: FieldRef<"Volunteer", 'String'>
     readonly status: FieldRef<"Volunteer", 'String'>
     readonly appliedAt: FieldRef<"Volunteer", 'String'>
+    readonly idempotencyKey: FieldRef<"Volunteer", 'String'>
     readonly createdAt: FieldRef<"Volunteer", 'DateTime'>
+    readonly updatedAt: FieldRef<"Volunteer", 'DateTime'>
   }
     
 
@@ -38864,6 +39417,10 @@ export namespace Prisma {
      * Select specific fields to fetch from the Volunteer
      */
     select?: VolunteerSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VolunteerInclude<ExtArgs> | null
     /**
      * Filter, which Volunteer to fetch.
      */
@@ -38879,6 +39436,10 @@ export namespace Prisma {
      */
     select?: VolunteerSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VolunteerInclude<ExtArgs> | null
+    /**
      * Filter, which Volunteer to fetch.
      */
     where: VolunteerWhereUniqueInput
@@ -38892,6 +39453,10 @@ export namespace Prisma {
      * Select specific fields to fetch from the Volunteer
      */
     select?: VolunteerSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VolunteerInclude<ExtArgs> | null
     /**
      * Filter, which Volunteer to fetch.
      */
@@ -38937,6 +39502,10 @@ export namespace Prisma {
      */
     select?: VolunteerSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VolunteerInclude<ExtArgs> | null
+    /**
      * Filter, which Volunteer to fetch.
      */
     where?: VolunteerWhereInput
@@ -38981,6 +39550,10 @@ export namespace Prisma {
      */
     select?: VolunteerSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VolunteerInclude<ExtArgs> | null
+    /**
      * Filter, which Volunteers to fetch.
      */
     where?: VolunteerWhereInput
@@ -39020,6 +39593,10 @@ export namespace Prisma {
      */
     select?: VolunteerSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VolunteerInclude<ExtArgs> | null
+    /**
      * The data needed to create a Volunteer.
      */
     data: XOR<VolunteerCreateInput, VolunteerUncheckedCreateInput>
@@ -39049,6 +39626,10 @@ export namespace Prisma {
      */
     data: VolunteerCreateManyInput | VolunteerCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VolunteerIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -39059,6 +39640,10 @@ export namespace Prisma {
      * Select specific fields to fetch from the Volunteer
      */
     select?: VolunteerSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VolunteerInclude<ExtArgs> | null
     /**
      * The data needed to update a Volunteer.
      */
@@ -39092,6 +39677,10 @@ export namespace Prisma {
      */
     select?: VolunteerSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VolunteerInclude<ExtArgs> | null
+    /**
      * The filter to search for the Volunteer to update in case it exists.
      */
     where: VolunteerWhereUniqueInput
@@ -39114,6 +39703,10 @@ export namespace Prisma {
      */
     select?: VolunteerSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VolunteerInclude<ExtArgs> | null
+    /**
      * Filter which Volunteer to delete.
      */
     where: VolunteerWhereUniqueInput
@@ -39130,6 +39723,36 @@ export namespace Prisma {
   }
 
   /**
+   * Volunteer.member
+   */
+  export type Volunteer$memberArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * Volunteer.branchRef
+   */
+  export type Volunteer$branchRefArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Branch
+     */
+    select?: BranchSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchInclude<ExtArgs> | null
+    where?: BranchWhereInput
+  }
+
+  /**
    * Volunteer without action
    */
   export type VolunteerDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -39137,6 +39760,10 @@ export namespace Prisma {
      * Select specific fields to fetch from the Volunteer
      */
     select?: VolunteerSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VolunteerInclude<ExtArgs> | null
   }
 
 
@@ -46002,11 +46629,18 @@ export namespace Prisma {
 
   export type NgoVolunteerMinAggregateOutputType = {
     id: string | null
+    memberId: string | null
     name: string | null
     email: string | null
     phone: string | null
+    ministry: string | null
+    branch: string | null
+    branchId: string | null
+    contactMethod: string | null
     skills: string | null
+    reviewNotes: string | null
     status: string | null
+    idempotencyKey: string | null
     projectId: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -46014,11 +46648,18 @@ export namespace Prisma {
 
   export type NgoVolunteerMaxAggregateOutputType = {
     id: string | null
+    memberId: string | null
     name: string | null
     email: string | null
     phone: string | null
+    ministry: string | null
+    branch: string | null
+    branchId: string | null
+    contactMethod: string | null
     skills: string | null
+    reviewNotes: string | null
     status: string | null
+    idempotencyKey: string | null
     projectId: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -46026,11 +46667,19 @@ export namespace Prisma {
 
   export type NgoVolunteerCountAggregateOutputType = {
     id: number
+    memberId: number
     name: number
     email: number
     phone: number
+    ministry: number
+    branch: number
+    branchId: number
+    availability: number
+    contactMethod: number
     skills: number
+    reviewNotes: number
     status: number
+    idempotencyKey: number
     projectId: number
     createdAt: number
     updatedAt: number
@@ -46040,11 +46689,18 @@ export namespace Prisma {
 
   export type NgoVolunteerMinAggregateInputType = {
     id?: true
+    memberId?: true
     name?: true
     email?: true
     phone?: true
+    ministry?: true
+    branch?: true
+    branchId?: true
+    contactMethod?: true
     skills?: true
+    reviewNotes?: true
     status?: true
+    idempotencyKey?: true
     projectId?: true
     createdAt?: true
     updatedAt?: true
@@ -46052,11 +46708,18 @@ export namespace Prisma {
 
   export type NgoVolunteerMaxAggregateInputType = {
     id?: true
+    memberId?: true
     name?: true
     email?: true
     phone?: true
+    ministry?: true
+    branch?: true
+    branchId?: true
+    contactMethod?: true
     skills?: true
+    reviewNotes?: true
     status?: true
+    idempotencyKey?: true
     projectId?: true
     createdAt?: true
     updatedAt?: true
@@ -46064,11 +46727,19 @@ export namespace Prisma {
 
   export type NgoVolunteerCountAggregateInputType = {
     id?: true
+    memberId?: true
     name?: true
     email?: true
     phone?: true
+    ministry?: true
+    branch?: true
+    branchId?: true
+    availability?: true
+    contactMethod?: true
     skills?: true
+    reviewNotes?: true
     status?: true
+    idempotencyKey?: true
     projectId?: true
     createdAt?: true
     updatedAt?: true
@@ -46149,11 +46820,19 @@ export namespace Prisma {
 
   export type NgoVolunteerGroupByOutputType = {
     id: string
+    memberId: string | null
     name: string
     email: string
     phone: string | null
+    ministry: string | null
+    branch: string | null
+    branchId: string | null
+    availability: string[]
+    contactMethod: string | null
     skills: string | null
+    reviewNotes: string | null
     status: string
+    idempotencyKey: string | null
     projectId: string | null
     createdAt: Date
     updatedAt: Date
@@ -46178,61 +46857,103 @@ export namespace Prisma {
 
   export type NgoVolunteerSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    memberId?: boolean
     name?: boolean
     email?: boolean
     phone?: boolean
+    ministry?: boolean
+    branch?: boolean
+    branchId?: boolean
+    availability?: boolean
+    contactMethod?: boolean
     skills?: boolean
+    reviewNotes?: boolean
     status?: boolean
+    idempotencyKey?: boolean
     projectId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    member?: boolean | NgoVolunteer$memberArgs<ExtArgs>
+    branchRef?: boolean | NgoVolunteer$branchRefArgs<ExtArgs>
     project?: boolean | NgoVolunteer$projectArgs<ExtArgs>
   }, ExtArgs["result"]["ngoVolunteer"]>
 
   export type NgoVolunteerSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    memberId?: boolean
     name?: boolean
     email?: boolean
     phone?: boolean
+    ministry?: boolean
+    branch?: boolean
+    branchId?: boolean
+    availability?: boolean
+    contactMethod?: boolean
     skills?: boolean
+    reviewNotes?: boolean
     status?: boolean
+    idempotencyKey?: boolean
     projectId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    member?: boolean | NgoVolunteer$memberArgs<ExtArgs>
+    branchRef?: boolean | NgoVolunteer$branchRefArgs<ExtArgs>
     project?: boolean | NgoVolunteer$projectArgs<ExtArgs>
   }, ExtArgs["result"]["ngoVolunteer"]>
 
   export type NgoVolunteerSelectScalar = {
     id?: boolean
+    memberId?: boolean
     name?: boolean
     email?: boolean
     phone?: boolean
+    ministry?: boolean
+    branch?: boolean
+    branchId?: boolean
+    availability?: boolean
+    contactMethod?: boolean
     skills?: boolean
+    reviewNotes?: boolean
     status?: boolean
+    idempotencyKey?: boolean
     projectId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
   export type NgoVolunteerInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    member?: boolean | NgoVolunteer$memberArgs<ExtArgs>
+    branchRef?: boolean | NgoVolunteer$branchRefArgs<ExtArgs>
     project?: boolean | NgoVolunteer$projectArgs<ExtArgs>
   }
   export type NgoVolunteerIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    member?: boolean | NgoVolunteer$memberArgs<ExtArgs>
+    branchRef?: boolean | NgoVolunteer$branchRefArgs<ExtArgs>
     project?: boolean | NgoVolunteer$projectArgs<ExtArgs>
   }
 
   export type $NgoVolunteerPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "NgoVolunteer"
     objects: {
+      member: Prisma.$UserPayload<ExtArgs> | null
+      branchRef: Prisma.$BranchPayload<ExtArgs> | null
       project: Prisma.$NgoProjectPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
+      memberId: string | null
       name: string
       email: string
       phone: string | null
+      ministry: string | null
+      branch: string | null
+      branchId: string | null
+      availability: string[]
+      contactMethod: string | null
       skills: string | null
+      reviewNotes: string | null
       status: string
+      idempotencyKey: string | null
       projectId: string | null
       createdAt: Date
       updatedAt: Date
@@ -46600,6 +47321,8 @@ export namespace Prisma {
    */
   export interface Prisma__NgoVolunteerClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    member<T extends NgoVolunteer$memberArgs<ExtArgs> = {}>(args?: Subset<T, NgoVolunteer$memberArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    branchRef<T extends NgoVolunteer$branchRefArgs<ExtArgs> = {}>(args?: Subset<T, NgoVolunteer$branchRefArgs<ExtArgs>>): Prisma__BranchClient<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
     project<T extends NgoVolunteer$projectArgs<ExtArgs> = {}>(args?: Subset<T, NgoVolunteer$projectArgs<ExtArgs>>): Prisma__NgoProjectClient<$Result.GetResult<Prisma.$NgoProjectPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -46631,11 +47354,19 @@ export namespace Prisma {
    */ 
   interface NgoVolunteerFieldRefs {
     readonly id: FieldRef<"NgoVolunteer", 'String'>
+    readonly memberId: FieldRef<"NgoVolunteer", 'String'>
     readonly name: FieldRef<"NgoVolunteer", 'String'>
     readonly email: FieldRef<"NgoVolunteer", 'String'>
     readonly phone: FieldRef<"NgoVolunteer", 'String'>
+    readonly ministry: FieldRef<"NgoVolunteer", 'String'>
+    readonly branch: FieldRef<"NgoVolunteer", 'String'>
+    readonly branchId: FieldRef<"NgoVolunteer", 'String'>
+    readonly availability: FieldRef<"NgoVolunteer", 'String[]'>
+    readonly contactMethod: FieldRef<"NgoVolunteer", 'String'>
     readonly skills: FieldRef<"NgoVolunteer", 'String'>
+    readonly reviewNotes: FieldRef<"NgoVolunteer", 'String'>
     readonly status: FieldRef<"NgoVolunteer", 'String'>
+    readonly idempotencyKey: FieldRef<"NgoVolunteer", 'String'>
     readonly projectId: FieldRef<"NgoVolunteer", 'String'>
     readonly createdAt: FieldRef<"NgoVolunteer", 'DateTime'>
     readonly updatedAt: FieldRef<"NgoVolunteer", 'DateTime'>
@@ -46957,6 +47688,36 @@ export namespace Prisma {
   }
 
   /**
+   * NgoVolunteer.member
+   */
+  export type NgoVolunteer$memberArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * NgoVolunteer.branchRef
+   */
+  export type NgoVolunteer$branchRefArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Branch
+     */
+    select?: BranchSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchInclude<ExtArgs> | null
+    where?: BranchWhereInput
+  }
+
+  /**
    * NgoVolunteer.project
    */
   export type NgoVolunteer$projectArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -47005,6 +47766,7 @@ export namespace Prisma {
     phone: string | null
     isActive: boolean | null
     createdAt: Date | null
+    updatedAt: Date | null
   }
 
   export type BranchMaxAggregateOutputType = {
@@ -47016,6 +47778,7 @@ export namespace Prisma {
     phone: string | null
     isActive: boolean | null
     createdAt: Date | null
+    updatedAt: Date | null
   }
 
   export type BranchCountAggregateOutputType = {
@@ -47027,6 +47790,7 @@ export namespace Prisma {
     phone: number
     isActive: number
     createdAt: number
+    updatedAt: number
     _all: number
   }
 
@@ -47040,6 +47804,7 @@ export namespace Prisma {
     phone?: true
     isActive?: true
     createdAt?: true
+    updatedAt?: true
   }
 
   export type BranchMaxAggregateInputType = {
@@ -47051,6 +47816,7 @@ export namespace Prisma {
     phone?: true
     isActive?: true
     createdAt?: true
+    updatedAt?: true
   }
 
   export type BranchCountAggregateInputType = {
@@ -47062,6 +47828,7 @@ export namespace Prisma {
     phone?: true
     isActive?: true
     createdAt?: true
+    updatedAt?: true
     _all?: true
   }
 
@@ -47146,6 +47913,7 @@ export namespace Prisma {
     phone: string | null
     isActive: boolean
     createdAt: Date
+    updatedAt: Date
     _count: BranchCountAggregateOutputType | null
     _min: BranchMinAggregateOutputType | null
     _max: BranchMaxAggregateOutputType | null
@@ -47174,6 +47942,11 @@ export namespace Prisma {
     phone?: boolean
     isActive?: boolean
     createdAt?: boolean
+    updatedAt?: boolean
+    members?: boolean | Branch$membersArgs<ExtArgs>
+    announcements?: boolean | Branch$announcementsArgs<ExtArgs>
+    volunteers?: boolean | Branch$volunteersArgs<ExtArgs>
+    ngoVolunteers?: boolean | Branch$ngoVolunteersArgs<ExtArgs>
     eventReports?: boolean | Branch$eventReportsArgs<ExtArgs>
     events?: boolean | Branch$eventsArgs<ExtArgs>
     donationSessions?: boolean | Branch$donationSessionsArgs<ExtArgs>
@@ -47193,6 +47966,7 @@ export namespace Prisma {
     phone?: boolean
     isActive?: boolean
     createdAt?: boolean
+    updatedAt?: boolean
   }, ExtArgs["result"]["branch"]>
 
   export type BranchSelectScalar = {
@@ -47204,9 +47978,14 @@ export namespace Prisma {
     phone?: boolean
     isActive?: boolean
     createdAt?: boolean
+    updatedAt?: boolean
   }
 
   export type BranchInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    members?: boolean | Branch$membersArgs<ExtArgs>
+    announcements?: boolean | Branch$announcementsArgs<ExtArgs>
+    volunteers?: boolean | Branch$volunteersArgs<ExtArgs>
+    ngoVolunteers?: boolean | Branch$ngoVolunteersArgs<ExtArgs>
     eventReports?: boolean | Branch$eventReportsArgs<ExtArgs>
     events?: boolean | Branch$eventsArgs<ExtArgs>
     donationSessions?: boolean | Branch$donationSessionsArgs<ExtArgs>
@@ -47221,6 +48000,10 @@ export namespace Prisma {
   export type $BranchPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Branch"
     objects: {
+      members: Prisma.$UserPayload<ExtArgs>[]
+      announcements: Prisma.$AnnouncementPayload<ExtArgs>[]
+      volunteers: Prisma.$VolunteerPayload<ExtArgs>[]
+      ngoVolunteers: Prisma.$NgoVolunteerPayload<ExtArgs>[]
       eventReports: Prisma.$EventReportPayload<ExtArgs>[]
       events: Prisma.$EventPayload<ExtArgs>[]
       donationSessions: Prisma.$DonationSessionPayload<ExtArgs>[]
@@ -47238,6 +48021,7 @@ export namespace Prisma {
       phone: string | null
       isActive: boolean
       createdAt: Date
+      updatedAt: Date
     }, ExtArgs["result"]["branch"]>
     composites: {}
   }
@@ -47602,6 +48386,10 @@ export namespace Prisma {
    */
   export interface Prisma__BranchClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    members<T extends Branch$membersArgs<ExtArgs> = {}>(args?: Subset<T, Branch$membersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany"> | Null>
+    announcements<T extends Branch$announcementsArgs<ExtArgs> = {}>(args?: Subset<T, Branch$announcementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AnnouncementPayload<ExtArgs>, T, "findMany"> | Null>
+    volunteers<T extends Branch$volunteersArgs<ExtArgs> = {}>(args?: Subset<T, Branch$volunteersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VolunteerPayload<ExtArgs>, T, "findMany"> | Null>
+    ngoVolunteers<T extends Branch$ngoVolunteersArgs<ExtArgs> = {}>(args?: Subset<T, Branch$ngoVolunteersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NgoVolunteerPayload<ExtArgs>, T, "findMany"> | Null>
     eventReports<T extends Branch$eventReportsArgs<ExtArgs> = {}>(args?: Subset<T, Branch$eventReportsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EventReportPayload<ExtArgs>, T, "findMany"> | Null>
     events<T extends Branch$eventsArgs<ExtArgs> = {}>(args?: Subset<T, Branch$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EventPayload<ExtArgs>, T, "findMany"> | Null>
     donationSessions<T extends Branch$donationSessionsArgs<ExtArgs> = {}>(args?: Subset<T, Branch$donationSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DonationSessionPayload<ExtArgs>, T, "findMany"> | Null>
@@ -47646,6 +48434,7 @@ export namespace Prisma {
     readonly phone: FieldRef<"Branch", 'String'>
     readonly isActive: FieldRef<"Branch", 'Boolean'>
     readonly createdAt: FieldRef<"Branch", 'DateTime'>
+    readonly updatedAt: FieldRef<"Branch", 'DateTime'>
   }
     
 
@@ -47957,6 +48746,86 @@ export namespace Prisma {
      * Filter which Branches to delete
      */
     where?: BranchWhereInput
+  }
+
+  /**
+   * Branch.members
+   */
+  export type Branch$membersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+    orderBy?: UserOrderByWithRelationInput | UserOrderByWithRelationInput[]
+    cursor?: UserWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: UserScalarFieldEnum | UserScalarFieldEnum[]
+  }
+
+  /**
+   * Branch.announcements
+   */
+  export type Branch$announcementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Announcement
+     */
+    select?: AnnouncementSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnnouncementInclude<ExtArgs> | null
+    where?: AnnouncementWhereInput
+    orderBy?: AnnouncementOrderByWithRelationInput | AnnouncementOrderByWithRelationInput[]
+    cursor?: AnnouncementWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AnnouncementScalarFieldEnum | AnnouncementScalarFieldEnum[]
+  }
+
+  /**
+   * Branch.volunteers
+   */
+  export type Branch$volunteersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Volunteer
+     */
+    select?: VolunteerSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VolunteerInclude<ExtArgs> | null
+    where?: VolunteerWhereInput
+    orderBy?: VolunteerOrderByWithRelationInput | VolunteerOrderByWithRelationInput[]
+    cursor?: VolunteerWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: VolunteerScalarFieldEnum | VolunteerScalarFieldEnum[]
+  }
+
+  /**
+   * Branch.ngoVolunteers
+   */
+  export type Branch$ngoVolunteersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NgoVolunteer
+     */
+    select?: NgoVolunteerSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NgoVolunteerInclude<ExtArgs> | null
+    where?: NgoVolunteerWhereInput
+    orderBy?: NgoVolunteerOrderByWithRelationInput | NgoVolunteerOrderByWithRelationInput[]
+    cursor?: NgoVolunteerWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: NgoVolunteerScalarFieldEnum | NgoVolunteerScalarFieldEnum[]
   }
 
   /**
@@ -56348,12 +57217,14 @@ export namespace Prisma {
   export type DonationSessionMinAggregateOutputType = {
     id: string | null
     memberId: string | null
+    branchName: string | null
     branchId: string | null
     purposeId: string | null
     amount: number | null
     currency: string | null
     referenceNumber: string | null
     razorpayOrderId: string | null
+    idempotencyKey: string | null
     campaignId: string | null
     campaignName: string | null
     donorName: string | null
@@ -56379,12 +57250,14 @@ export namespace Prisma {
   export type DonationSessionMaxAggregateOutputType = {
     id: string | null
     memberId: string | null
+    branchName: string | null
     branchId: string | null
     purposeId: string | null
     amount: number | null
     currency: string | null
     referenceNumber: string | null
     razorpayOrderId: string | null
+    idempotencyKey: string | null
     campaignId: string | null
     campaignName: string | null
     donorName: string | null
@@ -56410,12 +57283,14 @@ export namespace Prisma {
   export type DonationSessionCountAggregateOutputType = {
     id: number
     memberId: number
+    branchName: number
     branchId: number
     purposeId: number
     amount: number
     currency: number
     referenceNumber: number
     razorpayOrderId: number
+    idempotencyKey: number
     campaignId: number
     campaignName: number
     donorName: number
@@ -56453,12 +57328,14 @@ export namespace Prisma {
   export type DonationSessionMinAggregateInputType = {
     id?: true
     memberId?: true
+    branchName?: true
     branchId?: true
     purposeId?: true
     amount?: true
     currency?: true
     referenceNumber?: true
     razorpayOrderId?: true
+    idempotencyKey?: true
     campaignId?: true
     campaignName?: true
     donorName?: true
@@ -56484,12 +57361,14 @@ export namespace Prisma {
   export type DonationSessionMaxAggregateInputType = {
     id?: true
     memberId?: true
+    branchName?: true
     branchId?: true
     purposeId?: true
     amount?: true
     currency?: true
     referenceNumber?: true
     razorpayOrderId?: true
+    idempotencyKey?: true
     campaignId?: true
     campaignName?: true
     donorName?: true
@@ -56515,12 +57394,14 @@ export namespace Prisma {
   export type DonationSessionCountAggregateInputType = {
     id?: true
     memberId?: true
+    branchName?: true
     branchId?: true
     purposeId?: true
     amount?: true
     currency?: true
     referenceNumber?: true
     razorpayOrderId?: true
+    idempotencyKey?: true
     campaignId?: true
     campaignName?: true
     donorName?: true
@@ -56633,12 +57514,14 @@ export namespace Prisma {
   export type DonationSessionGroupByOutputType = {
     id: string
     memberId: string | null
+    branchName: string | null
     branchId: string | null
     purposeId: string
     amount: number
     currency: string
     referenceNumber: string
     razorpayOrderId: string | null
+    idempotencyKey: string | null
     campaignId: string | null
     campaignName: string | null
     donorName: string | null
@@ -56683,12 +57566,14 @@ export namespace Prisma {
   export type DonationSessionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     memberId?: boolean
+    branchName?: boolean
     branchId?: boolean
     purposeId?: boolean
     amount?: boolean
     currency?: boolean
     referenceNumber?: boolean
     razorpayOrderId?: boolean
+    idempotencyKey?: boolean
     campaignId?: boolean
     campaignName?: boolean
     donorName?: boolean
@@ -56720,12 +57605,14 @@ export namespace Prisma {
   export type DonationSessionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     memberId?: boolean
+    branchName?: boolean
     branchId?: boolean
     purposeId?: boolean
     amount?: boolean
     currency?: boolean
     referenceNumber?: boolean
     razorpayOrderId?: boolean
+    idempotencyKey?: boolean
     campaignId?: boolean
     campaignName?: boolean
     donorName?: boolean
@@ -56754,12 +57641,14 @@ export namespace Prisma {
   export type DonationSessionSelectScalar = {
     id?: boolean
     memberId?: boolean
+    branchName?: boolean
     branchId?: boolean
     purposeId?: boolean
     amount?: boolean
     currency?: boolean
     referenceNumber?: boolean
     razorpayOrderId?: boolean
+    idempotencyKey?: boolean
     campaignId?: boolean
     campaignName?: boolean
     donorName?: boolean
@@ -56808,12 +57697,14 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: string
       memberId: string | null
+      branchName: string | null
       branchId: string | null
       purposeId: string
       amount: number
       currency: string
       referenceNumber: string
       razorpayOrderId: string | null
+      idempotencyKey: string | null
       campaignId: string | null
       campaignName: string | null
       donorName: string | null
@@ -57234,12 +58125,14 @@ export namespace Prisma {
   interface DonationSessionFieldRefs {
     readonly id: FieldRef<"DonationSession", 'String'>
     readonly memberId: FieldRef<"DonationSession", 'String'>
+    readonly branchName: FieldRef<"DonationSession", 'String'>
     readonly branchId: FieldRef<"DonationSession", 'String'>
     readonly purposeId: FieldRef<"DonationSession", 'String'>
     readonly amount: FieldRef<"DonationSession", 'Float'>
     readonly currency: FieldRef<"DonationSession", 'String'>
     readonly referenceNumber: FieldRef<"DonationSession", 'String'>
     readonly razorpayOrderId: FieldRef<"DonationSession", 'String'>
+    readonly idempotencyKey: FieldRef<"DonationSession", 'String'>
     readonly campaignId: FieldRef<"DonationSession", 'String'>
     readonly campaignName: FieldRef<"DonationSession", 'String'>
     readonly donorName: FieldRef<"DonationSession", 'String'>
@@ -92407,6 +93300,8 @@ export namespace Prisma {
     role: 'role',
     phone: 'phone',
     address: 'address',
+    branch: 'branch',
+    branchId: 'branchId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -92525,8 +93420,10 @@ export namespace Prisma {
     name: 'name',
     email: 'email',
     phone: 'phone',
+    branch: 'branch',
     qrCode: 'qrCode',
     status: 'status',
+    idempotencyKey: 'idempotencyKey',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -92687,8 +93584,11 @@ export namespace Prisma {
     category: 'category',
     urgencyLevel: 'urgencyLevel',
     aiSummary: 'aiSummary',
+    branch: 'branch',
+    pastoralNote: 'pastoralNote',
     isAnonymous: 'isAnonymous',
     status: 'status',
+    idempotencyKey: 'idempotencyKey',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -92703,6 +93603,7 @@ export namespace Prisma {
     currency: 'currency',
     purpose: 'purpose',
     purposeId: 'purposeId',
+    branchName: 'branchName',
     branchId: 'branchId',
     sessionId: 'sessionId',
     campaignId: 'campaignId',
@@ -92713,6 +93614,7 @@ export namespace Prisma {
     razorpayOrderId: 'razorpayOrderId',
     razorpayPaymentId: 'razorpayPaymentId',
     razorpaySignature: 'razorpaySignature',
+    idempotencyKey: 'idempotencyKey',
     donorName: 'donorName',
     donorEmail: 'donorEmail',
     donorPhone: 'donorPhone',
@@ -92736,6 +93638,10 @@ export namespace Prisma {
     title: 'title',
     content: 'content',
     priority: 'priority',
+    branch: 'branch',
+    branchId: 'branchId',
+    authorId: 'authorId',
+    isActive: 'isActive',
     expiresAt: 'expiresAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -92889,13 +93795,24 @@ export namespace Prisma {
 
   export const VolunteerScalarFieldEnum: {
     id: 'id',
+    memberId: 'memberId',
     name: 'name',
     email: 'email',
     phone: 'phone',
     ministry: 'ministry',
+    branch: 'branch',
+    branchId: 'branchId',
+    availability: 'availability',
+    skills: 'skills',
+    experience: 'experience',
+    contactMethod: 'contactMethod',
+    applicationType: 'applicationType',
+    reviewNotes: 'reviewNotes',
     status: 'status',
     appliedAt: 'appliedAt',
-    createdAt: 'createdAt'
+    idempotencyKey: 'idempotencyKey',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
   };
 
   export type VolunteerScalarFieldEnum = (typeof VolunteerScalarFieldEnum)[keyof typeof VolunteerScalarFieldEnum]
@@ -93007,11 +93924,19 @@ export namespace Prisma {
 
   export const NgoVolunteerScalarFieldEnum: {
     id: 'id',
+    memberId: 'memberId',
     name: 'name',
     email: 'email',
     phone: 'phone',
+    ministry: 'ministry',
+    branch: 'branch',
+    branchId: 'branchId',
+    availability: 'availability',
+    contactMethod: 'contactMethod',
     skills: 'skills',
+    reviewNotes: 'reviewNotes',
     status: 'status',
+    idempotencyKey: 'idempotencyKey',
     projectId: 'projectId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -93028,7 +93953,8 @@ export namespace Prisma {
     serviceHours: 'serviceHours',
     phone: 'phone',
     isActive: 'isActive',
-    createdAt: 'createdAt'
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
   };
 
   export type BranchScalarFieldEnum = (typeof BranchScalarFieldEnum)[keyof typeof BranchScalarFieldEnum]
@@ -93187,12 +94113,14 @@ export namespace Prisma {
   export const DonationSessionScalarFieldEnum: {
     id: 'id',
     memberId: 'memberId',
+    branchName: 'branchName',
     branchId: 'branchId',
     purposeId: 'purposeId',
     amount: 'amount',
     currency: 'currency',
     referenceNumber: 'referenceNumber',
     razorpayOrderId: 'razorpayOrderId',
+    idempotencyKey: 'idempotencyKey',
     campaignId: 'campaignId',
     campaignName: 'campaignName',
     donorName: 'donorName',
@@ -94285,11 +95213,17 @@ export namespace Prisma {
     role?: EnumUserRoleFilter<"User"> | $Enums.UserRole
     phone?: StringNullableFilter<"User"> | string | null
     address?: StringNullableFilter<"User"> | string | null
+    branch?: StringNullableFilter<"User"> | string | null
+    branchId?: StringNullableFilter<"User"> | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
+    branchRef?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
     donations?: DonationListRelationFilter
     eventRegistrations?: EventRegistrationListRelationFilter
     prayerRequests?: PrayerRequestListRelationFilter
+    volunteers?: VolunteerListRelationFilter
+    ngoVolunteers?: NgoVolunteerListRelationFilter
+    announcements?: AnnouncementListRelationFilter
     testimonials?: TestimonialListRelationFilter
     eventReports?: EventReportListRelationFilter
     mediaReports?: MediaReportListRelationFilter
@@ -94324,11 +95258,17 @@ export namespace Prisma {
     role?: SortOrder
     phone?: SortOrderInput | SortOrder
     address?: SortOrderInput | SortOrder
+    branch?: SortOrderInput | SortOrder
+    branchId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    branchRef?: BranchOrderByWithRelationInput
     donations?: DonationOrderByRelationAggregateInput
     eventRegistrations?: EventRegistrationOrderByRelationAggregateInput
     prayerRequests?: PrayerRequestOrderByRelationAggregateInput
+    volunteers?: VolunteerOrderByRelationAggregateInput
+    ngoVolunteers?: NgoVolunteerOrderByRelationAggregateInput
+    announcements?: AnnouncementOrderByRelationAggregateInput
     testimonials?: TestimonialOrderByRelationAggregateInput
     eventReports?: EventReportOrderByRelationAggregateInput
     mediaReports?: MediaReportOrderByRelationAggregateInput
@@ -94366,11 +95306,17 @@ export namespace Prisma {
     role?: EnumUserRoleFilter<"User"> | $Enums.UserRole
     phone?: StringNullableFilter<"User"> | string | null
     address?: StringNullableFilter<"User"> | string | null
+    branch?: StringNullableFilter<"User"> | string | null
+    branchId?: StringNullableFilter<"User"> | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
+    branchRef?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
     donations?: DonationListRelationFilter
     eventRegistrations?: EventRegistrationListRelationFilter
     prayerRequests?: PrayerRequestListRelationFilter
+    volunteers?: VolunteerListRelationFilter
+    ngoVolunteers?: NgoVolunteerListRelationFilter
+    announcements?: AnnouncementListRelationFilter
     testimonials?: TestimonialListRelationFilter
     eventReports?: EventReportListRelationFilter
     mediaReports?: MediaReportListRelationFilter
@@ -94405,6 +95351,8 @@ export namespace Prisma {
     role?: SortOrder
     phone?: SortOrderInput | SortOrder
     address?: SortOrderInput | SortOrder
+    branch?: SortOrderInput | SortOrder
+    branchId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: UserCountOrderByAggregateInput
@@ -94426,6 +95374,8 @@ export namespace Prisma {
     role?: EnumUserRoleWithAggregatesFilter<"User"> | $Enums.UserRole
     phone?: StringNullableWithAggregatesFilter<"User"> | string | null
     address?: StringNullableWithAggregatesFilter<"User"> | string | null
+    branch?: StringNullableWithAggregatesFilter<"User"> | string | null
+    branchId?: StringNullableWithAggregatesFilter<"User"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
   }
@@ -94989,8 +95939,10 @@ export namespace Prisma {
     name?: StringFilter<"EventRegistration"> | string
     email?: StringFilter<"EventRegistration"> | string
     phone?: StringNullableFilter<"EventRegistration"> | string | null
+    branch?: StringNullableFilter<"EventRegistration"> | string | null
     qrCode?: StringNullableFilter<"EventRegistration"> | string | null
     status?: StringFilter<"EventRegistration"> | string
+    idempotencyKey?: StringNullableFilter<"EventRegistration"> | string | null
     createdAt?: DateTimeFilter<"EventRegistration"> | Date | string
     updatedAt?: DateTimeFilter<"EventRegistration"> | Date | string
     event?: XOR<EventRelationFilter, EventWhereInput>
@@ -95005,8 +95957,10 @@ export namespace Prisma {
     name?: SortOrder
     email?: SortOrder
     phone?: SortOrderInput | SortOrder
+    branch?: SortOrderInput | SortOrder
     qrCode?: SortOrderInput | SortOrder
     status?: SortOrder
+    idempotencyKey?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     event?: EventOrderByWithRelationInput
@@ -95016,6 +95970,7 @@ export namespace Prisma {
 
   export type EventRegistrationWhereUniqueInput = Prisma.AtLeast<{
     id?: string
+    idempotencyKey?: string
     userId_eventId?: EventRegistrationUserIdEventIdCompoundUniqueInput
     AND?: EventRegistrationWhereInput | EventRegistrationWhereInput[]
     OR?: EventRegistrationWhereInput[]
@@ -95025,6 +95980,7 @@ export namespace Prisma {
     name?: StringFilter<"EventRegistration"> | string
     email?: StringFilter<"EventRegistration"> | string
     phone?: StringNullableFilter<"EventRegistration"> | string | null
+    branch?: StringNullableFilter<"EventRegistration"> | string | null
     qrCode?: StringNullableFilter<"EventRegistration"> | string | null
     status?: StringFilter<"EventRegistration"> | string
     createdAt?: DateTimeFilter<"EventRegistration"> | Date | string
@@ -95032,7 +95988,7 @@ export namespace Prisma {
     event?: XOR<EventRelationFilter, EventWhereInput>
     user?: XOR<UserNullableRelationFilter, UserWhereInput> | null
     attendance?: EventAttendanceListRelationFilter
-  }, "id" | "userId_eventId">
+  }, "id" | "idempotencyKey" | "userId_eventId">
 
   export type EventRegistrationOrderByWithAggregationInput = {
     id?: SortOrder
@@ -95041,8 +95997,10 @@ export namespace Prisma {
     name?: SortOrder
     email?: SortOrder
     phone?: SortOrderInput | SortOrder
+    branch?: SortOrderInput | SortOrder
     qrCode?: SortOrderInput | SortOrder
     status?: SortOrder
+    idempotencyKey?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: EventRegistrationCountOrderByAggregateInput
@@ -95060,8 +96018,10 @@ export namespace Prisma {
     name?: StringWithAggregatesFilter<"EventRegistration"> | string
     email?: StringWithAggregatesFilter<"EventRegistration"> | string
     phone?: StringNullableWithAggregatesFilter<"EventRegistration"> | string | null
+    branch?: StringNullableWithAggregatesFilter<"EventRegistration"> | string | null
     qrCode?: StringNullableWithAggregatesFilter<"EventRegistration"> | string | null
     status?: StringWithAggregatesFilter<"EventRegistration"> | string
+    idempotencyKey?: StringNullableWithAggregatesFilter<"EventRegistration"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"EventRegistration"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"EventRegistration"> | Date | string
   }
@@ -95844,8 +96804,11 @@ export namespace Prisma {
     category?: EnumPrayerCategoryFilter<"PrayerRequest"> | $Enums.PrayerCategory
     urgencyLevel?: StringNullableFilter<"PrayerRequest"> | string | null
     aiSummary?: StringNullableFilter<"PrayerRequest"> | string | null
+    branch?: StringNullableFilter<"PrayerRequest"> | string | null
+    pastoralNote?: StringNullableFilter<"PrayerRequest"> | string | null
     isAnonymous?: BoolFilter<"PrayerRequest"> | boolean
     status?: EnumPrayerStatusFilter<"PrayerRequest"> | $Enums.PrayerStatus
+    idempotencyKey?: StringNullableFilter<"PrayerRequest"> | string | null
     createdAt?: DateTimeFilter<"PrayerRequest"> | Date | string
     updatedAt?: DateTimeFilter<"PrayerRequest"> | Date | string
     user?: XOR<UserRelationFilter, UserWhereInput>
@@ -95859,8 +96822,11 @@ export namespace Prisma {
     category?: SortOrder
     urgencyLevel?: SortOrderInput | SortOrder
     aiSummary?: SortOrderInput | SortOrder
+    branch?: SortOrderInput | SortOrder
+    pastoralNote?: SortOrderInput | SortOrder
     isAnonymous?: SortOrder
     status?: SortOrder
+    idempotencyKey?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     user?: UserOrderByWithRelationInput
@@ -95868,6 +96834,7 @@ export namespace Prisma {
 
   export type PrayerRequestWhereUniqueInput = Prisma.AtLeast<{
     id?: string
+    idempotencyKey?: string
     AND?: PrayerRequestWhereInput | PrayerRequestWhereInput[]
     OR?: PrayerRequestWhereInput[]
     NOT?: PrayerRequestWhereInput | PrayerRequestWhereInput[]
@@ -95877,12 +96844,14 @@ export namespace Prisma {
     category?: EnumPrayerCategoryFilter<"PrayerRequest"> | $Enums.PrayerCategory
     urgencyLevel?: StringNullableFilter<"PrayerRequest"> | string | null
     aiSummary?: StringNullableFilter<"PrayerRequest"> | string | null
+    branch?: StringNullableFilter<"PrayerRequest"> | string | null
+    pastoralNote?: StringNullableFilter<"PrayerRequest"> | string | null
     isAnonymous?: BoolFilter<"PrayerRequest"> | boolean
     status?: EnumPrayerStatusFilter<"PrayerRequest"> | $Enums.PrayerStatus
     createdAt?: DateTimeFilter<"PrayerRequest"> | Date | string
     updatedAt?: DateTimeFilter<"PrayerRequest"> | Date | string
     user?: XOR<UserRelationFilter, UserWhereInput>
-  }, "id">
+  }, "id" | "idempotencyKey">
 
   export type PrayerRequestOrderByWithAggregationInput = {
     id?: SortOrder
@@ -95892,8 +96861,11 @@ export namespace Prisma {
     category?: SortOrder
     urgencyLevel?: SortOrderInput | SortOrder
     aiSummary?: SortOrderInput | SortOrder
+    branch?: SortOrderInput | SortOrder
+    pastoralNote?: SortOrderInput | SortOrder
     isAnonymous?: SortOrder
     status?: SortOrder
+    idempotencyKey?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: PrayerRequestCountOrderByAggregateInput
@@ -95912,8 +96884,11 @@ export namespace Prisma {
     category?: EnumPrayerCategoryWithAggregatesFilter<"PrayerRequest"> | $Enums.PrayerCategory
     urgencyLevel?: StringNullableWithAggregatesFilter<"PrayerRequest"> | string | null
     aiSummary?: StringNullableWithAggregatesFilter<"PrayerRequest"> | string | null
+    branch?: StringNullableWithAggregatesFilter<"PrayerRequest"> | string | null
+    pastoralNote?: StringNullableWithAggregatesFilter<"PrayerRequest"> | string | null
     isAnonymous?: BoolWithAggregatesFilter<"PrayerRequest"> | boolean
     status?: EnumPrayerStatusWithAggregatesFilter<"PrayerRequest"> | $Enums.PrayerStatus
+    idempotencyKey?: StringNullableWithAggregatesFilter<"PrayerRequest"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"PrayerRequest"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"PrayerRequest"> | Date | string
   }
@@ -95928,6 +96903,7 @@ export namespace Prisma {
     currency?: StringFilter<"Donation"> | string
     purpose?: StringFilter<"Donation"> | string
     purposeId?: StringNullableFilter<"Donation"> | string | null
+    branchName?: StringNullableFilter<"Donation"> | string | null
     branchId?: StringNullableFilter<"Donation"> | string | null
     sessionId?: StringNullableFilter<"Donation"> | string | null
     campaignId?: StringNullableFilter<"Donation"> | string | null
@@ -95938,6 +96914,7 @@ export namespace Prisma {
     razorpayOrderId?: StringNullableFilter<"Donation"> | string | null
     razorpayPaymentId?: StringNullableFilter<"Donation"> | string | null
     razorpaySignature?: StringNullableFilter<"Donation"> | string | null
+    idempotencyKey?: StringNullableFilter<"Donation"> | string | null
     donorName?: StringNullableFilter<"Donation"> | string | null
     donorEmail?: StringNullableFilter<"Donation"> | string | null
     donorPhone?: StringNullableFilter<"Donation"> | string | null
@@ -95965,6 +96942,7 @@ export namespace Prisma {
     currency?: SortOrder
     purpose?: SortOrder
     purposeId?: SortOrderInput | SortOrder
+    branchName?: SortOrderInput | SortOrder
     branchId?: SortOrderInput | SortOrder
     sessionId?: SortOrderInput | SortOrder
     campaignId?: SortOrderInput | SortOrder
@@ -95975,6 +96953,7 @@ export namespace Prisma {
     razorpayOrderId?: SortOrderInput | SortOrder
     razorpayPaymentId?: SortOrderInput | SortOrder
     razorpaySignature?: SortOrderInput | SortOrder
+    idempotencyKey?: SortOrderInput | SortOrder
     donorName?: SortOrderInput | SortOrder
     donorEmail?: SortOrderInput | SortOrder
     donorPhone?: SortOrderInput | SortOrder
@@ -95997,6 +96976,7 @@ export namespace Prisma {
 
   export type DonationWhereUniqueInput = Prisma.AtLeast<{
     id?: string
+    idempotencyKey?: string
     AND?: DonationWhereInput | DonationWhereInput[]
     OR?: DonationWhereInput[]
     NOT?: DonationWhereInput | DonationWhereInput[]
@@ -96005,6 +96985,7 @@ export namespace Prisma {
     currency?: StringFilter<"Donation"> | string
     purpose?: StringFilter<"Donation"> | string
     purposeId?: StringNullableFilter<"Donation"> | string | null
+    branchName?: StringNullableFilter<"Donation"> | string | null
     branchId?: StringNullableFilter<"Donation"> | string | null
     sessionId?: StringNullableFilter<"Donation"> | string | null
     campaignId?: StringNullableFilter<"Donation"> | string | null
@@ -96033,7 +97014,7 @@ export namespace Prisma {
     session?: XOR<DonationSessionNullableRelationFilter, DonationSessionWhereInput> | null
     user?: XOR<UserNullableRelationFilter, UserWhereInput> | null
     receipt?: XOR<ReceiptNullableRelationFilter, ReceiptWhereInput> | null
-  }, "id">
+  }, "id" | "idempotencyKey">
 
   export type DonationOrderByWithAggregationInput = {
     id?: SortOrder
@@ -96042,6 +97023,7 @@ export namespace Prisma {
     currency?: SortOrder
     purpose?: SortOrder
     purposeId?: SortOrderInput | SortOrder
+    branchName?: SortOrderInput | SortOrder
     branchId?: SortOrderInput | SortOrder
     sessionId?: SortOrderInput | SortOrder
     campaignId?: SortOrderInput | SortOrder
@@ -96052,6 +97034,7 @@ export namespace Prisma {
     razorpayOrderId?: SortOrderInput | SortOrder
     razorpayPaymentId?: SortOrderInput | SortOrder
     razorpaySignature?: SortOrderInput | SortOrder
+    idempotencyKey?: SortOrderInput | SortOrder
     donorName?: SortOrderInput | SortOrder
     donorEmail?: SortOrderInput | SortOrder
     donorPhone?: SortOrderInput | SortOrder
@@ -96082,6 +97065,7 @@ export namespace Prisma {
     currency?: StringWithAggregatesFilter<"Donation"> | string
     purpose?: StringWithAggregatesFilter<"Donation"> | string
     purposeId?: StringNullableWithAggregatesFilter<"Donation"> | string | null
+    branchName?: StringNullableWithAggregatesFilter<"Donation"> | string | null
     branchId?: StringNullableWithAggregatesFilter<"Donation"> | string | null
     sessionId?: StringNullableWithAggregatesFilter<"Donation"> | string | null
     campaignId?: StringNullableWithAggregatesFilter<"Donation"> | string | null
@@ -96092,6 +97076,7 @@ export namespace Prisma {
     razorpayOrderId?: StringNullableWithAggregatesFilter<"Donation"> | string | null
     razorpayPaymentId?: StringNullableWithAggregatesFilter<"Donation"> | string | null
     razorpaySignature?: StringNullableWithAggregatesFilter<"Donation"> | string | null
+    idempotencyKey?: StringNullableWithAggregatesFilter<"Donation"> | string | null
     donorName?: StringNullableWithAggregatesFilter<"Donation"> | string | null
     donorEmail?: StringNullableWithAggregatesFilter<"Donation"> | string | null
     donorPhone?: StringNullableWithAggregatesFilter<"Donation"> | string | null
@@ -96115,9 +97100,15 @@ export namespace Prisma {
     title?: StringFilter<"Announcement"> | string
     content?: StringFilter<"Announcement"> | string
     priority?: EnumPriorityFilter<"Announcement"> | $Enums.Priority
+    branch?: StringFilter<"Announcement"> | string
+    branchId?: StringNullableFilter<"Announcement"> | string | null
+    authorId?: StringNullableFilter<"Announcement"> | string | null
+    isActive?: BoolFilter<"Announcement"> | boolean
     expiresAt?: DateTimeNullableFilter<"Announcement"> | Date | string | null
     createdAt?: DateTimeFilter<"Announcement"> | Date | string
     updatedAt?: DateTimeFilter<"Announcement"> | Date | string
+    branchRef?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
+    author?: XOR<UserNullableRelationFilter, UserWhereInput> | null
   }
 
   export type AnnouncementOrderByWithRelationInput = {
@@ -96125,9 +97116,15 @@ export namespace Prisma {
     title?: SortOrder
     content?: SortOrder
     priority?: SortOrder
+    branch?: SortOrder
+    branchId?: SortOrderInput | SortOrder
+    authorId?: SortOrderInput | SortOrder
+    isActive?: SortOrder
     expiresAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    branchRef?: BranchOrderByWithRelationInput
+    author?: UserOrderByWithRelationInput
   }
 
   export type AnnouncementWhereUniqueInput = Prisma.AtLeast<{
@@ -96138,9 +97135,15 @@ export namespace Prisma {
     title?: StringFilter<"Announcement"> | string
     content?: StringFilter<"Announcement"> | string
     priority?: EnumPriorityFilter<"Announcement"> | $Enums.Priority
+    branch?: StringFilter<"Announcement"> | string
+    branchId?: StringNullableFilter<"Announcement"> | string | null
+    authorId?: StringNullableFilter<"Announcement"> | string | null
+    isActive?: BoolFilter<"Announcement"> | boolean
     expiresAt?: DateTimeNullableFilter<"Announcement"> | Date | string | null
     createdAt?: DateTimeFilter<"Announcement"> | Date | string
     updatedAt?: DateTimeFilter<"Announcement"> | Date | string
+    branchRef?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
+    author?: XOR<UserNullableRelationFilter, UserWhereInput> | null
   }, "id">
 
   export type AnnouncementOrderByWithAggregationInput = {
@@ -96148,6 +97151,10 @@ export namespace Prisma {
     title?: SortOrder
     content?: SortOrder
     priority?: SortOrder
+    branch?: SortOrder
+    branchId?: SortOrderInput | SortOrder
+    authorId?: SortOrderInput | SortOrder
+    isActive?: SortOrder
     expiresAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -96164,6 +97171,10 @@ export namespace Prisma {
     title?: StringWithAggregatesFilter<"Announcement"> | string
     content?: StringWithAggregatesFilter<"Announcement"> | string
     priority?: EnumPriorityWithAggregatesFilter<"Announcement"> | $Enums.Priority
+    branch?: StringWithAggregatesFilter<"Announcement"> | string
+    branchId?: StringNullableWithAggregatesFilter<"Announcement"> | string | null
+    authorId?: StringNullableWithAggregatesFilter<"Announcement"> | string | null
+    isActive?: BoolWithAggregatesFilter<"Announcement"> | boolean
     expiresAt?: DateTimeNullableWithAggregatesFilter<"Announcement"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Announcement"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Announcement"> | Date | string
@@ -96880,49 +97891,99 @@ export namespace Prisma {
     OR?: VolunteerWhereInput[]
     NOT?: VolunteerWhereInput | VolunteerWhereInput[]
     id?: StringFilter<"Volunteer"> | string
+    memberId?: StringNullableFilter<"Volunteer"> | string | null
     name?: StringFilter<"Volunteer"> | string
     email?: StringFilter<"Volunteer"> | string
     phone?: StringNullableFilter<"Volunteer"> | string | null
     ministry?: StringFilter<"Volunteer"> | string
+    branch?: StringNullableFilter<"Volunteer"> | string | null
+    branchId?: StringNullableFilter<"Volunteer"> | string | null
+    availability?: StringNullableListFilter<"Volunteer">
+    skills?: StringNullableFilter<"Volunteer"> | string | null
+    experience?: StringNullableFilter<"Volunteer"> | string | null
+    contactMethod?: StringNullableFilter<"Volunteer"> | string | null
+    applicationType?: StringFilter<"Volunteer"> | string
+    reviewNotes?: StringNullableFilter<"Volunteer"> | string | null
     status?: StringFilter<"Volunteer"> | string
     appliedAt?: StringFilter<"Volunteer"> | string
+    idempotencyKey?: StringNullableFilter<"Volunteer"> | string | null
     createdAt?: DateTimeFilter<"Volunteer"> | Date | string
+    updatedAt?: DateTimeFilter<"Volunteer"> | Date | string
+    member?: XOR<UserNullableRelationFilter, UserWhereInput> | null
+    branchRef?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
   }
 
   export type VolunteerOrderByWithRelationInput = {
     id?: SortOrder
+    memberId?: SortOrderInput | SortOrder
     name?: SortOrder
     email?: SortOrder
     phone?: SortOrderInput | SortOrder
     ministry?: SortOrder
+    branch?: SortOrderInput | SortOrder
+    branchId?: SortOrderInput | SortOrder
+    availability?: SortOrder
+    skills?: SortOrderInput | SortOrder
+    experience?: SortOrderInput | SortOrder
+    contactMethod?: SortOrderInput | SortOrder
+    applicationType?: SortOrder
+    reviewNotes?: SortOrderInput | SortOrder
     status?: SortOrder
     appliedAt?: SortOrder
+    idempotencyKey?: SortOrderInput | SortOrder
     createdAt?: SortOrder
+    updatedAt?: SortOrder
+    member?: UserOrderByWithRelationInput
+    branchRef?: BranchOrderByWithRelationInput
   }
 
   export type VolunteerWhereUniqueInput = Prisma.AtLeast<{
     id?: string
+    idempotencyKey?: string
     AND?: VolunteerWhereInput | VolunteerWhereInput[]
     OR?: VolunteerWhereInput[]
     NOT?: VolunteerWhereInput | VolunteerWhereInput[]
+    memberId?: StringNullableFilter<"Volunteer"> | string | null
     name?: StringFilter<"Volunteer"> | string
     email?: StringFilter<"Volunteer"> | string
     phone?: StringNullableFilter<"Volunteer"> | string | null
     ministry?: StringFilter<"Volunteer"> | string
+    branch?: StringNullableFilter<"Volunteer"> | string | null
+    branchId?: StringNullableFilter<"Volunteer"> | string | null
+    availability?: StringNullableListFilter<"Volunteer">
+    skills?: StringNullableFilter<"Volunteer"> | string | null
+    experience?: StringNullableFilter<"Volunteer"> | string | null
+    contactMethod?: StringNullableFilter<"Volunteer"> | string | null
+    applicationType?: StringFilter<"Volunteer"> | string
+    reviewNotes?: StringNullableFilter<"Volunteer"> | string | null
     status?: StringFilter<"Volunteer"> | string
     appliedAt?: StringFilter<"Volunteer"> | string
     createdAt?: DateTimeFilter<"Volunteer"> | Date | string
-  }, "id">
+    updatedAt?: DateTimeFilter<"Volunteer"> | Date | string
+    member?: XOR<UserNullableRelationFilter, UserWhereInput> | null
+    branchRef?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
+  }, "id" | "idempotencyKey">
 
   export type VolunteerOrderByWithAggregationInput = {
     id?: SortOrder
+    memberId?: SortOrderInput | SortOrder
     name?: SortOrder
     email?: SortOrder
     phone?: SortOrderInput | SortOrder
     ministry?: SortOrder
+    branch?: SortOrderInput | SortOrder
+    branchId?: SortOrderInput | SortOrder
+    availability?: SortOrder
+    skills?: SortOrderInput | SortOrder
+    experience?: SortOrderInput | SortOrder
+    contactMethod?: SortOrderInput | SortOrder
+    applicationType?: SortOrder
+    reviewNotes?: SortOrderInput | SortOrder
     status?: SortOrder
     appliedAt?: SortOrder
+    idempotencyKey?: SortOrderInput | SortOrder
     createdAt?: SortOrder
+    updatedAt?: SortOrder
     _count?: VolunteerCountOrderByAggregateInput
     _max?: VolunteerMaxOrderByAggregateInput
     _min?: VolunteerMinOrderByAggregateInput
@@ -96933,13 +97994,24 @@ export namespace Prisma {
     OR?: VolunteerScalarWhereWithAggregatesInput[]
     NOT?: VolunteerScalarWhereWithAggregatesInput | VolunteerScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"Volunteer"> | string
+    memberId?: StringNullableWithAggregatesFilter<"Volunteer"> | string | null
     name?: StringWithAggregatesFilter<"Volunteer"> | string
     email?: StringWithAggregatesFilter<"Volunteer"> | string
     phone?: StringNullableWithAggregatesFilter<"Volunteer"> | string | null
     ministry?: StringWithAggregatesFilter<"Volunteer"> | string
+    branch?: StringNullableWithAggregatesFilter<"Volunteer"> | string | null
+    branchId?: StringNullableWithAggregatesFilter<"Volunteer"> | string | null
+    availability?: StringNullableListFilter<"Volunteer">
+    skills?: StringNullableWithAggregatesFilter<"Volunteer"> | string | null
+    experience?: StringNullableWithAggregatesFilter<"Volunteer"> | string | null
+    contactMethod?: StringNullableWithAggregatesFilter<"Volunteer"> | string | null
+    applicationType?: StringWithAggregatesFilter<"Volunteer"> | string
+    reviewNotes?: StringNullableWithAggregatesFilter<"Volunteer"> | string | null
     status?: StringWithAggregatesFilter<"Volunteer"> | string
     appliedAt?: StringWithAggregatesFilter<"Volunteer"> | string
+    idempotencyKey?: StringNullableWithAggregatesFilter<"Volunteer"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Volunteer"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Volunteer"> | Date | string
   }
 
   export type BibleStudyWhereInput = {
@@ -97467,53 +98539,91 @@ export namespace Prisma {
     OR?: NgoVolunteerWhereInput[]
     NOT?: NgoVolunteerWhereInput | NgoVolunteerWhereInput[]
     id?: StringFilter<"NgoVolunteer"> | string
+    memberId?: StringNullableFilter<"NgoVolunteer"> | string | null
     name?: StringFilter<"NgoVolunteer"> | string
     email?: StringFilter<"NgoVolunteer"> | string
     phone?: StringNullableFilter<"NgoVolunteer"> | string | null
+    ministry?: StringNullableFilter<"NgoVolunteer"> | string | null
+    branch?: StringNullableFilter<"NgoVolunteer"> | string | null
+    branchId?: StringNullableFilter<"NgoVolunteer"> | string | null
+    availability?: StringNullableListFilter<"NgoVolunteer">
+    contactMethod?: StringNullableFilter<"NgoVolunteer"> | string | null
     skills?: StringNullableFilter<"NgoVolunteer"> | string | null
+    reviewNotes?: StringNullableFilter<"NgoVolunteer"> | string | null
     status?: StringFilter<"NgoVolunteer"> | string
+    idempotencyKey?: StringNullableFilter<"NgoVolunteer"> | string | null
     projectId?: StringNullableFilter<"NgoVolunteer"> | string | null
     createdAt?: DateTimeFilter<"NgoVolunteer"> | Date | string
     updatedAt?: DateTimeFilter<"NgoVolunteer"> | Date | string
+    member?: XOR<UserNullableRelationFilter, UserWhereInput> | null
+    branchRef?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
     project?: XOR<NgoProjectNullableRelationFilter, NgoProjectWhereInput> | null
   }
 
   export type NgoVolunteerOrderByWithRelationInput = {
     id?: SortOrder
+    memberId?: SortOrderInput | SortOrder
     name?: SortOrder
     email?: SortOrder
     phone?: SortOrderInput | SortOrder
+    ministry?: SortOrderInput | SortOrder
+    branch?: SortOrderInput | SortOrder
+    branchId?: SortOrderInput | SortOrder
+    availability?: SortOrder
+    contactMethod?: SortOrderInput | SortOrder
     skills?: SortOrderInput | SortOrder
+    reviewNotes?: SortOrderInput | SortOrder
     status?: SortOrder
+    idempotencyKey?: SortOrderInput | SortOrder
     projectId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    member?: UserOrderByWithRelationInput
+    branchRef?: BranchOrderByWithRelationInput
     project?: NgoProjectOrderByWithRelationInput
   }
 
   export type NgoVolunteerWhereUniqueInput = Prisma.AtLeast<{
     id?: string
+    idempotencyKey?: string
     AND?: NgoVolunteerWhereInput | NgoVolunteerWhereInput[]
     OR?: NgoVolunteerWhereInput[]
     NOT?: NgoVolunteerWhereInput | NgoVolunteerWhereInput[]
+    memberId?: StringNullableFilter<"NgoVolunteer"> | string | null
     name?: StringFilter<"NgoVolunteer"> | string
     email?: StringFilter<"NgoVolunteer"> | string
     phone?: StringNullableFilter<"NgoVolunteer"> | string | null
+    ministry?: StringNullableFilter<"NgoVolunteer"> | string | null
+    branch?: StringNullableFilter<"NgoVolunteer"> | string | null
+    branchId?: StringNullableFilter<"NgoVolunteer"> | string | null
+    availability?: StringNullableListFilter<"NgoVolunteer">
+    contactMethod?: StringNullableFilter<"NgoVolunteer"> | string | null
     skills?: StringNullableFilter<"NgoVolunteer"> | string | null
+    reviewNotes?: StringNullableFilter<"NgoVolunteer"> | string | null
     status?: StringFilter<"NgoVolunteer"> | string
     projectId?: StringNullableFilter<"NgoVolunteer"> | string | null
     createdAt?: DateTimeFilter<"NgoVolunteer"> | Date | string
     updatedAt?: DateTimeFilter<"NgoVolunteer"> | Date | string
+    member?: XOR<UserNullableRelationFilter, UserWhereInput> | null
+    branchRef?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
     project?: XOR<NgoProjectNullableRelationFilter, NgoProjectWhereInput> | null
-  }, "id">
+  }, "id" | "idempotencyKey">
 
   export type NgoVolunteerOrderByWithAggregationInput = {
     id?: SortOrder
+    memberId?: SortOrderInput | SortOrder
     name?: SortOrder
     email?: SortOrder
     phone?: SortOrderInput | SortOrder
+    ministry?: SortOrderInput | SortOrder
+    branch?: SortOrderInput | SortOrder
+    branchId?: SortOrderInput | SortOrder
+    availability?: SortOrder
+    contactMethod?: SortOrderInput | SortOrder
     skills?: SortOrderInput | SortOrder
+    reviewNotes?: SortOrderInput | SortOrder
     status?: SortOrder
+    idempotencyKey?: SortOrderInput | SortOrder
     projectId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -97527,11 +98637,19 @@ export namespace Prisma {
     OR?: NgoVolunteerScalarWhereWithAggregatesInput[]
     NOT?: NgoVolunteerScalarWhereWithAggregatesInput | NgoVolunteerScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"NgoVolunteer"> | string
+    memberId?: StringNullableWithAggregatesFilter<"NgoVolunteer"> | string | null
     name?: StringWithAggregatesFilter<"NgoVolunteer"> | string
     email?: StringWithAggregatesFilter<"NgoVolunteer"> | string
     phone?: StringNullableWithAggregatesFilter<"NgoVolunteer"> | string | null
+    ministry?: StringNullableWithAggregatesFilter<"NgoVolunteer"> | string | null
+    branch?: StringNullableWithAggregatesFilter<"NgoVolunteer"> | string | null
+    branchId?: StringNullableWithAggregatesFilter<"NgoVolunteer"> | string | null
+    availability?: StringNullableListFilter<"NgoVolunteer">
+    contactMethod?: StringNullableWithAggregatesFilter<"NgoVolunteer"> | string | null
     skills?: StringNullableWithAggregatesFilter<"NgoVolunteer"> | string | null
+    reviewNotes?: StringNullableWithAggregatesFilter<"NgoVolunteer"> | string | null
     status?: StringWithAggregatesFilter<"NgoVolunteer"> | string
+    idempotencyKey?: StringNullableWithAggregatesFilter<"NgoVolunteer"> | string | null
     projectId?: StringNullableWithAggregatesFilter<"NgoVolunteer"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"NgoVolunteer"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"NgoVolunteer"> | Date | string
@@ -97549,6 +98667,11 @@ export namespace Prisma {
     phone?: StringNullableFilter<"Branch"> | string | null
     isActive?: BoolFilter<"Branch"> | boolean
     createdAt?: DateTimeFilter<"Branch"> | Date | string
+    updatedAt?: DateTimeFilter<"Branch"> | Date | string
+    members?: UserListRelationFilter
+    announcements?: AnnouncementListRelationFilter
+    volunteers?: VolunteerListRelationFilter
+    ngoVolunteers?: NgoVolunteerListRelationFilter
     eventReports?: EventReportListRelationFilter
     events?: EventListRelationFilter
     donationSessions?: DonationSessionListRelationFilter
@@ -97567,6 +98690,11 @@ export namespace Prisma {
     phone?: SortOrderInput | SortOrder
     isActive?: SortOrder
     createdAt?: SortOrder
+    updatedAt?: SortOrder
+    members?: UserOrderByRelationAggregateInput
+    announcements?: AnnouncementOrderByRelationAggregateInput
+    volunteers?: VolunteerOrderByRelationAggregateInput
+    ngoVolunteers?: NgoVolunteerOrderByRelationAggregateInput
     eventReports?: EventReportOrderByRelationAggregateInput
     events?: EventOrderByRelationAggregateInput
     donationSessions?: DonationSessionOrderByRelationAggregateInput
@@ -97588,6 +98716,11 @@ export namespace Prisma {
     phone?: StringNullableFilter<"Branch"> | string | null
     isActive?: BoolFilter<"Branch"> | boolean
     createdAt?: DateTimeFilter<"Branch"> | Date | string
+    updatedAt?: DateTimeFilter<"Branch"> | Date | string
+    members?: UserListRelationFilter
+    announcements?: AnnouncementListRelationFilter
+    volunteers?: VolunteerListRelationFilter
+    ngoVolunteers?: NgoVolunteerListRelationFilter
     eventReports?: EventReportListRelationFilter
     events?: EventListRelationFilter
     donationSessions?: DonationSessionListRelationFilter
@@ -97606,6 +98739,7 @@ export namespace Prisma {
     phone?: SortOrderInput | SortOrder
     isActive?: SortOrder
     createdAt?: SortOrder
+    updatedAt?: SortOrder
     _count?: BranchCountOrderByAggregateInput
     _max?: BranchMaxOrderByAggregateInput
     _min?: BranchMinOrderByAggregateInput
@@ -97623,6 +98757,7 @@ export namespace Prisma {
     phone?: StringNullableWithAggregatesFilter<"Branch"> | string | null
     isActive?: BoolWithAggregatesFilter<"Branch"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"Branch"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Branch"> | Date | string
   }
 
   export type EventReportWhereInput = {
@@ -98391,12 +99526,14 @@ export namespace Prisma {
     NOT?: DonationSessionWhereInput | DonationSessionWhereInput[]
     id?: StringFilter<"DonationSession"> | string
     memberId?: StringNullableFilter<"DonationSession"> | string | null
+    branchName?: StringNullableFilter<"DonationSession"> | string | null
     branchId?: StringNullableFilter<"DonationSession"> | string | null
     purposeId?: StringFilter<"DonationSession"> | string
     amount?: FloatFilter<"DonationSession"> | number
     currency?: StringFilter<"DonationSession"> | string
     referenceNumber?: StringFilter<"DonationSession"> | string
     razorpayOrderId?: StringNullableFilter<"DonationSession"> | string | null
+    idempotencyKey?: StringNullableFilter<"DonationSession"> | string | null
     campaignId?: StringNullableFilter<"DonationSession"> | string | null
     campaignName?: StringNullableFilter<"DonationSession"> | string | null
     donorName?: StringNullableFilter<"DonationSession"> | string | null
@@ -98427,12 +99564,14 @@ export namespace Prisma {
   export type DonationSessionOrderByWithRelationInput = {
     id?: SortOrder
     memberId?: SortOrderInput | SortOrder
+    branchName?: SortOrderInput | SortOrder
     branchId?: SortOrderInput | SortOrder
     purposeId?: SortOrder
     amount?: SortOrder
     currency?: SortOrder
     referenceNumber?: SortOrder
     razorpayOrderId?: SortOrderInput | SortOrder
+    idempotencyKey?: SortOrderInput | SortOrder
     campaignId?: SortOrderInput | SortOrder
     campaignName?: SortOrderInput | SortOrder
     donorName?: SortOrderInput | SortOrder
@@ -98463,10 +99602,12 @@ export namespace Prisma {
   export type DonationSessionWhereUniqueInput = Prisma.AtLeast<{
     id?: string
     referenceNumber?: string
+    idempotencyKey?: string
     AND?: DonationSessionWhereInput | DonationSessionWhereInput[]
     OR?: DonationSessionWhereInput[]
     NOT?: DonationSessionWhereInput | DonationSessionWhereInput[]
     memberId?: StringNullableFilter<"DonationSession"> | string | null
+    branchName?: StringNullableFilter<"DonationSession"> | string | null
     branchId?: StringNullableFilter<"DonationSession"> | string | null
     purposeId?: StringFilter<"DonationSession"> | string
     amount?: FloatFilter<"DonationSession"> | number
@@ -98497,17 +99638,19 @@ export namespace Prisma {
     purpose?: XOR<DonationPurposeRelationFilter, DonationPurposeWhereInput>
     paymentTransactions?: PaymentTransactionListRelationFilter
     donations?: DonationListRelationFilter
-  }, "id" | "referenceNumber">
+  }, "id" | "referenceNumber" | "idempotencyKey">
 
   export type DonationSessionOrderByWithAggregationInput = {
     id?: SortOrder
     memberId?: SortOrderInput | SortOrder
+    branchName?: SortOrderInput | SortOrder
     branchId?: SortOrderInput | SortOrder
     purposeId?: SortOrder
     amount?: SortOrder
     currency?: SortOrder
     referenceNumber?: SortOrder
     razorpayOrderId?: SortOrderInput | SortOrder
+    idempotencyKey?: SortOrderInput | SortOrder
     campaignId?: SortOrderInput | SortOrder
     campaignName?: SortOrderInput | SortOrder
     donorName?: SortOrderInput | SortOrder
@@ -98541,12 +99684,14 @@ export namespace Prisma {
     NOT?: DonationSessionScalarWhereWithAggregatesInput | DonationSessionScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"DonationSession"> | string
     memberId?: StringNullableWithAggregatesFilter<"DonationSession"> | string | null
+    branchName?: StringNullableWithAggregatesFilter<"DonationSession"> | string | null
     branchId?: StringNullableWithAggregatesFilter<"DonationSession"> | string | null
     purposeId?: StringWithAggregatesFilter<"DonationSession"> | string
     amount?: FloatWithAggregatesFilter<"DonationSession"> | number
     currency?: StringWithAggregatesFilter<"DonationSession"> | string
     referenceNumber?: StringWithAggregatesFilter<"DonationSession"> | string
     razorpayOrderId?: StringNullableWithAggregatesFilter<"DonationSession"> | string | null
+    idempotencyKey?: StringNullableWithAggregatesFilter<"DonationSession"> | string | null
     campaignId?: StringNullableWithAggregatesFilter<"DonationSession"> | string | null
     campaignName?: StringNullableWithAggregatesFilter<"DonationSession"> | string | null
     donorName?: StringNullableWithAggregatesFilter<"DonationSession"> | string | null
@@ -101867,11 +103012,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -101906,11 +103056,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -101945,11 +103100,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -101984,11 +103144,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -102023,6 +103188,8 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -102038,6 +103205,7 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -102053,6 +103221,8 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -102706,8 +103876,10 @@ export namespace Prisma {
     name: string
     email: string
     phone?: string | null
+    branch?: string | null
     qrCode?: string | null
     status?: string
+    idempotencyKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     event: EventCreateNestedOneWithoutRegistrationsInput
@@ -102722,8 +103894,10 @@ export namespace Prisma {
     name: string
     email: string
     phone?: string | null
+    branch?: string | null
     qrCode?: string | null
     status?: string
+    idempotencyKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     attendance?: EventAttendanceUncheckedCreateNestedManyWithoutRegistrationInput
@@ -102734,8 +103908,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     qrCode?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     event?: EventUpdateOneRequiredWithoutRegistrationsNestedInput
@@ -102750,8 +103926,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     qrCode?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendance?: EventAttendanceUncheckedUpdateManyWithoutRegistrationNestedInput
@@ -102764,8 +103942,10 @@ export namespace Prisma {
     name: string
     email: string
     phone?: string | null
+    branch?: string | null
     qrCode?: string | null
     status?: string
+    idempotencyKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -102775,8 +103955,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     qrCode?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -102788,8 +103970,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     qrCode?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -103646,8 +104830,11 @@ export namespace Prisma {
     category: $Enums.PrayerCategory
     urgencyLevel?: string | null
     aiSummary?: string | null
+    branch?: string | null
+    pastoralNote?: string | null
     isAnonymous?: boolean
     status?: $Enums.PrayerStatus
+    idempotencyKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutPrayerRequestsInput
@@ -103661,8 +104848,11 @@ export namespace Prisma {
     category: $Enums.PrayerCategory
     urgencyLevel?: string | null
     aiSummary?: string | null
+    branch?: string | null
+    pastoralNote?: string | null
     isAnonymous?: boolean
     status?: $Enums.PrayerStatus
+    idempotencyKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -103674,8 +104864,11 @@ export namespace Prisma {
     category?: EnumPrayerCategoryFieldUpdateOperationsInput | $Enums.PrayerCategory
     urgencyLevel?: NullableStringFieldUpdateOperationsInput | string | null
     aiSummary?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    pastoralNote?: NullableStringFieldUpdateOperationsInput | string | null
     isAnonymous?: BoolFieldUpdateOperationsInput | boolean
     status?: EnumPrayerStatusFieldUpdateOperationsInput | $Enums.PrayerStatus
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutPrayerRequestsNestedInput
@@ -103689,8 +104882,11 @@ export namespace Prisma {
     category?: EnumPrayerCategoryFieldUpdateOperationsInput | $Enums.PrayerCategory
     urgencyLevel?: NullableStringFieldUpdateOperationsInput | string | null
     aiSummary?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    pastoralNote?: NullableStringFieldUpdateOperationsInput | string | null
     isAnonymous?: BoolFieldUpdateOperationsInput | boolean
     status?: EnumPrayerStatusFieldUpdateOperationsInput | $Enums.PrayerStatus
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -103703,8 +104899,11 @@ export namespace Prisma {
     category: $Enums.PrayerCategory
     urgencyLevel?: string | null
     aiSummary?: string | null
+    branch?: string | null
+    pastoralNote?: string | null
     isAnonymous?: boolean
     status?: $Enums.PrayerStatus
+    idempotencyKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -103716,8 +104915,11 @@ export namespace Prisma {
     category?: EnumPrayerCategoryFieldUpdateOperationsInput | $Enums.PrayerCategory
     urgencyLevel?: NullableStringFieldUpdateOperationsInput | string | null
     aiSummary?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    pastoralNote?: NullableStringFieldUpdateOperationsInput | string | null
     isAnonymous?: BoolFieldUpdateOperationsInput | boolean
     status?: EnumPrayerStatusFieldUpdateOperationsInput | $Enums.PrayerStatus
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -103730,8 +104932,11 @@ export namespace Prisma {
     category?: EnumPrayerCategoryFieldUpdateOperationsInput | $Enums.PrayerCategory
     urgencyLevel?: NullableStringFieldUpdateOperationsInput | string | null
     aiSummary?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    pastoralNote?: NullableStringFieldUpdateOperationsInput | string | null
     isAnonymous?: BoolFieldUpdateOperationsInput | boolean
     status?: EnumPrayerStatusFieldUpdateOperationsInput | $Enums.PrayerStatus
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -103741,6 +104946,7 @@ export namespace Prisma {
     amount: number
     currency?: string
     purpose: string
+    branchName?: string | null
     campaignId?: string | null
     campaignName?: string | null
     paymentMethod: string
@@ -103749,6 +104955,7 @@ export namespace Prisma {
     razorpayOrderId?: string | null
     razorpayPaymentId?: string | null
     razorpaySignature?: string | null
+    idempotencyKey?: string | null
     donorName?: string | null
     donorEmail?: string | null
     donorPhone?: string | null
@@ -103776,6 +104983,7 @@ export namespace Prisma {
     currency?: string
     purpose: string
     purposeId?: string | null
+    branchName?: string | null
     branchId?: string | null
     sessionId?: string | null
     campaignId?: string | null
@@ -103786,6 +104994,7 @@ export namespace Prisma {
     razorpayOrderId?: string | null
     razorpayPaymentId?: string | null
     razorpaySignature?: string | null
+    idempotencyKey?: string | null
     donorName?: string | null
     donorEmail?: string | null
     donorPhone?: string | null
@@ -103807,6 +105016,7 @@ export namespace Prisma {
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     paymentMethod?: StringFieldUpdateOperationsInput | string
@@ -103815,6 +105025,7 @@ export namespace Prisma {
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpaySignature?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
     donorEmail?: NullableStringFieldUpdateOperationsInput | string | null
     donorPhone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -103842,6 +105053,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
     purposeId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     sessionId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -103852,6 +105064,7 @@ export namespace Prisma {
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpaySignature?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
     donorEmail?: NullableStringFieldUpdateOperationsInput | string | null
     donorPhone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -103875,6 +105088,7 @@ export namespace Prisma {
     currency?: string
     purpose: string
     purposeId?: string | null
+    branchName?: string | null
     branchId?: string | null
     sessionId?: string | null
     campaignId?: string | null
@@ -103885,6 +105099,7 @@ export namespace Prisma {
     razorpayOrderId?: string | null
     razorpayPaymentId?: string | null
     razorpaySignature?: string | null
+    idempotencyKey?: string | null
     donorName?: string | null
     donorEmail?: string | null
     donorPhone?: string | null
@@ -103905,6 +105120,7 @@ export namespace Prisma {
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     paymentMethod?: StringFieldUpdateOperationsInput | string
@@ -103913,6 +105129,7 @@ export namespace Prisma {
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpaySignature?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
     donorEmail?: NullableStringFieldUpdateOperationsInput | string | null
     donorPhone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -103935,6 +105152,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
     purposeId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     sessionId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -103945,6 +105163,7 @@ export namespace Prisma {
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpaySignature?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
     donorEmail?: NullableStringFieldUpdateOperationsInput | string | null
     donorPhone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -103965,9 +105184,13 @@ export namespace Prisma {
     title: string
     content: string
     priority?: $Enums.Priority
+    branch?: string
+    isActive?: boolean
     expiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutAnnouncementsInput
+    author?: UserCreateNestedOneWithoutAnnouncementsInput
   }
 
   export type AnnouncementUncheckedCreateInput = {
@@ -103975,6 +105198,10 @@ export namespace Prisma {
     title: string
     content: string
     priority?: $Enums.Priority
+    branch?: string
+    branchId?: string | null
+    authorId?: string | null
+    isActive?: boolean
     expiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -103985,9 +105212,13 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     content?: StringFieldUpdateOperationsInput | string
     priority?: EnumPriorityFieldUpdateOperationsInput | $Enums.Priority
+    branch?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutAnnouncementsNestedInput
+    author?: UserUpdateOneWithoutAnnouncementsNestedInput
   }
 
   export type AnnouncementUncheckedUpdateInput = {
@@ -103995,6 +105226,10 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     content?: StringFieldUpdateOperationsInput | string
     priority?: EnumPriorityFieldUpdateOperationsInput | $Enums.Priority
+    branch?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    authorId?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -104005,6 +105240,10 @@ export namespace Prisma {
     title: string
     content: string
     priority?: $Enums.Priority
+    branch?: string
+    branchId?: string | null
+    authorId?: string | null
+    isActive?: boolean
     expiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -104015,6 +105254,8 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     content?: StringFieldUpdateOperationsInput | string
     priority?: EnumPriorityFieldUpdateOperationsInput | $Enums.Priority
+    branch?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -104025,6 +105266,10 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     content?: StringFieldUpdateOperationsInput | string
     priority?: EnumPriorityFieldUpdateOperationsInput | $Enums.Priority
+    branch?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    authorId?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -104849,20 +106094,42 @@ export namespace Prisma {
     email: string
     phone?: string | null
     ministry: string
+    branch?: string | null
+    availability?: VolunteerCreateavailabilityInput | string[]
+    skills?: string | null
+    experience?: string | null
+    contactMethod?: string | null
+    applicationType?: string
+    reviewNotes?: string | null
     status?: string
     appliedAt: string
+    idempotencyKey?: string | null
     createdAt?: Date | string
+    updatedAt?: Date | string
+    member?: UserCreateNestedOneWithoutVolunteersInput
+    branchRef?: BranchCreateNestedOneWithoutVolunteersInput
   }
 
   export type VolunteerUncheckedCreateInput = {
     id?: string
+    memberId?: string | null
     name: string
     email: string
     phone?: string | null
     ministry: string
+    branch?: string | null
+    branchId?: string | null
+    availability?: VolunteerCreateavailabilityInput | string[]
+    skills?: string | null
+    experience?: string | null
+    contactMethod?: string | null
+    applicationType?: string
+    reviewNotes?: string | null
     status?: string
     appliedAt: string
+    idempotencyKey?: string | null
     createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type VolunteerUpdateInput = {
@@ -104871,31 +106138,64 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     ministry?: StringFieldUpdateOperationsInput | string
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: VolunteerUpdateavailabilityInput | string[]
+    skills?: NullableStringFieldUpdateOperationsInput | string | null
+    experience?: NullableStringFieldUpdateOperationsInput | string | null
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    applicationType?: StringFieldUpdateOperationsInput | string
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     appliedAt?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    member?: UserUpdateOneWithoutVolunteersNestedInput
+    branchRef?: BranchUpdateOneWithoutVolunteersNestedInput
   }
 
   export type VolunteerUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    memberId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     ministry?: StringFieldUpdateOperationsInput | string
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: VolunteerUpdateavailabilityInput | string[]
+    skills?: NullableStringFieldUpdateOperationsInput | string | null
+    experience?: NullableStringFieldUpdateOperationsInput | string | null
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    applicationType?: StringFieldUpdateOperationsInput | string
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     appliedAt?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type VolunteerCreateManyInput = {
     id?: string
+    memberId?: string | null
     name: string
     email: string
     phone?: string | null
     ministry: string
+    branch?: string | null
+    branchId?: string | null
+    availability?: VolunteerCreateavailabilityInput | string[]
+    skills?: string | null
+    experience?: string | null
+    contactMethod?: string | null
+    applicationType?: string
+    reviewNotes?: string | null
     status?: string
     appliedAt: string
+    idempotencyKey?: string | null
     createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type VolunteerUpdateManyMutationInput = {
@@ -104904,20 +106204,40 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     ministry?: StringFieldUpdateOperationsInput | string
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: VolunteerUpdateavailabilityInput | string[]
+    skills?: NullableStringFieldUpdateOperationsInput | string | null
+    experience?: NullableStringFieldUpdateOperationsInput | string | null
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    applicationType?: StringFieldUpdateOperationsInput | string
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     appliedAt?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type VolunteerUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
+    memberId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     ministry?: StringFieldUpdateOperationsInput | string
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: VolunteerUpdateavailabilityInput | string[]
+    skills?: NullableStringFieldUpdateOperationsInput | string | null
+    experience?: NullableStringFieldUpdateOperationsInput | string | null
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    applicationType?: StringFieldUpdateOperationsInput | string
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     appliedAt?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type BibleStudyCreateInput = {
@@ -105513,20 +106833,36 @@ export namespace Prisma {
     name: string
     email: string
     phone?: string | null
+    ministry?: string | null
+    branch?: string | null
+    availability?: NgoVolunteerCreateavailabilityInput | string[]
+    contactMethod?: string | null
     skills?: string | null
+    reviewNotes?: string | null
     status?: string
+    idempotencyKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    member?: UserCreateNestedOneWithoutNgoVolunteersInput
+    branchRef?: BranchCreateNestedOneWithoutNgoVolunteersInput
     project?: NgoProjectCreateNestedOneWithoutVolunteersInput
   }
 
   export type NgoVolunteerUncheckedCreateInput = {
     id?: string
+    memberId?: string | null
     name: string
     email: string
     phone?: string | null
+    ministry?: string | null
+    branch?: string | null
+    branchId?: string | null
+    availability?: NgoVolunteerCreateavailabilityInput | string[]
+    contactMethod?: string | null
     skills?: string | null
+    reviewNotes?: string | null
     status?: string
+    idempotencyKey?: string | null
     projectId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -105537,20 +106873,36 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    ministry?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: NgoVolunteerUpdateavailabilityInput | string[]
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
     skills?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    member?: UserUpdateOneWithoutNgoVolunteersNestedInput
+    branchRef?: BranchUpdateOneWithoutNgoVolunteersNestedInput
     project?: NgoProjectUpdateOneWithoutVolunteersNestedInput
   }
 
   export type NgoVolunteerUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    memberId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    ministry?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: NgoVolunteerUpdateavailabilityInput | string[]
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
     skills?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     projectId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -105558,11 +106910,19 @@ export namespace Prisma {
 
   export type NgoVolunteerCreateManyInput = {
     id?: string
+    memberId?: string | null
     name: string
     email: string
     phone?: string | null
+    ministry?: string | null
+    branch?: string | null
+    branchId?: string | null
+    availability?: NgoVolunteerCreateavailabilityInput | string[]
+    contactMethod?: string | null
     skills?: string | null
+    reviewNotes?: string | null
     status?: string
+    idempotencyKey?: string | null
     projectId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -105573,19 +106933,33 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    ministry?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: NgoVolunteerUpdateavailabilityInput | string[]
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
     skills?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type NgoVolunteerUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
+    memberId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    ministry?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: NgoVolunteerUpdateavailabilityInput | string[]
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
     skills?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     projectId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -105600,6 +106974,11 @@ export namespace Prisma {
     phone?: string | null
     isActive?: boolean
     createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserCreateNestedManyWithoutBranchRefInput
+    announcements?: AnnouncementCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutBranchRefInput
     eventReports?: EventReportCreateNestedManyWithoutBranchInput
     events?: EventCreateNestedManyWithoutBranchInput
     donationSessions?: DonationSessionCreateNestedManyWithoutBranchInput
@@ -105618,6 +106997,11 @@ export namespace Prisma {
     phone?: string | null
     isActive?: boolean
     createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserUncheckedCreateNestedManyWithoutBranchRefInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutBranchRefInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutBranchInput
     events?: EventUncheckedCreateNestedManyWithoutBranchInput
     donationSessions?: DonationSessionUncheckedCreateNestedManyWithoutBranchInput
@@ -105636,6 +107020,11 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUpdateManyWithoutBranchRefNestedInput
+    announcements?: AnnouncementUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutBranchRefNestedInput
     eventReports?: EventReportUpdateManyWithoutBranchNestedInput
     events?: EventUpdateManyWithoutBranchNestedInput
     donationSessions?: DonationSessionUpdateManyWithoutBranchNestedInput
@@ -105654,6 +107043,11 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUncheckedUpdateManyWithoutBranchRefNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutBranchNestedInput
     events?: EventUncheckedUpdateManyWithoutBranchNestedInput
     donationSessions?: DonationSessionUncheckedUpdateManyWithoutBranchNestedInput
@@ -105672,6 +107066,7 @@ export namespace Prisma {
     phone?: string | null
     isActive?: boolean
     createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type BranchUpdateManyMutationInput = {
@@ -105683,6 +107078,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type BranchUncheckedUpdateManyInput = {
@@ -105694,6 +107090,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type EventReportCreateInput = {
@@ -106587,10 +107984,12 @@ export namespace Prisma {
 
   export type DonationSessionCreateInput = {
     id?: string
+    branchName?: string | null
     amount: number
     currency?: string
     referenceNumber: string
     razorpayOrderId?: string | null
+    idempotencyKey?: string | null
     campaignId?: string | null
     campaignName?: string | null
     donorName?: string | null
@@ -106621,12 +108020,14 @@ export namespace Prisma {
   export type DonationSessionUncheckedCreateInput = {
     id?: string
     memberId?: string | null
+    branchName?: string | null
     branchId?: string | null
     purposeId: string
     amount: number
     currency?: string
     referenceNumber: string
     razorpayOrderId?: string | null
+    idempotencyKey?: string | null
     campaignId?: string | null
     campaignName?: string | null
     donorName?: string | null
@@ -106653,10 +108054,12 @@ export namespace Prisma {
 
   export type DonationSessionUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     referenceNumber?: StringFieldUpdateOperationsInput | string
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -106687,12 +108090,14 @@ export namespace Prisma {
   export type DonationSessionUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     memberId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     purposeId?: StringFieldUpdateOperationsInput | string
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     referenceNumber?: StringFieldUpdateOperationsInput | string
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -106720,12 +108125,14 @@ export namespace Prisma {
   export type DonationSessionCreateManyInput = {
     id?: string
     memberId?: string | null
+    branchName?: string | null
     branchId?: string | null
     purposeId: string
     amount: number
     currency?: string
     referenceNumber: string
     razorpayOrderId?: string | null
+    idempotencyKey?: string | null
     campaignId?: string | null
     campaignName?: string | null
     donorName?: string | null
@@ -106750,10 +108157,12 @@ export namespace Prisma {
 
   export type DonationSessionUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     referenceNumber?: StringFieldUpdateOperationsInput | string
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -106779,12 +108188,14 @@ export namespace Prisma {
   export type DonationSessionUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     memberId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     purposeId?: StringFieldUpdateOperationsInput | string
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     referenceNumber?: StringFieldUpdateOperationsInput | string
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -110769,6 +112180,11 @@ export namespace Prisma {
     not?: NestedDateTimeFilter<$PrismaModel> | Date | string
   }
 
+  export type BranchNullableRelationFilter = {
+    is?: BranchWhereInput | null
+    isNot?: BranchWhereInput | null
+  }
+
   export type DonationListRelationFilter = {
     every?: DonationWhereInput
     some?: DonationWhereInput
@@ -110785,6 +112201,24 @@ export namespace Prisma {
     every?: PrayerRequestWhereInput
     some?: PrayerRequestWhereInput
     none?: PrayerRequestWhereInput
+  }
+
+  export type VolunteerListRelationFilter = {
+    every?: VolunteerWhereInput
+    some?: VolunteerWhereInput
+    none?: VolunteerWhereInput
+  }
+
+  export type NgoVolunteerListRelationFilter = {
+    every?: NgoVolunteerWhereInput
+    some?: NgoVolunteerWhereInput
+    none?: NgoVolunteerWhereInput
+  }
+
+  export type AnnouncementListRelationFilter = {
+    every?: AnnouncementWhereInput
+    some?: AnnouncementWhereInput
+    none?: AnnouncementWhereInput
   }
 
   export type TestimonialListRelationFilter = {
@@ -110929,6 +112363,18 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
+  export type VolunteerOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type NgoVolunteerOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type AnnouncementOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type TestimonialOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -111020,6 +112466,8 @@ export namespace Prisma {
     role?: SortOrder
     phone?: SortOrder
     address?: SortOrder
+    branch?: SortOrder
+    branchId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -111035,6 +112483,8 @@ export namespace Prisma {
     role?: SortOrder
     phone?: SortOrder
     address?: SortOrder
+    branch?: SortOrder
+    branchId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -111050,6 +112500,8 @@ export namespace Prisma {
     role?: SortOrder
     phone?: SortOrder
     address?: SortOrder
+    branch?: SortOrder
+    branchId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -111226,11 +112678,6 @@ export namespace Prisma {
     gt?: number | IntFieldRefInput<$PrismaModel>
     gte?: number | IntFieldRefInput<$PrismaModel>
     not?: NestedIntFilter<$PrismaModel> | number
-  }
-
-  export type BranchNullableRelationFilter = {
-    is?: BranchWhereInput | null
-    isNot?: BranchWhereInput | null
   }
 
   export type UserNullableRelationFilter = {
@@ -111598,8 +113045,10 @@ export namespace Prisma {
     name?: SortOrder
     email?: SortOrder
     phone?: SortOrder
+    branch?: SortOrder
     qrCode?: SortOrder
     status?: SortOrder
+    idempotencyKey?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -111611,8 +113060,10 @@ export namespace Prisma {
     name?: SortOrder
     email?: SortOrder
     phone?: SortOrder
+    branch?: SortOrder
     qrCode?: SortOrder
     status?: SortOrder
+    idempotencyKey?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -111624,8 +113075,10 @@ export namespace Prisma {
     name?: SortOrder
     email?: SortOrder
     phone?: SortOrder
+    branch?: SortOrder
     qrCode?: SortOrder
     status?: SortOrder
+    idempotencyKey?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -112128,8 +113581,11 @@ export namespace Prisma {
     category?: SortOrder
     urgencyLevel?: SortOrder
     aiSummary?: SortOrder
+    branch?: SortOrder
+    pastoralNote?: SortOrder
     isAnonymous?: SortOrder
     status?: SortOrder
+    idempotencyKey?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -112142,8 +113598,11 @@ export namespace Prisma {
     category?: SortOrder
     urgencyLevel?: SortOrder
     aiSummary?: SortOrder
+    branch?: SortOrder
+    pastoralNote?: SortOrder
     isAnonymous?: SortOrder
     status?: SortOrder
+    idempotencyKey?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -112156,8 +113615,11 @@ export namespace Prisma {
     category?: SortOrder
     urgencyLevel?: SortOrder
     aiSummary?: SortOrder
+    branch?: SortOrder
+    pastoralNote?: SortOrder
     isAnonymous?: SortOrder
     status?: SortOrder
+    idempotencyKey?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -112211,6 +113673,7 @@ export namespace Prisma {
     currency?: SortOrder
     purpose?: SortOrder
     purposeId?: SortOrder
+    branchName?: SortOrder
     branchId?: SortOrder
     sessionId?: SortOrder
     campaignId?: SortOrder
@@ -112221,6 +113684,7 @@ export namespace Prisma {
     razorpayOrderId?: SortOrder
     razorpayPaymentId?: SortOrder
     razorpaySignature?: SortOrder
+    idempotencyKey?: SortOrder
     donorName?: SortOrder
     donorEmail?: SortOrder
     donorPhone?: SortOrder
@@ -112247,6 +113711,7 @@ export namespace Prisma {
     currency?: SortOrder
     purpose?: SortOrder
     purposeId?: SortOrder
+    branchName?: SortOrder
     branchId?: SortOrder
     sessionId?: SortOrder
     campaignId?: SortOrder
@@ -112257,6 +113722,7 @@ export namespace Prisma {
     razorpayOrderId?: SortOrder
     razorpayPaymentId?: SortOrder
     razorpaySignature?: SortOrder
+    idempotencyKey?: SortOrder
     donorName?: SortOrder
     donorEmail?: SortOrder
     donorPhone?: SortOrder
@@ -112279,6 +113745,7 @@ export namespace Prisma {
     currency?: SortOrder
     purpose?: SortOrder
     purposeId?: SortOrder
+    branchName?: SortOrder
     branchId?: SortOrder
     sessionId?: SortOrder
     campaignId?: SortOrder
@@ -112289,6 +113756,7 @@ export namespace Prisma {
     razorpayOrderId?: SortOrder
     razorpayPaymentId?: SortOrder
     razorpaySignature?: SortOrder
+    idempotencyKey?: SortOrder
     donorName?: SortOrder
     donorEmail?: SortOrder
     donorPhone?: SortOrder
@@ -112323,6 +113791,10 @@ export namespace Prisma {
     title?: SortOrder
     content?: SortOrder
     priority?: SortOrder
+    branch?: SortOrder
+    branchId?: SortOrder
+    authorId?: SortOrder
+    isActive?: SortOrder
     expiresAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -112333,6 +113805,10 @@ export namespace Prisma {
     title?: SortOrder
     content?: SortOrder
     priority?: SortOrder
+    branch?: SortOrder
+    branchId?: SortOrder
+    authorId?: SortOrder
+    isActive?: SortOrder
     expiresAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -112343,6 +113819,10 @@ export namespace Prisma {
     title?: SortOrder
     content?: SortOrder
     priority?: SortOrder
+    branch?: SortOrder
+    branchId?: SortOrder
+    authorId?: SortOrder
+    isActive?: SortOrder
     expiresAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -112771,35 +114251,66 @@ export namespace Prisma {
 
   export type VolunteerCountOrderByAggregateInput = {
     id?: SortOrder
+    memberId?: SortOrder
     name?: SortOrder
     email?: SortOrder
     phone?: SortOrder
     ministry?: SortOrder
+    branch?: SortOrder
+    branchId?: SortOrder
+    availability?: SortOrder
+    skills?: SortOrder
+    experience?: SortOrder
+    contactMethod?: SortOrder
+    applicationType?: SortOrder
+    reviewNotes?: SortOrder
     status?: SortOrder
     appliedAt?: SortOrder
+    idempotencyKey?: SortOrder
     createdAt?: SortOrder
+    updatedAt?: SortOrder
   }
 
   export type VolunteerMaxOrderByAggregateInput = {
     id?: SortOrder
+    memberId?: SortOrder
     name?: SortOrder
     email?: SortOrder
     phone?: SortOrder
     ministry?: SortOrder
+    branch?: SortOrder
+    branchId?: SortOrder
+    skills?: SortOrder
+    experience?: SortOrder
+    contactMethod?: SortOrder
+    applicationType?: SortOrder
+    reviewNotes?: SortOrder
     status?: SortOrder
     appliedAt?: SortOrder
+    idempotencyKey?: SortOrder
     createdAt?: SortOrder
+    updatedAt?: SortOrder
   }
 
   export type VolunteerMinOrderByAggregateInput = {
     id?: SortOrder
+    memberId?: SortOrder
     name?: SortOrder
     email?: SortOrder
     phone?: SortOrder
     ministry?: SortOrder
+    branch?: SortOrder
+    branchId?: SortOrder
+    skills?: SortOrder
+    experience?: SortOrder
+    contactMethod?: SortOrder
+    applicationType?: SortOrder
+    reviewNotes?: SortOrder
     status?: SortOrder
     appliedAt?: SortOrder
+    idempotencyKey?: SortOrder
     createdAt?: SortOrder
+    updatedAt?: SortOrder
   }
 
   export type BibleStudyCountOrderByAggregateInput = {
@@ -113065,17 +114576,7 @@ export namespace Prisma {
     none?: NgoMediaWhereInput
   }
 
-  export type NgoVolunteerListRelationFilter = {
-    every?: NgoVolunteerWhereInput
-    some?: NgoVolunteerWhereInput
-    none?: NgoVolunteerWhereInput
-  }
-
   export type NgoMediaOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type NgoVolunteerOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -113193,11 +114694,19 @@ export namespace Prisma {
 
   export type NgoVolunteerCountOrderByAggregateInput = {
     id?: SortOrder
+    memberId?: SortOrder
     name?: SortOrder
     email?: SortOrder
     phone?: SortOrder
+    ministry?: SortOrder
+    branch?: SortOrder
+    branchId?: SortOrder
+    availability?: SortOrder
+    contactMethod?: SortOrder
     skills?: SortOrder
+    reviewNotes?: SortOrder
     status?: SortOrder
+    idempotencyKey?: SortOrder
     projectId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -113205,11 +114714,18 @@ export namespace Prisma {
 
   export type NgoVolunteerMaxOrderByAggregateInput = {
     id?: SortOrder
+    memberId?: SortOrder
     name?: SortOrder
     email?: SortOrder
     phone?: SortOrder
+    ministry?: SortOrder
+    branch?: SortOrder
+    branchId?: SortOrder
+    contactMethod?: SortOrder
     skills?: SortOrder
+    reviewNotes?: SortOrder
     status?: SortOrder
+    idempotencyKey?: SortOrder
     projectId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -113217,14 +114733,27 @@ export namespace Prisma {
 
   export type NgoVolunteerMinOrderByAggregateInput = {
     id?: SortOrder
+    memberId?: SortOrder
     name?: SortOrder
     email?: SortOrder
     phone?: SortOrder
+    ministry?: SortOrder
+    branch?: SortOrder
+    branchId?: SortOrder
+    contactMethod?: SortOrder
     skills?: SortOrder
+    reviewNotes?: SortOrder
     status?: SortOrder
+    idempotencyKey?: SortOrder
     projectId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type UserListRelationFilter = {
+    every?: UserWhereInput
+    some?: UserWhereInput
+    none?: UserWhereInput
   }
 
   export type GalleryListRelationFilter = {
@@ -113243,6 +114772,10 @@ export namespace Prisma {
     every?: PastorWhereInput
     some?: PastorWhereInput
     none?: PastorWhereInput
+  }
+
+  export type UserOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type GalleryOrderByRelationAggregateInput = {
@@ -113266,6 +114799,7 @@ export namespace Prisma {
     phone?: SortOrder
     isActive?: SortOrder
     createdAt?: SortOrder
+    updatedAt?: SortOrder
   }
 
   export type BranchMaxOrderByAggregateInput = {
@@ -113277,6 +114811,7 @@ export namespace Prisma {
     phone?: SortOrder
     isActive?: SortOrder
     createdAt?: SortOrder
+    updatedAt?: SortOrder
   }
 
   export type BranchMinOrderByAggregateInput = {
@@ -113288,6 +114823,7 @@ export namespace Prisma {
     phone?: SortOrder
     isActive?: SortOrder
     createdAt?: SortOrder
+    updatedAt?: SortOrder
   }
 
   export type BranchRelationFilter = {
@@ -113809,12 +115345,14 @@ export namespace Prisma {
   export type DonationSessionCountOrderByAggregateInput = {
     id?: SortOrder
     memberId?: SortOrder
+    branchName?: SortOrder
     branchId?: SortOrder
     purposeId?: SortOrder
     amount?: SortOrder
     currency?: SortOrder
     referenceNumber?: SortOrder
     razorpayOrderId?: SortOrder
+    idempotencyKey?: SortOrder
     campaignId?: SortOrder
     campaignName?: SortOrder
     donorName?: SortOrder
@@ -113845,12 +115383,14 @@ export namespace Prisma {
   export type DonationSessionMaxOrderByAggregateInput = {
     id?: SortOrder
     memberId?: SortOrder
+    branchName?: SortOrder
     branchId?: SortOrder
     purposeId?: SortOrder
     amount?: SortOrder
     currency?: SortOrder
     referenceNumber?: SortOrder
     razorpayOrderId?: SortOrder
+    idempotencyKey?: SortOrder
     campaignId?: SortOrder
     campaignName?: SortOrder
     donorName?: SortOrder
@@ -113876,12 +115416,14 @@ export namespace Prisma {
   export type DonationSessionMinOrderByAggregateInput = {
     id?: SortOrder
     memberId?: SortOrder
+    branchName?: SortOrder
     branchId?: SortOrder
     purposeId?: SortOrder
     amount?: SortOrder
     currency?: SortOrder
     referenceNumber?: SortOrder
     razorpayOrderId?: SortOrder
+    idempotencyKey?: SortOrder
     campaignId?: SortOrder
     campaignName?: SortOrder
     donorName?: SortOrder
@@ -115847,6 +117389,12 @@ export namespace Prisma {
     _max?: NestedBoolNullableFilter<$PrismaModel>
   }
 
+  export type BranchCreateNestedOneWithoutMembersInput = {
+    create?: XOR<BranchCreateWithoutMembersInput, BranchUncheckedCreateWithoutMembersInput>
+    connectOrCreate?: BranchCreateOrConnectWithoutMembersInput
+    connect?: BranchWhereUniqueInput
+  }
+
   export type DonationCreateNestedManyWithoutUserInput = {
     create?: XOR<DonationCreateWithoutUserInput, DonationUncheckedCreateWithoutUserInput> | DonationCreateWithoutUserInput[] | DonationUncheckedCreateWithoutUserInput[]
     connectOrCreate?: DonationCreateOrConnectWithoutUserInput | DonationCreateOrConnectWithoutUserInput[]
@@ -115866,6 +117414,27 @@ export namespace Prisma {
     connectOrCreate?: PrayerRequestCreateOrConnectWithoutUserInput | PrayerRequestCreateOrConnectWithoutUserInput[]
     createMany?: PrayerRequestCreateManyUserInputEnvelope
     connect?: PrayerRequestWhereUniqueInput | PrayerRequestWhereUniqueInput[]
+  }
+
+  export type VolunteerCreateNestedManyWithoutMemberInput = {
+    create?: XOR<VolunteerCreateWithoutMemberInput, VolunteerUncheckedCreateWithoutMemberInput> | VolunteerCreateWithoutMemberInput[] | VolunteerUncheckedCreateWithoutMemberInput[]
+    connectOrCreate?: VolunteerCreateOrConnectWithoutMemberInput | VolunteerCreateOrConnectWithoutMemberInput[]
+    createMany?: VolunteerCreateManyMemberInputEnvelope
+    connect?: VolunteerWhereUniqueInput | VolunteerWhereUniqueInput[]
+  }
+
+  export type NgoVolunteerCreateNestedManyWithoutMemberInput = {
+    create?: XOR<NgoVolunteerCreateWithoutMemberInput, NgoVolunteerUncheckedCreateWithoutMemberInput> | NgoVolunteerCreateWithoutMemberInput[] | NgoVolunteerUncheckedCreateWithoutMemberInput[]
+    connectOrCreate?: NgoVolunteerCreateOrConnectWithoutMemberInput | NgoVolunteerCreateOrConnectWithoutMemberInput[]
+    createMany?: NgoVolunteerCreateManyMemberInputEnvelope
+    connect?: NgoVolunteerWhereUniqueInput | NgoVolunteerWhereUniqueInput[]
+  }
+
+  export type AnnouncementCreateNestedManyWithoutAuthorInput = {
+    create?: XOR<AnnouncementCreateWithoutAuthorInput, AnnouncementUncheckedCreateWithoutAuthorInput> | AnnouncementCreateWithoutAuthorInput[] | AnnouncementUncheckedCreateWithoutAuthorInput[]
+    connectOrCreate?: AnnouncementCreateOrConnectWithoutAuthorInput | AnnouncementCreateOrConnectWithoutAuthorInput[]
+    createMany?: AnnouncementCreateManyAuthorInputEnvelope
+    connect?: AnnouncementWhereUniqueInput | AnnouncementWhereUniqueInput[]
   }
 
   export type TestimonialCreateNestedManyWithoutUserInput = {
@@ -116035,6 +117604,27 @@ export namespace Prisma {
     connect?: PrayerRequestWhereUniqueInput | PrayerRequestWhereUniqueInput[]
   }
 
+  export type VolunteerUncheckedCreateNestedManyWithoutMemberInput = {
+    create?: XOR<VolunteerCreateWithoutMemberInput, VolunteerUncheckedCreateWithoutMemberInput> | VolunteerCreateWithoutMemberInput[] | VolunteerUncheckedCreateWithoutMemberInput[]
+    connectOrCreate?: VolunteerCreateOrConnectWithoutMemberInput | VolunteerCreateOrConnectWithoutMemberInput[]
+    createMany?: VolunteerCreateManyMemberInputEnvelope
+    connect?: VolunteerWhereUniqueInput | VolunteerWhereUniqueInput[]
+  }
+
+  export type NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput = {
+    create?: XOR<NgoVolunteerCreateWithoutMemberInput, NgoVolunteerUncheckedCreateWithoutMemberInput> | NgoVolunteerCreateWithoutMemberInput[] | NgoVolunteerUncheckedCreateWithoutMemberInput[]
+    connectOrCreate?: NgoVolunteerCreateOrConnectWithoutMemberInput | NgoVolunteerCreateOrConnectWithoutMemberInput[]
+    createMany?: NgoVolunteerCreateManyMemberInputEnvelope
+    connect?: NgoVolunteerWhereUniqueInput | NgoVolunteerWhereUniqueInput[]
+  }
+
+  export type AnnouncementUncheckedCreateNestedManyWithoutAuthorInput = {
+    create?: XOR<AnnouncementCreateWithoutAuthorInput, AnnouncementUncheckedCreateWithoutAuthorInput> | AnnouncementCreateWithoutAuthorInput[] | AnnouncementUncheckedCreateWithoutAuthorInput[]
+    connectOrCreate?: AnnouncementCreateOrConnectWithoutAuthorInput | AnnouncementCreateOrConnectWithoutAuthorInput[]
+    createMany?: AnnouncementCreateManyAuthorInputEnvelope
+    connect?: AnnouncementWhereUniqueInput | AnnouncementWhereUniqueInput[]
+  }
+
   export type TestimonialUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<TestimonialCreateWithoutUserInput, TestimonialUncheckedCreateWithoutUserInput> | TestimonialCreateWithoutUserInput[] | TestimonialUncheckedCreateWithoutUserInput[]
     connectOrCreate?: TestimonialCreateOrConnectWithoutUserInput | TestimonialCreateOrConnectWithoutUserInput[]
@@ -116201,6 +117791,16 @@ export namespace Prisma {
     set?: Date | string
   }
 
+  export type BranchUpdateOneWithoutMembersNestedInput = {
+    create?: XOR<BranchCreateWithoutMembersInput, BranchUncheckedCreateWithoutMembersInput>
+    connectOrCreate?: BranchCreateOrConnectWithoutMembersInput
+    upsert?: BranchUpsertWithoutMembersInput
+    disconnect?: BranchWhereInput | boolean
+    delete?: BranchWhereInput | boolean
+    connect?: BranchWhereUniqueInput
+    update?: XOR<XOR<BranchUpdateToOneWithWhereWithoutMembersInput, BranchUpdateWithoutMembersInput>, BranchUncheckedUpdateWithoutMembersInput>
+  }
+
   export type DonationUpdateManyWithoutUserNestedInput = {
     create?: XOR<DonationCreateWithoutUserInput, DonationUncheckedCreateWithoutUserInput> | DonationCreateWithoutUserInput[] | DonationUncheckedCreateWithoutUserInput[]
     connectOrCreate?: DonationCreateOrConnectWithoutUserInput | DonationCreateOrConnectWithoutUserInput[]
@@ -116241,6 +117841,48 @@ export namespace Prisma {
     update?: PrayerRequestUpdateWithWhereUniqueWithoutUserInput | PrayerRequestUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: PrayerRequestUpdateManyWithWhereWithoutUserInput | PrayerRequestUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: PrayerRequestScalarWhereInput | PrayerRequestScalarWhereInput[]
+  }
+
+  export type VolunteerUpdateManyWithoutMemberNestedInput = {
+    create?: XOR<VolunteerCreateWithoutMemberInput, VolunteerUncheckedCreateWithoutMemberInput> | VolunteerCreateWithoutMemberInput[] | VolunteerUncheckedCreateWithoutMemberInput[]
+    connectOrCreate?: VolunteerCreateOrConnectWithoutMemberInput | VolunteerCreateOrConnectWithoutMemberInput[]
+    upsert?: VolunteerUpsertWithWhereUniqueWithoutMemberInput | VolunteerUpsertWithWhereUniqueWithoutMemberInput[]
+    createMany?: VolunteerCreateManyMemberInputEnvelope
+    set?: VolunteerWhereUniqueInput | VolunteerWhereUniqueInput[]
+    disconnect?: VolunteerWhereUniqueInput | VolunteerWhereUniqueInput[]
+    delete?: VolunteerWhereUniqueInput | VolunteerWhereUniqueInput[]
+    connect?: VolunteerWhereUniqueInput | VolunteerWhereUniqueInput[]
+    update?: VolunteerUpdateWithWhereUniqueWithoutMemberInput | VolunteerUpdateWithWhereUniqueWithoutMemberInput[]
+    updateMany?: VolunteerUpdateManyWithWhereWithoutMemberInput | VolunteerUpdateManyWithWhereWithoutMemberInput[]
+    deleteMany?: VolunteerScalarWhereInput | VolunteerScalarWhereInput[]
+  }
+
+  export type NgoVolunteerUpdateManyWithoutMemberNestedInput = {
+    create?: XOR<NgoVolunteerCreateWithoutMemberInput, NgoVolunteerUncheckedCreateWithoutMemberInput> | NgoVolunteerCreateWithoutMemberInput[] | NgoVolunteerUncheckedCreateWithoutMemberInput[]
+    connectOrCreate?: NgoVolunteerCreateOrConnectWithoutMemberInput | NgoVolunteerCreateOrConnectWithoutMemberInput[]
+    upsert?: NgoVolunteerUpsertWithWhereUniqueWithoutMemberInput | NgoVolunteerUpsertWithWhereUniqueWithoutMemberInput[]
+    createMany?: NgoVolunteerCreateManyMemberInputEnvelope
+    set?: NgoVolunteerWhereUniqueInput | NgoVolunteerWhereUniqueInput[]
+    disconnect?: NgoVolunteerWhereUniqueInput | NgoVolunteerWhereUniqueInput[]
+    delete?: NgoVolunteerWhereUniqueInput | NgoVolunteerWhereUniqueInput[]
+    connect?: NgoVolunteerWhereUniqueInput | NgoVolunteerWhereUniqueInput[]
+    update?: NgoVolunteerUpdateWithWhereUniqueWithoutMemberInput | NgoVolunteerUpdateWithWhereUniqueWithoutMemberInput[]
+    updateMany?: NgoVolunteerUpdateManyWithWhereWithoutMemberInput | NgoVolunteerUpdateManyWithWhereWithoutMemberInput[]
+    deleteMany?: NgoVolunteerScalarWhereInput | NgoVolunteerScalarWhereInput[]
+  }
+
+  export type AnnouncementUpdateManyWithoutAuthorNestedInput = {
+    create?: XOR<AnnouncementCreateWithoutAuthorInput, AnnouncementUncheckedCreateWithoutAuthorInput> | AnnouncementCreateWithoutAuthorInput[] | AnnouncementUncheckedCreateWithoutAuthorInput[]
+    connectOrCreate?: AnnouncementCreateOrConnectWithoutAuthorInput | AnnouncementCreateOrConnectWithoutAuthorInput[]
+    upsert?: AnnouncementUpsertWithWhereUniqueWithoutAuthorInput | AnnouncementUpsertWithWhereUniqueWithoutAuthorInput[]
+    createMany?: AnnouncementCreateManyAuthorInputEnvelope
+    set?: AnnouncementWhereUniqueInput | AnnouncementWhereUniqueInput[]
+    disconnect?: AnnouncementWhereUniqueInput | AnnouncementWhereUniqueInput[]
+    delete?: AnnouncementWhereUniqueInput | AnnouncementWhereUniqueInput[]
+    connect?: AnnouncementWhereUniqueInput | AnnouncementWhereUniqueInput[]
+    update?: AnnouncementUpdateWithWhereUniqueWithoutAuthorInput | AnnouncementUpdateWithWhereUniqueWithoutAuthorInput[]
+    updateMany?: AnnouncementUpdateManyWithWhereWithoutAuthorInput | AnnouncementUpdateManyWithWhereWithoutAuthorInput[]
+    deleteMany?: AnnouncementScalarWhereInput | AnnouncementScalarWhereInput[]
   }
 
   export type TestimonialUpdateManyWithoutUserNestedInput = {
@@ -116573,6 +118215,48 @@ export namespace Prisma {
     update?: PrayerRequestUpdateWithWhereUniqueWithoutUserInput | PrayerRequestUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: PrayerRequestUpdateManyWithWhereWithoutUserInput | PrayerRequestUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: PrayerRequestScalarWhereInput | PrayerRequestScalarWhereInput[]
+  }
+
+  export type VolunteerUncheckedUpdateManyWithoutMemberNestedInput = {
+    create?: XOR<VolunteerCreateWithoutMemberInput, VolunteerUncheckedCreateWithoutMemberInput> | VolunteerCreateWithoutMemberInput[] | VolunteerUncheckedCreateWithoutMemberInput[]
+    connectOrCreate?: VolunteerCreateOrConnectWithoutMemberInput | VolunteerCreateOrConnectWithoutMemberInput[]
+    upsert?: VolunteerUpsertWithWhereUniqueWithoutMemberInput | VolunteerUpsertWithWhereUniqueWithoutMemberInput[]
+    createMany?: VolunteerCreateManyMemberInputEnvelope
+    set?: VolunteerWhereUniqueInput | VolunteerWhereUniqueInput[]
+    disconnect?: VolunteerWhereUniqueInput | VolunteerWhereUniqueInput[]
+    delete?: VolunteerWhereUniqueInput | VolunteerWhereUniqueInput[]
+    connect?: VolunteerWhereUniqueInput | VolunteerWhereUniqueInput[]
+    update?: VolunteerUpdateWithWhereUniqueWithoutMemberInput | VolunteerUpdateWithWhereUniqueWithoutMemberInput[]
+    updateMany?: VolunteerUpdateManyWithWhereWithoutMemberInput | VolunteerUpdateManyWithWhereWithoutMemberInput[]
+    deleteMany?: VolunteerScalarWhereInput | VolunteerScalarWhereInput[]
+  }
+
+  export type NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput = {
+    create?: XOR<NgoVolunteerCreateWithoutMemberInput, NgoVolunteerUncheckedCreateWithoutMemberInput> | NgoVolunteerCreateWithoutMemberInput[] | NgoVolunteerUncheckedCreateWithoutMemberInput[]
+    connectOrCreate?: NgoVolunteerCreateOrConnectWithoutMemberInput | NgoVolunteerCreateOrConnectWithoutMemberInput[]
+    upsert?: NgoVolunteerUpsertWithWhereUniqueWithoutMemberInput | NgoVolunteerUpsertWithWhereUniqueWithoutMemberInput[]
+    createMany?: NgoVolunteerCreateManyMemberInputEnvelope
+    set?: NgoVolunteerWhereUniqueInput | NgoVolunteerWhereUniqueInput[]
+    disconnect?: NgoVolunteerWhereUniqueInput | NgoVolunteerWhereUniqueInput[]
+    delete?: NgoVolunteerWhereUniqueInput | NgoVolunteerWhereUniqueInput[]
+    connect?: NgoVolunteerWhereUniqueInput | NgoVolunteerWhereUniqueInput[]
+    update?: NgoVolunteerUpdateWithWhereUniqueWithoutMemberInput | NgoVolunteerUpdateWithWhereUniqueWithoutMemberInput[]
+    updateMany?: NgoVolunteerUpdateManyWithWhereWithoutMemberInput | NgoVolunteerUpdateManyWithWhereWithoutMemberInput[]
+    deleteMany?: NgoVolunteerScalarWhereInput | NgoVolunteerScalarWhereInput[]
+  }
+
+  export type AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput = {
+    create?: XOR<AnnouncementCreateWithoutAuthorInput, AnnouncementUncheckedCreateWithoutAuthorInput> | AnnouncementCreateWithoutAuthorInput[] | AnnouncementUncheckedCreateWithoutAuthorInput[]
+    connectOrCreate?: AnnouncementCreateOrConnectWithoutAuthorInput | AnnouncementCreateOrConnectWithoutAuthorInput[]
+    upsert?: AnnouncementUpsertWithWhereUniqueWithoutAuthorInput | AnnouncementUpsertWithWhereUniqueWithoutAuthorInput[]
+    createMany?: AnnouncementCreateManyAuthorInputEnvelope
+    set?: AnnouncementWhereUniqueInput | AnnouncementWhereUniqueInput[]
+    disconnect?: AnnouncementWhereUniqueInput | AnnouncementWhereUniqueInput[]
+    delete?: AnnouncementWhereUniqueInput | AnnouncementWhereUniqueInput[]
+    connect?: AnnouncementWhereUniqueInput | AnnouncementWhereUniqueInput[]
+    update?: AnnouncementUpdateWithWhereUniqueWithoutAuthorInput | AnnouncementUpdateWithWhereUniqueWithoutAuthorInput[]
+    updateMany?: AnnouncementUpdateManyWithWhereWithoutAuthorInput | AnnouncementUpdateManyWithWhereWithoutAuthorInput[]
+    deleteMany?: AnnouncementScalarWhereInput | AnnouncementScalarWhereInput[]
   }
 
   export type TestimonialUncheckedUpdateManyWithoutUserNestedInput = {
@@ -118044,6 +119728,38 @@ export namespace Prisma {
     update?: XOR<XOR<ReceiptUpdateToOneWithWhereWithoutDonationInput, ReceiptUpdateWithoutDonationInput>, ReceiptUncheckedUpdateWithoutDonationInput>
   }
 
+  export type BranchCreateNestedOneWithoutAnnouncementsInput = {
+    create?: XOR<BranchCreateWithoutAnnouncementsInput, BranchUncheckedCreateWithoutAnnouncementsInput>
+    connectOrCreate?: BranchCreateOrConnectWithoutAnnouncementsInput
+    connect?: BranchWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutAnnouncementsInput = {
+    create?: XOR<UserCreateWithoutAnnouncementsInput, UserUncheckedCreateWithoutAnnouncementsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutAnnouncementsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type BranchUpdateOneWithoutAnnouncementsNestedInput = {
+    create?: XOR<BranchCreateWithoutAnnouncementsInput, BranchUncheckedCreateWithoutAnnouncementsInput>
+    connectOrCreate?: BranchCreateOrConnectWithoutAnnouncementsInput
+    upsert?: BranchUpsertWithoutAnnouncementsInput
+    disconnect?: BranchWhereInput | boolean
+    delete?: BranchWhereInput | boolean
+    connect?: BranchWhereUniqueInput
+    update?: XOR<XOR<BranchUpdateToOneWithWhereWithoutAnnouncementsInput, BranchUpdateWithoutAnnouncementsInput>, BranchUncheckedUpdateWithoutAnnouncementsInput>
+  }
+
+  export type UserUpdateOneWithoutAnnouncementsNestedInput = {
+    create?: XOR<UserCreateWithoutAnnouncementsInput, UserUncheckedCreateWithoutAnnouncementsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutAnnouncementsInput
+    upsert?: UserUpsertWithoutAnnouncementsInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutAnnouncementsInput, UserUpdateWithoutAnnouncementsInput>, UserUncheckedUpdateWithoutAnnouncementsInput>
+  }
+
   export type UserCreateNestedOneWithoutTestimonialsInput = {
     create?: XOR<UserCreateWithoutTestimonialsInput, UserUncheckedCreateWithoutTestimonialsInput>
     connectOrCreate?: UserCreateOrConnectWithoutTestimonialsInput
@@ -118130,6 +119846,47 @@ export namespace Prisma {
     update?: NotificationLogUpdateWithWhereUniqueWithoutNotificationInput | NotificationLogUpdateWithWhereUniqueWithoutNotificationInput[]
     updateMany?: NotificationLogUpdateManyWithWhereWithoutNotificationInput | NotificationLogUpdateManyWithWhereWithoutNotificationInput[]
     deleteMany?: NotificationLogScalarWhereInput | NotificationLogScalarWhereInput[]
+  }
+
+  export type VolunteerCreateavailabilityInput = {
+    set: string[]
+  }
+
+  export type UserCreateNestedOneWithoutVolunteersInput = {
+    create?: XOR<UserCreateWithoutVolunteersInput, UserUncheckedCreateWithoutVolunteersInput>
+    connectOrCreate?: UserCreateOrConnectWithoutVolunteersInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type BranchCreateNestedOneWithoutVolunteersInput = {
+    create?: XOR<BranchCreateWithoutVolunteersInput, BranchUncheckedCreateWithoutVolunteersInput>
+    connectOrCreate?: BranchCreateOrConnectWithoutVolunteersInput
+    connect?: BranchWhereUniqueInput
+  }
+
+  export type VolunteerUpdateavailabilityInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type UserUpdateOneWithoutVolunteersNestedInput = {
+    create?: XOR<UserCreateWithoutVolunteersInput, UserUncheckedCreateWithoutVolunteersInput>
+    connectOrCreate?: UserCreateOrConnectWithoutVolunteersInput
+    upsert?: UserUpsertWithoutVolunteersInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutVolunteersInput, UserUpdateWithoutVolunteersInput>, UserUncheckedUpdateWithoutVolunteersInput>
+  }
+
+  export type BranchUpdateOneWithoutVolunteersNestedInput = {
+    create?: XOR<BranchCreateWithoutVolunteersInput, BranchUncheckedCreateWithoutVolunteersInput>
+    connectOrCreate?: BranchCreateOrConnectWithoutVolunteersInput
+    upsert?: BranchUpsertWithoutVolunteersInput
+    disconnect?: BranchWhereInput | boolean
+    delete?: BranchWhereInput | boolean
+    connect?: BranchWhereUniqueInput
+    update?: XOR<XOR<BranchUpdateToOneWithWhereWithoutVolunteersInput, BranchUpdateWithoutVolunteersInput>, BranchUncheckedUpdateWithoutVolunteersInput>
   }
 
   export type EnumPledgeStatusFieldUpdateOperationsInput = {
@@ -118248,10 +120005,51 @@ export namespace Prisma {
     update?: XOR<XOR<NgoProjectUpdateToOneWithWhereWithoutMediaInput, NgoProjectUpdateWithoutMediaInput>, NgoProjectUncheckedUpdateWithoutMediaInput>
   }
 
+  export type NgoVolunteerCreateavailabilityInput = {
+    set: string[]
+  }
+
+  export type UserCreateNestedOneWithoutNgoVolunteersInput = {
+    create?: XOR<UserCreateWithoutNgoVolunteersInput, UserUncheckedCreateWithoutNgoVolunteersInput>
+    connectOrCreate?: UserCreateOrConnectWithoutNgoVolunteersInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type BranchCreateNestedOneWithoutNgoVolunteersInput = {
+    create?: XOR<BranchCreateWithoutNgoVolunteersInput, BranchUncheckedCreateWithoutNgoVolunteersInput>
+    connectOrCreate?: BranchCreateOrConnectWithoutNgoVolunteersInput
+    connect?: BranchWhereUniqueInput
+  }
+
   export type NgoProjectCreateNestedOneWithoutVolunteersInput = {
     create?: XOR<NgoProjectCreateWithoutVolunteersInput, NgoProjectUncheckedCreateWithoutVolunteersInput>
     connectOrCreate?: NgoProjectCreateOrConnectWithoutVolunteersInput
     connect?: NgoProjectWhereUniqueInput
+  }
+
+  export type NgoVolunteerUpdateavailabilityInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type UserUpdateOneWithoutNgoVolunteersNestedInput = {
+    create?: XOR<UserCreateWithoutNgoVolunteersInput, UserUncheckedCreateWithoutNgoVolunteersInput>
+    connectOrCreate?: UserCreateOrConnectWithoutNgoVolunteersInput
+    upsert?: UserUpsertWithoutNgoVolunteersInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutNgoVolunteersInput, UserUpdateWithoutNgoVolunteersInput>, UserUncheckedUpdateWithoutNgoVolunteersInput>
+  }
+
+  export type BranchUpdateOneWithoutNgoVolunteersNestedInput = {
+    create?: XOR<BranchCreateWithoutNgoVolunteersInput, BranchUncheckedCreateWithoutNgoVolunteersInput>
+    connectOrCreate?: BranchCreateOrConnectWithoutNgoVolunteersInput
+    upsert?: BranchUpsertWithoutNgoVolunteersInput
+    disconnect?: BranchWhereInput | boolean
+    delete?: BranchWhereInput | boolean
+    connect?: BranchWhereUniqueInput
+    update?: XOR<XOR<BranchUpdateToOneWithWhereWithoutNgoVolunteersInput, BranchUpdateWithoutNgoVolunteersInput>, BranchUncheckedUpdateWithoutNgoVolunteersInput>
   }
 
   export type NgoProjectUpdateOneWithoutVolunteersNestedInput = {
@@ -118262,6 +120060,34 @@ export namespace Prisma {
     delete?: NgoProjectWhereInput | boolean
     connect?: NgoProjectWhereUniqueInput
     update?: XOR<XOR<NgoProjectUpdateToOneWithWhereWithoutVolunteersInput, NgoProjectUpdateWithoutVolunteersInput>, NgoProjectUncheckedUpdateWithoutVolunteersInput>
+  }
+
+  export type UserCreateNestedManyWithoutBranchRefInput = {
+    create?: XOR<UserCreateWithoutBranchRefInput, UserUncheckedCreateWithoutBranchRefInput> | UserCreateWithoutBranchRefInput[] | UserUncheckedCreateWithoutBranchRefInput[]
+    connectOrCreate?: UserCreateOrConnectWithoutBranchRefInput | UserCreateOrConnectWithoutBranchRefInput[]
+    createMany?: UserCreateManyBranchRefInputEnvelope
+    connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+  }
+
+  export type AnnouncementCreateNestedManyWithoutBranchRefInput = {
+    create?: XOR<AnnouncementCreateWithoutBranchRefInput, AnnouncementUncheckedCreateWithoutBranchRefInput> | AnnouncementCreateWithoutBranchRefInput[] | AnnouncementUncheckedCreateWithoutBranchRefInput[]
+    connectOrCreate?: AnnouncementCreateOrConnectWithoutBranchRefInput | AnnouncementCreateOrConnectWithoutBranchRefInput[]
+    createMany?: AnnouncementCreateManyBranchRefInputEnvelope
+    connect?: AnnouncementWhereUniqueInput | AnnouncementWhereUniqueInput[]
+  }
+
+  export type VolunteerCreateNestedManyWithoutBranchRefInput = {
+    create?: XOR<VolunteerCreateWithoutBranchRefInput, VolunteerUncheckedCreateWithoutBranchRefInput> | VolunteerCreateWithoutBranchRefInput[] | VolunteerUncheckedCreateWithoutBranchRefInput[]
+    connectOrCreate?: VolunteerCreateOrConnectWithoutBranchRefInput | VolunteerCreateOrConnectWithoutBranchRefInput[]
+    createMany?: VolunteerCreateManyBranchRefInputEnvelope
+    connect?: VolunteerWhereUniqueInput | VolunteerWhereUniqueInput[]
+  }
+
+  export type NgoVolunteerCreateNestedManyWithoutBranchRefInput = {
+    create?: XOR<NgoVolunteerCreateWithoutBranchRefInput, NgoVolunteerUncheckedCreateWithoutBranchRefInput> | NgoVolunteerCreateWithoutBranchRefInput[] | NgoVolunteerUncheckedCreateWithoutBranchRefInput[]
+    connectOrCreate?: NgoVolunteerCreateOrConnectWithoutBranchRefInput | NgoVolunteerCreateOrConnectWithoutBranchRefInput[]
+    createMany?: NgoVolunteerCreateManyBranchRefInputEnvelope
+    connect?: NgoVolunteerWhereUniqueInput | NgoVolunteerWhereUniqueInput[]
   }
 
   export type EventReportCreateNestedManyWithoutBranchInput = {
@@ -118313,6 +120139,34 @@ export namespace Prisma {
     connect?: PastorWhereUniqueInput | PastorWhereUniqueInput[]
   }
 
+  export type UserUncheckedCreateNestedManyWithoutBranchRefInput = {
+    create?: XOR<UserCreateWithoutBranchRefInput, UserUncheckedCreateWithoutBranchRefInput> | UserCreateWithoutBranchRefInput[] | UserUncheckedCreateWithoutBranchRefInput[]
+    connectOrCreate?: UserCreateOrConnectWithoutBranchRefInput | UserCreateOrConnectWithoutBranchRefInput[]
+    createMany?: UserCreateManyBranchRefInputEnvelope
+    connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+  }
+
+  export type AnnouncementUncheckedCreateNestedManyWithoutBranchRefInput = {
+    create?: XOR<AnnouncementCreateWithoutBranchRefInput, AnnouncementUncheckedCreateWithoutBranchRefInput> | AnnouncementCreateWithoutBranchRefInput[] | AnnouncementUncheckedCreateWithoutBranchRefInput[]
+    connectOrCreate?: AnnouncementCreateOrConnectWithoutBranchRefInput | AnnouncementCreateOrConnectWithoutBranchRefInput[]
+    createMany?: AnnouncementCreateManyBranchRefInputEnvelope
+    connect?: AnnouncementWhereUniqueInput | AnnouncementWhereUniqueInput[]
+  }
+
+  export type VolunteerUncheckedCreateNestedManyWithoutBranchRefInput = {
+    create?: XOR<VolunteerCreateWithoutBranchRefInput, VolunteerUncheckedCreateWithoutBranchRefInput> | VolunteerCreateWithoutBranchRefInput[] | VolunteerUncheckedCreateWithoutBranchRefInput[]
+    connectOrCreate?: VolunteerCreateOrConnectWithoutBranchRefInput | VolunteerCreateOrConnectWithoutBranchRefInput[]
+    createMany?: VolunteerCreateManyBranchRefInputEnvelope
+    connect?: VolunteerWhereUniqueInput | VolunteerWhereUniqueInput[]
+  }
+
+  export type NgoVolunteerUncheckedCreateNestedManyWithoutBranchRefInput = {
+    create?: XOR<NgoVolunteerCreateWithoutBranchRefInput, NgoVolunteerUncheckedCreateWithoutBranchRefInput> | NgoVolunteerCreateWithoutBranchRefInput[] | NgoVolunteerUncheckedCreateWithoutBranchRefInput[]
+    connectOrCreate?: NgoVolunteerCreateOrConnectWithoutBranchRefInput | NgoVolunteerCreateOrConnectWithoutBranchRefInput[]
+    createMany?: NgoVolunteerCreateManyBranchRefInputEnvelope
+    connect?: NgoVolunteerWhereUniqueInput | NgoVolunteerWhereUniqueInput[]
+  }
+
   export type EventReportUncheckedCreateNestedManyWithoutBranchInput = {
     create?: XOR<EventReportCreateWithoutBranchInput, EventReportUncheckedCreateWithoutBranchInput> | EventReportCreateWithoutBranchInput[] | EventReportUncheckedCreateWithoutBranchInput[]
     connectOrCreate?: EventReportCreateOrConnectWithoutBranchInput | EventReportCreateOrConnectWithoutBranchInput[]
@@ -118360,6 +120214,62 @@ export namespace Prisma {
     connectOrCreate?: PastorCreateOrConnectWithoutBranchInput | PastorCreateOrConnectWithoutBranchInput[]
     createMany?: PastorCreateManyBranchInputEnvelope
     connect?: PastorWhereUniqueInput | PastorWhereUniqueInput[]
+  }
+
+  export type UserUpdateManyWithoutBranchRefNestedInput = {
+    create?: XOR<UserCreateWithoutBranchRefInput, UserUncheckedCreateWithoutBranchRefInput> | UserCreateWithoutBranchRefInput[] | UserUncheckedCreateWithoutBranchRefInput[]
+    connectOrCreate?: UserCreateOrConnectWithoutBranchRefInput | UserCreateOrConnectWithoutBranchRefInput[]
+    upsert?: UserUpsertWithWhereUniqueWithoutBranchRefInput | UserUpsertWithWhereUniqueWithoutBranchRefInput[]
+    createMany?: UserCreateManyBranchRefInputEnvelope
+    set?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    disconnect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    delete?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    update?: UserUpdateWithWhereUniqueWithoutBranchRefInput | UserUpdateWithWhereUniqueWithoutBranchRefInput[]
+    updateMany?: UserUpdateManyWithWhereWithoutBranchRefInput | UserUpdateManyWithWhereWithoutBranchRefInput[]
+    deleteMany?: UserScalarWhereInput | UserScalarWhereInput[]
+  }
+
+  export type AnnouncementUpdateManyWithoutBranchRefNestedInput = {
+    create?: XOR<AnnouncementCreateWithoutBranchRefInput, AnnouncementUncheckedCreateWithoutBranchRefInput> | AnnouncementCreateWithoutBranchRefInput[] | AnnouncementUncheckedCreateWithoutBranchRefInput[]
+    connectOrCreate?: AnnouncementCreateOrConnectWithoutBranchRefInput | AnnouncementCreateOrConnectWithoutBranchRefInput[]
+    upsert?: AnnouncementUpsertWithWhereUniqueWithoutBranchRefInput | AnnouncementUpsertWithWhereUniqueWithoutBranchRefInput[]
+    createMany?: AnnouncementCreateManyBranchRefInputEnvelope
+    set?: AnnouncementWhereUniqueInput | AnnouncementWhereUniqueInput[]
+    disconnect?: AnnouncementWhereUniqueInput | AnnouncementWhereUniqueInput[]
+    delete?: AnnouncementWhereUniqueInput | AnnouncementWhereUniqueInput[]
+    connect?: AnnouncementWhereUniqueInput | AnnouncementWhereUniqueInput[]
+    update?: AnnouncementUpdateWithWhereUniqueWithoutBranchRefInput | AnnouncementUpdateWithWhereUniqueWithoutBranchRefInput[]
+    updateMany?: AnnouncementUpdateManyWithWhereWithoutBranchRefInput | AnnouncementUpdateManyWithWhereWithoutBranchRefInput[]
+    deleteMany?: AnnouncementScalarWhereInput | AnnouncementScalarWhereInput[]
+  }
+
+  export type VolunteerUpdateManyWithoutBranchRefNestedInput = {
+    create?: XOR<VolunteerCreateWithoutBranchRefInput, VolunteerUncheckedCreateWithoutBranchRefInput> | VolunteerCreateWithoutBranchRefInput[] | VolunteerUncheckedCreateWithoutBranchRefInput[]
+    connectOrCreate?: VolunteerCreateOrConnectWithoutBranchRefInput | VolunteerCreateOrConnectWithoutBranchRefInput[]
+    upsert?: VolunteerUpsertWithWhereUniqueWithoutBranchRefInput | VolunteerUpsertWithWhereUniqueWithoutBranchRefInput[]
+    createMany?: VolunteerCreateManyBranchRefInputEnvelope
+    set?: VolunteerWhereUniqueInput | VolunteerWhereUniqueInput[]
+    disconnect?: VolunteerWhereUniqueInput | VolunteerWhereUniqueInput[]
+    delete?: VolunteerWhereUniqueInput | VolunteerWhereUniqueInput[]
+    connect?: VolunteerWhereUniqueInput | VolunteerWhereUniqueInput[]
+    update?: VolunteerUpdateWithWhereUniqueWithoutBranchRefInput | VolunteerUpdateWithWhereUniqueWithoutBranchRefInput[]
+    updateMany?: VolunteerUpdateManyWithWhereWithoutBranchRefInput | VolunteerUpdateManyWithWhereWithoutBranchRefInput[]
+    deleteMany?: VolunteerScalarWhereInput | VolunteerScalarWhereInput[]
+  }
+
+  export type NgoVolunteerUpdateManyWithoutBranchRefNestedInput = {
+    create?: XOR<NgoVolunteerCreateWithoutBranchRefInput, NgoVolunteerUncheckedCreateWithoutBranchRefInput> | NgoVolunteerCreateWithoutBranchRefInput[] | NgoVolunteerUncheckedCreateWithoutBranchRefInput[]
+    connectOrCreate?: NgoVolunteerCreateOrConnectWithoutBranchRefInput | NgoVolunteerCreateOrConnectWithoutBranchRefInput[]
+    upsert?: NgoVolunteerUpsertWithWhereUniqueWithoutBranchRefInput | NgoVolunteerUpsertWithWhereUniqueWithoutBranchRefInput[]
+    createMany?: NgoVolunteerCreateManyBranchRefInputEnvelope
+    set?: NgoVolunteerWhereUniqueInput | NgoVolunteerWhereUniqueInput[]
+    disconnect?: NgoVolunteerWhereUniqueInput | NgoVolunteerWhereUniqueInput[]
+    delete?: NgoVolunteerWhereUniqueInput | NgoVolunteerWhereUniqueInput[]
+    connect?: NgoVolunteerWhereUniqueInput | NgoVolunteerWhereUniqueInput[]
+    update?: NgoVolunteerUpdateWithWhereUniqueWithoutBranchRefInput | NgoVolunteerUpdateWithWhereUniqueWithoutBranchRefInput[]
+    updateMany?: NgoVolunteerUpdateManyWithWhereWithoutBranchRefInput | NgoVolunteerUpdateManyWithWhereWithoutBranchRefInput[]
+    deleteMany?: NgoVolunteerScalarWhereInput | NgoVolunteerScalarWhereInput[]
   }
 
   export type EventReportUpdateManyWithoutBranchNestedInput = {
@@ -118458,6 +120368,62 @@ export namespace Prisma {
     update?: PastorUpdateWithWhereUniqueWithoutBranchInput | PastorUpdateWithWhereUniqueWithoutBranchInput[]
     updateMany?: PastorUpdateManyWithWhereWithoutBranchInput | PastorUpdateManyWithWhereWithoutBranchInput[]
     deleteMany?: PastorScalarWhereInput | PastorScalarWhereInput[]
+  }
+
+  export type UserUncheckedUpdateManyWithoutBranchRefNestedInput = {
+    create?: XOR<UserCreateWithoutBranchRefInput, UserUncheckedCreateWithoutBranchRefInput> | UserCreateWithoutBranchRefInput[] | UserUncheckedCreateWithoutBranchRefInput[]
+    connectOrCreate?: UserCreateOrConnectWithoutBranchRefInput | UserCreateOrConnectWithoutBranchRefInput[]
+    upsert?: UserUpsertWithWhereUniqueWithoutBranchRefInput | UserUpsertWithWhereUniqueWithoutBranchRefInput[]
+    createMany?: UserCreateManyBranchRefInputEnvelope
+    set?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    disconnect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    delete?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    update?: UserUpdateWithWhereUniqueWithoutBranchRefInput | UserUpdateWithWhereUniqueWithoutBranchRefInput[]
+    updateMany?: UserUpdateManyWithWhereWithoutBranchRefInput | UserUpdateManyWithWhereWithoutBranchRefInput[]
+    deleteMany?: UserScalarWhereInput | UserScalarWhereInput[]
+  }
+
+  export type AnnouncementUncheckedUpdateManyWithoutBranchRefNestedInput = {
+    create?: XOR<AnnouncementCreateWithoutBranchRefInput, AnnouncementUncheckedCreateWithoutBranchRefInput> | AnnouncementCreateWithoutBranchRefInput[] | AnnouncementUncheckedCreateWithoutBranchRefInput[]
+    connectOrCreate?: AnnouncementCreateOrConnectWithoutBranchRefInput | AnnouncementCreateOrConnectWithoutBranchRefInput[]
+    upsert?: AnnouncementUpsertWithWhereUniqueWithoutBranchRefInput | AnnouncementUpsertWithWhereUniqueWithoutBranchRefInput[]
+    createMany?: AnnouncementCreateManyBranchRefInputEnvelope
+    set?: AnnouncementWhereUniqueInput | AnnouncementWhereUniqueInput[]
+    disconnect?: AnnouncementWhereUniqueInput | AnnouncementWhereUniqueInput[]
+    delete?: AnnouncementWhereUniqueInput | AnnouncementWhereUniqueInput[]
+    connect?: AnnouncementWhereUniqueInput | AnnouncementWhereUniqueInput[]
+    update?: AnnouncementUpdateWithWhereUniqueWithoutBranchRefInput | AnnouncementUpdateWithWhereUniqueWithoutBranchRefInput[]
+    updateMany?: AnnouncementUpdateManyWithWhereWithoutBranchRefInput | AnnouncementUpdateManyWithWhereWithoutBranchRefInput[]
+    deleteMany?: AnnouncementScalarWhereInput | AnnouncementScalarWhereInput[]
+  }
+
+  export type VolunteerUncheckedUpdateManyWithoutBranchRefNestedInput = {
+    create?: XOR<VolunteerCreateWithoutBranchRefInput, VolunteerUncheckedCreateWithoutBranchRefInput> | VolunteerCreateWithoutBranchRefInput[] | VolunteerUncheckedCreateWithoutBranchRefInput[]
+    connectOrCreate?: VolunteerCreateOrConnectWithoutBranchRefInput | VolunteerCreateOrConnectWithoutBranchRefInput[]
+    upsert?: VolunteerUpsertWithWhereUniqueWithoutBranchRefInput | VolunteerUpsertWithWhereUniqueWithoutBranchRefInput[]
+    createMany?: VolunteerCreateManyBranchRefInputEnvelope
+    set?: VolunteerWhereUniqueInput | VolunteerWhereUniqueInput[]
+    disconnect?: VolunteerWhereUniqueInput | VolunteerWhereUniqueInput[]
+    delete?: VolunteerWhereUniqueInput | VolunteerWhereUniqueInput[]
+    connect?: VolunteerWhereUniqueInput | VolunteerWhereUniqueInput[]
+    update?: VolunteerUpdateWithWhereUniqueWithoutBranchRefInput | VolunteerUpdateWithWhereUniqueWithoutBranchRefInput[]
+    updateMany?: VolunteerUpdateManyWithWhereWithoutBranchRefInput | VolunteerUpdateManyWithWhereWithoutBranchRefInput[]
+    deleteMany?: VolunteerScalarWhereInput | VolunteerScalarWhereInput[]
+  }
+
+  export type NgoVolunteerUncheckedUpdateManyWithoutBranchRefNestedInput = {
+    create?: XOR<NgoVolunteerCreateWithoutBranchRefInput, NgoVolunteerUncheckedCreateWithoutBranchRefInput> | NgoVolunteerCreateWithoutBranchRefInput[] | NgoVolunteerUncheckedCreateWithoutBranchRefInput[]
+    connectOrCreate?: NgoVolunteerCreateOrConnectWithoutBranchRefInput | NgoVolunteerCreateOrConnectWithoutBranchRefInput[]
+    upsert?: NgoVolunteerUpsertWithWhereUniqueWithoutBranchRefInput | NgoVolunteerUpsertWithWhereUniqueWithoutBranchRefInput[]
+    createMany?: NgoVolunteerCreateManyBranchRefInputEnvelope
+    set?: NgoVolunteerWhereUniqueInput | NgoVolunteerWhereUniqueInput[]
+    disconnect?: NgoVolunteerWhereUniqueInput | NgoVolunteerWhereUniqueInput[]
+    delete?: NgoVolunteerWhereUniqueInput | NgoVolunteerWhereUniqueInput[]
+    connect?: NgoVolunteerWhereUniqueInput | NgoVolunteerWhereUniqueInput[]
+    update?: NgoVolunteerUpdateWithWhereUniqueWithoutBranchRefInput | NgoVolunteerUpdateWithWhereUniqueWithoutBranchRefInput[]
+    updateMany?: NgoVolunteerUpdateManyWithWhereWithoutBranchRefInput | NgoVolunteerUpdateManyWithWhereWithoutBranchRefInput[]
+    deleteMany?: NgoVolunteerScalarWhereInput | NgoVolunteerScalarWhereInput[]
   }
 
   export type EventReportUncheckedUpdateManyWithoutBranchNestedInput = {
@@ -120002,11 +121968,61 @@ export namespace Prisma {
     _max?: NestedBoolNullableFilter<$PrismaModel>
   }
 
+  export type BranchCreateWithoutMembersInput = {
+    id?: string
+    name: string
+    address?: string | null
+    mapsUrl?: string | null
+    serviceHours?: string | null
+    phone?: string | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    announcements?: AnnouncementCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutBranchRefInput
+    eventReports?: EventReportCreateNestedManyWithoutBranchInput
+    events?: EventCreateNestedManyWithoutBranchInput
+    donationSessions?: DonationSessionCreateNestedManyWithoutBranchInput
+    donations?: DonationCreateNestedManyWithoutBranchInput
+    galleryItems?: GalleryCreateNestedManyWithoutBranchInput
+    churchServices?: ChurchServiceCreateNestedManyWithoutBranchInput
+    pastors?: PastorCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchUncheckedCreateWithoutMembersInput = {
+    id?: string
+    name: string
+    address?: string | null
+    mapsUrl?: string | null
+    serviceHours?: string | null
+    phone?: string | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutBranchRefInput
+    eventReports?: EventReportUncheckedCreateNestedManyWithoutBranchInput
+    events?: EventUncheckedCreateNestedManyWithoutBranchInput
+    donationSessions?: DonationSessionUncheckedCreateNestedManyWithoutBranchInput
+    donations?: DonationUncheckedCreateNestedManyWithoutBranchInput
+    galleryItems?: GalleryUncheckedCreateNestedManyWithoutBranchInput
+    churchServices?: ChurchServiceUncheckedCreateNestedManyWithoutBranchInput
+    pastors?: PastorUncheckedCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchCreateOrConnectWithoutMembersInput = {
+    where: BranchWhereUniqueInput
+    create: XOR<BranchCreateWithoutMembersInput, BranchUncheckedCreateWithoutMembersInput>
+  }
+
   export type DonationCreateWithoutUserInput = {
     id?: string
     amount: number
     currency?: string
     purpose: string
+    branchName?: string | null
     campaignId?: string | null
     campaignName?: string | null
     paymentMethod: string
@@ -120015,6 +122031,7 @@ export namespace Prisma {
     razorpayOrderId?: string | null
     razorpayPaymentId?: string | null
     razorpaySignature?: string | null
+    idempotencyKey?: string | null
     donorName?: string | null
     donorEmail?: string | null
     donorPhone?: string | null
@@ -120040,6 +122057,7 @@ export namespace Prisma {
     currency?: string
     purpose: string
     purposeId?: string | null
+    branchName?: string | null
     branchId?: string | null
     sessionId?: string | null
     campaignId?: string | null
@@ -120050,6 +122068,7 @@ export namespace Prisma {
     razorpayOrderId?: string | null
     razorpayPaymentId?: string | null
     razorpaySignature?: string | null
+    idempotencyKey?: string | null
     donorName?: string | null
     donorEmail?: string | null
     donorPhone?: string | null
@@ -120081,8 +122100,10 @@ export namespace Prisma {
     name: string
     email: string
     phone?: string | null
+    branch?: string | null
     qrCode?: string | null
     status?: string
+    idempotencyKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     event: EventCreateNestedOneWithoutRegistrationsInput
@@ -120095,8 +122116,10 @@ export namespace Prisma {
     name: string
     email: string
     phone?: string | null
+    branch?: string | null
     qrCode?: string | null
     status?: string
+    idempotencyKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     attendance?: EventAttendanceUncheckedCreateNestedManyWithoutRegistrationInput
@@ -120119,8 +122142,11 @@ export namespace Prisma {
     category: $Enums.PrayerCategory
     urgencyLevel?: string | null
     aiSummary?: string | null
+    branch?: string | null
+    pastoralNote?: string | null
     isAnonymous?: boolean
     status?: $Enums.PrayerStatus
+    idempotencyKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -120132,8 +122158,11 @@ export namespace Prisma {
     category: $Enums.PrayerCategory
     urgencyLevel?: string | null
     aiSummary?: string | null
+    branch?: string | null
+    pastoralNote?: string | null
     isAnonymous?: boolean
     status?: $Enums.PrayerStatus
+    idempotencyKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -120145,6 +122174,142 @@ export namespace Prisma {
 
   export type PrayerRequestCreateManyUserInputEnvelope = {
     data: PrayerRequestCreateManyUserInput | PrayerRequestCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type VolunteerCreateWithoutMemberInput = {
+    id?: string
+    name: string
+    email: string
+    phone?: string | null
+    ministry: string
+    branch?: string | null
+    availability?: VolunteerCreateavailabilityInput | string[]
+    skills?: string | null
+    experience?: string | null
+    contactMethod?: string | null
+    applicationType?: string
+    reviewNotes?: string | null
+    status?: string
+    appliedAt: string
+    idempotencyKey?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutVolunteersInput
+  }
+
+  export type VolunteerUncheckedCreateWithoutMemberInput = {
+    id?: string
+    name: string
+    email: string
+    phone?: string | null
+    ministry: string
+    branch?: string | null
+    branchId?: string | null
+    availability?: VolunteerCreateavailabilityInput | string[]
+    skills?: string | null
+    experience?: string | null
+    contactMethod?: string | null
+    applicationType?: string
+    reviewNotes?: string | null
+    status?: string
+    appliedAt: string
+    idempotencyKey?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VolunteerCreateOrConnectWithoutMemberInput = {
+    where: VolunteerWhereUniqueInput
+    create: XOR<VolunteerCreateWithoutMemberInput, VolunteerUncheckedCreateWithoutMemberInput>
+  }
+
+  export type VolunteerCreateManyMemberInputEnvelope = {
+    data: VolunteerCreateManyMemberInput | VolunteerCreateManyMemberInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type NgoVolunteerCreateWithoutMemberInput = {
+    id?: string
+    name: string
+    email: string
+    phone?: string | null
+    ministry?: string | null
+    branch?: string | null
+    availability?: NgoVolunteerCreateavailabilityInput | string[]
+    contactMethod?: string | null
+    skills?: string | null
+    reviewNotes?: string | null
+    status?: string
+    idempotencyKey?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutNgoVolunteersInput
+    project?: NgoProjectCreateNestedOneWithoutVolunteersInput
+  }
+
+  export type NgoVolunteerUncheckedCreateWithoutMemberInput = {
+    id?: string
+    name: string
+    email: string
+    phone?: string | null
+    ministry?: string | null
+    branch?: string | null
+    branchId?: string | null
+    availability?: NgoVolunteerCreateavailabilityInput | string[]
+    contactMethod?: string | null
+    skills?: string | null
+    reviewNotes?: string | null
+    status?: string
+    idempotencyKey?: string | null
+    projectId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type NgoVolunteerCreateOrConnectWithoutMemberInput = {
+    where: NgoVolunteerWhereUniqueInput
+    create: XOR<NgoVolunteerCreateWithoutMemberInput, NgoVolunteerUncheckedCreateWithoutMemberInput>
+  }
+
+  export type NgoVolunteerCreateManyMemberInputEnvelope = {
+    data: NgoVolunteerCreateManyMemberInput | NgoVolunteerCreateManyMemberInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AnnouncementCreateWithoutAuthorInput = {
+    id?: string
+    title: string
+    content: string
+    priority?: $Enums.Priority
+    branch?: string
+    isActive?: boolean
+    expiresAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutAnnouncementsInput
+  }
+
+  export type AnnouncementUncheckedCreateWithoutAuthorInput = {
+    id?: string
+    title: string
+    content: string
+    priority?: $Enums.Priority
+    branch?: string
+    branchId?: string | null
+    isActive?: boolean
+    expiresAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AnnouncementCreateOrConnectWithoutAuthorInput = {
+    where: AnnouncementWhereUniqueInput
+    create: XOR<AnnouncementCreateWithoutAuthorInput, AnnouncementUncheckedCreateWithoutAuthorInput>
+  }
+
+  export type AnnouncementCreateManyAuthorInputEnvelope = {
+    data: AnnouncementCreateManyAuthorInput | AnnouncementCreateManyAuthorInput[]
     skipDuplicates?: boolean
   }
 
@@ -120410,10 +122575,12 @@ export namespace Prisma {
 
   export type DonationSessionCreateWithoutMemberInput = {
     id?: string
+    branchName?: string | null
     amount: number
     currency?: string
     referenceNumber: string
     razorpayOrderId?: string | null
+    idempotencyKey?: string | null
     campaignId?: string | null
     campaignName?: string | null
     donorName?: string | null
@@ -120442,12 +122609,14 @@ export namespace Prisma {
 
   export type DonationSessionUncheckedCreateWithoutMemberInput = {
     id?: string
+    branchName?: string | null
     branchId?: string | null
     purposeId: string
     amount: number
     currency?: string
     referenceNumber: string
     razorpayOrderId?: string | null
+    idempotencyKey?: string | null
     campaignId?: string | null
     campaignName?: string | null
     donorName?: string | null
@@ -121049,6 +123218,61 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type BranchUpsertWithoutMembersInput = {
+    update: XOR<BranchUpdateWithoutMembersInput, BranchUncheckedUpdateWithoutMembersInput>
+    create: XOR<BranchCreateWithoutMembersInput, BranchUncheckedCreateWithoutMembersInput>
+    where?: BranchWhereInput
+  }
+
+  export type BranchUpdateToOneWithWhereWithoutMembersInput = {
+    where?: BranchWhereInput
+    data: XOR<BranchUpdateWithoutMembersInput, BranchUncheckedUpdateWithoutMembersInput>
+  }
+
+  export type BranchUpdateWithoutMembersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    mapsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceHours?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    announcements?: AnnouncementUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutBranchRefNestedInput
+    eventReports?: EventReportUpdateManyWithoutBranchNestedInput
+    events?: EventUpdateManyWithoutBranchNestedInput
+    donationSessions?: DonationSessionUpdateManyWithoutBranchNestedInput
+    donations?: DonationUpdateManyWithoutBranchNestedInput
+    galleryItems?: GalleryUpdateManyWithoutBranchNestedInput
+    churchServices?: ChurchServiceUpdateManyWithoutBranchNestedInput
+    pastors?: PastorUpdateManyWithoutBranchNestedInput
+  }
+
+  export type BranchUncheckedUpdateWithoutMembersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    mapsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceHours?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    announcements?: AnnouncementUncheckedUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
+    eventReports?: EventReportUncheckedUpdateManyWithoutBranchNestedInput
+    events?: EventUncheckedUpdateManyWithoutBranchNestedInput
+    donationSessions?: DonationSessionUncheckedUpdateManyWithoutBranchNestedInput
+    donations?: DonationUncheckedUpdateManyWithoutBranchNestedInput
+    galleryItems?: GalleryUncheckedUpdateManyWithoutBranchNestedInput
+    churchServices?: ChurchServiceUncheckedUpdateManyWithoutBranchNestedInput
+    pastors?: PastorUncheckedUpdateManyWithoutBranchNestedInput
+  }
+
   export type DonationUpsertWithWhereUniqueWithoutUserInput = {
     where: DonationWhereUniqueInput
     update: XOR<DonationUpdateWithoutUserInput, DonationUncheckedUpdateWithoutUserInput>
@@ -121075,6 +123299,7 @@ export namespace Prisma {
     currency?: StringFilter<"Donation"> | string
     purpose?: StringFilter<"Donation"> | string
     purposeId?: StringNullableFilter<"Donation"> | string | null
+    branchName?: StringNullableFilter<"Donation"> | string | null
     branchId?: StringNullableFilter<"Donation"> | string | null
     sessionId?: StringNullableFilter<"Donation"> | string | null
     campaignId?: StringNullableFilter<"Donation"> | string | null
@@ -121085,6 +123310,7 @@ export namespace Prisma {
     razorpayOrderId?: StringNullableFilter<"Donation"> | string | null
     razorpayPaymentId?: StringNullableFilter<"Donation"> | string | null
     razorpaySignature?: StringNullableFilter<"Donation"> | string | null
+    idempotencyKey?: StringNullableFilter<"Donation"> | string | null
     donorName?: StringNullableFilter<"Donation"> | string | null
     donorEmail?: StringNullableFilter<"Donation"> | string | null
     donorPhone?: StringNullableFilter<"Donation"> | string | null
@@ -121126,8 +123352,10 @@ export namespace Prisma {
     name?: StringFilter<"EventRegistration"> | string
     email?: StringFilter<"EventRegistration"> | string
     phone?: StringNullableFilter<"EventRegistration"> | string | null
+    branch?: StringNullableFilter<"EventRegistration"> | string | null
     qrCode?: StringNullableFilter<"EventRegistration"> | string | null
     status?: StringFilter<"EventRegistration"> | string
+    idempotencyKey?: StringNullableFilter<"EventRegistration"> | string | null
     createdAt?: DateTimeFilter<"EventRegistration"> | Date | string
     updatedAt?: DateTimeFilter<"EventRegistration"> | Date | string
   }
@@ -121159,10 +123387,126 @@ export namespace Prisma {
     category?: EnumPrayerCategoryFilter<"PrayerRequest"> | $Enums.PrayerCategory
     urgencyLevel?: StringNullableFilter<"PrayerRequest"> | string | null
     aiSummary?: StringNullableFilter<"PrayerRequest"> | string | null
+    branch?: StringNullableFilter<"PrayerRequest"> | string | null
+    pastoralNote?: StringNullableFilter<"PrayerRequest"> | string | null
     isAnonymous?: BoolFilter<"PrayerRequest"> | boolean
     status?: EnumPrayerStatusFilter<"PrayerRequest"> | $Enums.PrayerStatus
+    idempotencyKey?: StringNullableFilter<"PrayerRequest"> | string | null
     createdAt?: DateTimeFilter<"PrayerRequest"> | Date | string
     updatedAt?: DateTimeFilter<"PrayerRequest"> | Date | string
+  }
+
+  export type VolunteerUpsertWithWhereUniqueWithoutMemberInput = {
+    where: VolunteerWhereUniqueInput
+    update: XOR<VolunteerUpdateWithoutMemberInput, VolunteerUncheckedUpdateWithoutMemberInput>
+    create: XOR<VolunteerCreateWithoutMemberInput, VolunteerUncheckedCreateWithoutMemberInput>
+  }
+
+  export type VolunteerUpdateWithWhereUniqueWithoutMemberInput = {
+    where: VolunteerWhereUniqueInput
+    data: XOR<VolunteerUpdateWithoutMemberInput, VolunteerUncheckedUpdateWithoutMemberInput>
+  }
+
+  export type VolunteerUpdateManyWithWhereWithoutMemberInput = {
+    where: VolunteerScalarWhereInput
+    data: XOR<VolunteerUpdateManyMutationInput, VolunteerUncheckedUpdateManyWithoutMemberInput>
+  }
+
+  export type VolunteerScalarWhereInput = {
+    AND?: VolunteerScalarWhereInput | VolunteerScalarWhereInput[]
+    OR?: VolunteerScalarWhereInput[]
+    NOT?: VolunteerScalarWhereInput | VolunteerScalarWhereInput[]
+    id?: StringFilter<"Volunteer"> | string
+    memberId?: StringNullableFilter<"Volunteer"> | string | null
+    name?: StringFilter<"Volunteer"> | string
+    email?: StringFilter<"Volunteer"> | string
+    phone?: StringNullableFilter<"Volunteer"> | string | null
+    ministry?: StringFilter<"Volunteer"> | string
+    branch?: StringNullableFilter<"Volunteer"> | string | null
+    branchId?: StringNullableFilter<"Volunteer"> | string | null
+    availability?: StringNullableListFilter<"Volunteer">
+    skills?: StringNullableFilter<"Volunteer"> | string | null
+    experience?: StringNullableFilter<"Volunteer"> | string | null
+    contactMethod?: StringNullableFilter<"Volunteer"> | string | null
+    applicationType?: StringFilter<"Volunteer"> | string
+    reviewNotes?: StringNullableFilter<"Volunteer"> | string | null
+    status?: StringFilter<"Volunteer"> | string
+    appliedAt?: StringFilter<"Volunteer"> | string
+    idempotencyKey?: StringNullableFilter<"Volunteer"> | string | null
+    createdAt?: DateTimeFilter<"Volunteer"> | Date | string
+    updatedAt?: DateTimeFilter<"Volunteer"> | Date | string
+  }
+
+  export type NgoVolunteerUpsertWithWhereUniqueWithoutMemberInput = {
+    where: NgoVolunteerWhereUniqueInput
+    update: XOR<NgoVolunteerUpdateWithoutMemberInput, NgoVolunteerUncheckedUpdateWithoutMemberInput>
+    create: XOR<NgoVolunteerCreateWithoutMemberInput, NgoVolunteerUncheckedCreateWithoutMemberInput>
+  }
+
+  export type NgoVolunteerUpdateWithWhereUniqueWithoutMemberInput = {
+    where: NgoVolunteerWhereUniqueInput
+    data: XOR<NgoVolunteerUpdateWithoutMemberInput, NgoVolunteerUncheckedUpdateWithoutMemberInput>
+  }
+
+  export type NgoVolunteerUpdateManyWithWhereWithoutMemberInput = {
+    where: NgoVolunteerScalarWhereInput
+    data: XOR<NgoVolunteerUpdateManyMutationInput, NgoVolunteerUncheckedUpdateManyWithoutMemberInput>
+  }
+
+  export type NgoVolunteerScalarWhereInput = {
+    AND?: NgoVolunteerScalarWhereInput | NgoVolunteerScalarWhereInput[]
+    OR?: NgoVolunteerScalarWhereInput[]
+    NOT?: NgoVolunteerScalarWhereInput | NgoVolunteerScalarWhereInput[]
+    id?: StringFilter<"NgoVolunteer"> | string
+    memberId?: StringNullableFilter<"NgoVolunteer"> | string | null
+    name?: StringFilter<"NgoVolunteer"> | string
+    email?: StringFilter<"NgoVolunteer"> | string
+    phone?: StringNullableFilter<"NgoVolunteer"> | string | null
+    ministry?: StringNullableFilter<"NgoVolunteer"> | string | null
+    branch?: StringNullableFilter<"NgoVolunteer"> | string | null
+    branchId?: StringNullableFilter<"NgoVolunteer"> | string | null
+    availability?: StringNullableListFilter<"NgoVolunteer">
+    contactMethod?: StringNullableFilter<"NgoVolunteer"> | string | null
+    skills?: StringNullableFilter<"NgoVolunteer"> | string | null
+    reviewNotes?: StringNullableFilter<"NgoVolunteer"> | string | null
+    status?: StringFilter<"NgoVolunteer"> | string
+    idempotencyKey?: StringNullableFilter<"NgoVolunteer"> | string | null
+    projectId?: StringNullableFilter<"NgoVolunteer"> | string | null
+    createdAt?: DateTimeFilter<"NgoVolunteer"> | Date | string
+    updatedAt?: DateTimeFilter<"NgoVolunteer"> | Date | string
+  }
+
+  export type AnnouncementUpsertWithWhereUniqueWithoutAuthorInput = {
+    where: AnnouncementWhereUniqueInput
+    update: XOR<AnnouncementUpdateWithoutAuthorInput, AnnouncementUncheckedUpdateWithoutAuthorInput>
+    create: XOR<AnnouncementCreateWithoutAuthorInput, AnnouncementUncheckedCreateWithoutAuthorInput>
+  }
+
+  export type AnnouncementUpdateWithWhereUniqueWithoutAuthorInput = {
+    where: AnnouncementWhereUniqueInput
+    data: XOR<AnnouncementUpdateWithoutAuthorInput, AnnouncementUncheckedUpdateWithoutAuthorInput>
+  }
+
+  export type AnnouncementUpdateManyWithWhereWithoutAuthorInput = {
+    where: AnnouncementScalarWhereInput
+    data: XOR<AnnouncementUpdateManyMutationInput, AnnouncementUncheckedUpdateManyWithoutAuthorInput>
+  }
+
+  export type AnnouncementScalarWhereInput = {
+    AND?: AnnouncementScalarWhereInput | AnnouncementScalarWhereInput[]
+    OR?: AnnouncementScalarWhereInput[]
+    NOT?: AnnouncementScalarWhereInput | AnnouncementScalarWhereInput[]
+    id?: StringFilter<"Announcement"> | string
+    title?: StringFilter<"Announcement"> | string
+    content?: StringFilter<"Announcement"> | string
+    priority?: EnumPriorityFilter<"Announcement"> | $Enums.Priority
+    branch?: StringFilter<"Announcement"> | string
+    branchId?: StringNullableFilter<"Announcement"> | string | null
+    authorId?: StringNullableFilter<"Announcement"> | string | null
+    isActive?: BoolFilter<"Announcement"> | boolean
+    expiresAt?: DateTimeNullableFilter<"Announcement"> | Date | string | null
+    createdAt?: DateTimeFilter<"Announcement"> | Date | string
+    updatedAt?: DateTimeFilter<"Announcement"> | Date | string
   }
 
   export type TestimonialUpsertWithWhereUniqueWithoutUserInput = {
@@ -121384,12 +123728,14 @@ export namespace Prisma {
     NOT?: DonationSessionScalarWhereInput | DonationSessionScalarWhereInput[]
     id?: StringFilter<"DonationSession"> | string
     memberId?: StringNullableFilter<"DonationSession"> | string | null
+    branchName?: StringNullableFilter<"DonationSession"> | string | null
     branchId?: StringNullableFilter<"DonationSession"> | string | null
     purposeId?: StringFilter<"DonationSession"> | string
     amount?: FloatFilter<"DonationSession"> | number
     currency?: StringFilter<"DonationSession"> | string
     referenceNumber?: StringFilter<"DonationSession"> | string
     razorpayOrderId?: StringNullableFilter<"DonationSession"> | string | null
+    idempotencyKey?: StringNullableFilter<"DonationSession"> | string | null
     campaignId?: StringNullableFilter<"DonationSession"> | string | null
     campaignName?: StringNullableFilter<"DonationSession"> | string | null
     donorName?: StringNullableFilter<"DonationSession"> | string | null
@@ -121942,11 +124288,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -121980,11 +124331,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -122034,11 +124390,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -122072,11 +124433,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -122108,6 +124474,11 @@ export namespace Prisma {
     phone?: string | null
     isActive?: boolean
     createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserCreateNestedManyWithoutBranchRefInput
+    announcements?: AnnouncementCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutBranchRefInput
     eventReports?: EventReportCreateNestedManyWithoutBranchInput
     donationSessions?: DonationSessionCreateNestedManyWithoutBranchInput
     donations?: DonationCreateNestedManyWithoutBranchInput
@@ -122125,6 +124496,11 @@ export namespace Prisma {
     phone?: string | null
     isActive?: boolean
     createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserUncheckedCreateNestedManyWithoutBranchRefInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutBranchRefInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutBranchInput
     donationSessions?: DonationSessionUncheckedCreateNestedManyWithoutBranchInput
     donations?: DonationUncheckedCreateNestedManyWithoutBranchInput
@@ -122149,11 +124525,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -122187,11 +124568,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -122224,8 +124610,10 @@ export namespace Prisma {
     name: string
     email: string
     phone?: string | null
+    branch?: string | null
     qrCode?: string | null
     status?: string
+    idempotencyKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     user?: UserCreateNestedOneWithoutEventRegistrationsInput
@@ -122238,8 +124626,10 @@ export namespace Prisma {
     name: string
     email: string
     phone?: string | null
+    branch?: string | null
     qrCode?: string | null
     status?: string
+    idempotencyKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     attendance?: EventAttendanceUncheckedCreateNestedManyWithoutRegistrationInput
@@ -122468,6 +124858,11 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUpdateManyWithoutBranchRefNestedInput
+    announcements?: AnnouncementUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutBranchRefNestedInput
     eventReports?: EventReportUpdateManyWithoutBranchNestedInput
     donationSessions?: DonationSessionUpdateManyWithoutBranchNestedInput
     donations?: DonationUpdateManyWithoutBranchNestedInput
@@ -122485,6 +124880,11 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUncheckedUpdateManyWithoutBranchRefNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutBranchNestedInput
     donationSessions?: DonationSessionUncheckedUpdateManyWithoutBranchNestedInput
     donations?: DonationUncheckedUpdateManyWithoutBranchNestedInput
@@ -122515,11 +124915,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -122553,11 +124958,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -122898,11 +125308,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -122936,11 +125351,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -123109,11 +125529,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -123147,11 +125572,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -123762,10 +126192,15 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -123800,10 +126235,15 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -124003,10 +126443,15 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -124041,10 +126486,15 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -125296,11 +127746,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -125334,11 +127789,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -125511,11 +127971,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -125549,11 +128014,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -125704,11 +128174,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -125742,11 +128217,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -125919,11 +128399,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -125957,11 +128442,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -126112,11 +128602,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -126150,11 +128645,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -126327,11 +128827,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -126365,11 +128870,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -126520,11 +129030,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -126558,11 +129073,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -126735,11 +129255,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -126773,11 +129298,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -126928,11 +129458,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -126966,11 +129501,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -127143,11 +129683,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -127181,11 +129726,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -127219,10 +129769,15 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -127257,10 +129812,15 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -127311,10 +129871,15 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -127349,10 +129914,15 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -127436,6 +130006,11 @@ export namespace Prisma {
     phone?: string | null
     isActive?: boolean
     createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserCreateNestedManyWithoutBranchRefInput
+    announcements?: AnnouncementCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutBranchRefInput
     eventReports?: EventReportCreateNestedManyWithoutBranchInput
     events?: EventCreateNestedManyWithoutBranchInput
     donationSessions?: DonationSessionCreateNestedManyWithoutBranchInput
@@ -127453,6 +130028,11 @@ export namespace Prisma {
     phone?: string | null
     isActive?: boolean
     createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserUncheckedCreateNestedManyWithoutBranchRefInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutBranchRefInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutBranchInput
     events?: EventUncheckedCreateNestedManyWithoutBranchInput
     donationSessions?: DonationSessionUncheckedCreateNestedManyWithoutBranchInput
@@ -127468,10 +130048,12 @@ export namespace Prisma {
 
   export type DonationSessionCreateWithoutDonationsInput = {
     id?: string
+    branchName?: string | null
     amount: number
     currency?: string
     referenceNumber: string
     razorpayOrderId?: string | null
+    idempotencyKey?: string | null
     campaignId?: string | null
     campaignName?: string | null
     donorName?: string | null
@@ -127501,12 +130083,14 @@ export namespace Prisma {
   export type DonationSessionUncheckedCreateWithoutDonationsInput = {
     id?: string
     memberId?: string | null
+    branchName?: string | null
     branchId?: string | null
     purposeId: string
     amount: number
     currency?: string
     referenceNumber: string
     razorpayOrderId?: string | null
+    idempotencyKey?: string | null
     campaignId?: string | null
     campaignName?: string | null
     donorName?: string | null
@@ -127546,10 +130130,15 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -127584,10 +130173,15 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -127728,6 +130322,11 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUpdateManyWithoutBranchRefNestedInput
+    announcements?: AnnouncementUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutBranchRefNestedInput
     eventReports?: EventReportUpdateManyWithoutBranchNestedInput
     events?: EventUpdateManyWithoutBranchNestedInput
     donationSessions?: DonationSessionUpdateManyWithoutBranchNestedInput
@@ -127745,6 +130344,11 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUncheckedUpdateManyWithoutBranchRefNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutBranchNestedInput
     events?: EventUncheckedUpdateManyWithoutBranchNestedInput
     donationSessions?: DonationSessionUncheckedUpdateManyWithoutBranchNestedInput
@@ -127766,10 +130370,12 @@ export namespace Prisma {
 
   export type DonationSessionUpdateWithoutDonationsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     referenceNumber?: StringFieldUpdateOperationsInput | string
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -127799,12 +130405,14 @@ export namespace Prisma {
   export type DonationSessionUncheckedUpdateWithoutDonationsInput = {
     id?: StringFieldUpdateOperationsInput | string
     memberId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     purposeId?: StringFieldUpdateOperationsInput | string
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     referenceNumber?: StringFieldUpdateOperationsInput | string
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -127850,10 +130458,15 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -127888,10 +130501,15 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -127956,6 +130574,298 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type BranchCreateWithoutAnnouncementsInput = {
+    id?: string
+    name: string
+    address?: string | null
+    mapsUrl?: string | null
+    serviceHours?: string | null
+    phone?: string | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutBranchRefInput
+    eventReports?: EventReportCreateNestedManyWithoutBranchInput
+    events?: EventCreateNestedManyWithoutBranchInput
+    donationSessions?: DonationSessionCreateNestedManyWithoutBranchInput
+    donations?: DonationCreateNestedManyWithoutBranchInput
+    galleryItems?: GalleryCreateNestedManyWithoutBranchInput
+    churchServices?: ChurchServiceCreateNestedManyWithoutBranchInput
+    pastors?: PastorCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchUncheckedCreateWithoutAnnouncementsInput = {
+    id?: string
+    name: string
+    address?: string | null
+    mapsUrl?: string | null
+    serviceHours?: string | null
+    phone?: string | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserUncheckedCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutBranchRefInput
+    eventReports?: EventReportUncheckedCreateNestedManyWithoutBranchInput
+    events?: EventUncheckedCreateNestedManyWithoutBranchInput
+    donationSessions?: DonationSessionUncheckedCreateNestedManyWithoutBranchInput
+    donations?: DonationUncheckedCreateNestedManyWithoutBranchInput
+    galleryItems?: GalleryUncheckedCreateNestedManyWithoutBranchInput
+    churchServices?: ChurchServiceUncheckedCreateNestedManyWithoutBranchInput
+    pastors?: PastorUncheckedCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchCreateOrConnectWithoutAnnouncementsInput = {
+    where: BranchWhereUniqueInput
+    create: XOR<BranchCreateWithoutAnnouncementsInput, BranchUncheckedCreateWithoutAnnouncementsInput>
+  }
+
+  export type UserCreateWithoutAnnouncementsInput = {
+    id?: string
+    name: string
+    email: string
+    emailVerified?: Date | string | null
+    image?: string | null
+    profilePublicId?: string | null
+    password: string
+    role?: $Enums.UserRole
+    phone?: string | null
+    address?: string | null
+    branch?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
+    donations?: DonationCreateNestedManyWithoutUserInput
+    eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
+    prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    testimonials?: TestimonialCreateNestedManyWithoutUserInput
+    eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
+    mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
+    eventsCreated?: EventCreateNestedManyWithoutCreatedByInput
+    eventMediaUploads?: EventMediaCreateNestedManyWithoutUploadedByInput
+    donationSessions?: DonationSessionCreateNestedManyWithoutMemberInput
+    receipts?: ReceiptCreateNestedManyWithoutMemberInput
+    notificationLogs?: NotificationLogCreateNestedManyWithoutRecipientInput
+    auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    deviceTokens?: DeviceTokenCreateNestedManyWithoutUserInput
+    eventAttendance?: EventAttendanceCreateNestedManyWithoutMemberInput
+    sermonLikes?: SermonLikeCreateNestedManyWithoutUserInput
+    sermonComments?: SermonCommentCreateNestedManyWithoutUserInput
+    sermonBookmarks?: SermonBookmarkCreateNestedManyWithoutUserInput
+    sermonViews?: SermonViewCreateNestedManyWithoutUserInput
+    sermonDownloads?: SermonDownloadCreateNestedManyWithoutUserInput
+    smsMessages?: SmsMessageCreateNestedManyWithoutMemberInput
+    notificationPreferences?: MemberNotificationPreferenceCreateNestedOneWithoutUserInput
+    smsAuditLogs?: SmsAuditLogCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    issueReports?: IssueReportCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutAnnouncementsInput = {
+    id?: string
+    name: string
+    email: string
+    emailVerified?: Date | string | null
+    image?: string | null
+    profilePublicId?: string | null
+    password: string
+    role?: $Enums.UserRole
+    phone?: string | null
+    address?: string | null
+    branch?: string | null
+    branchId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    donations?: DonationUncheckedCreateNestedManyWithoutUserInput
+    eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
+    prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
+    eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
+    mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
+    eventsCreated?: EventUncheckedCreateNestedManyWithoutCreatedByInput
+    eventMediaUploads?: EventMediaUncheckedCreateNestedManyWithoutUploadedByInput
+    donationSessions?: DonationSessionUncheckedCreateNestedManyWithoutMemberInput
+    receipts?: ReceiptUncheckedCreateNestedManyWithoutMemberInput
+    notificationLogs?: NotificationLogUncheckedCreateNestedManyWithoutRecipientInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    deviceTokens?: DeviceTokenUncheckedCreateNestedManyWithoutUserInput
+    eventAttendance?: EventAttendanceUncheckedCreateNestedManyWithoutMemberInput
+    sermonLikes?: SermonLikeUncheckedCreateNestedManyWithoutUserInput
+    sermonComments?: SermonCommentUncheckedCreateNestedManyWithoutUserInput
+    sermonBookmarks?: SermonBookmarkUncheckedCreateNestedManyWithoutUserInput
+    sermonViews?: SermonViewUncheckedCreateNestedManyWithoutUserInput
+    sermonDownloads?: SermonDownloadUncheckedCreateNestedManyWithoutUserInput
+    smsMessages?: SmsMessageUncheckedCreateNestedManyWithoutMemberInput
+    notificationPreferences?: MemberNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+    smsAuditLogs?: SmsAuditLogUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    issueReports?: IssueReportUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutAnnouncementsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutAnnouncementsInput, UserUncheckedCreateWithoutAnnouncementsInput>
+  }
+
+  export type BranchUpsertWithoutAnnouncementsInput = {
+    update: XOR<BranchUpdateWithoutAnnouncementsInput, BranchUncheckedUpdateWithoutAnnouncementsInput>
+    create: XOR<BranchCreateWithoutAnnouncementsInput, BranchUncheckedCreateWithoutAnnouncementsInput>
+    where?: BranchWhereInput
+  }
+
+  export type BranchUpdateToOneWithWhereWithoutAnnouncementsInput = {
+    where?: BranchWhereInput
+    data: XOR<BranchUpdateWithoutAnnouncementsInput, BranchUncheckedUpdateWithoutAnnouncementsInput>
+  }
+
+  export type BranchUpdateWithoutAnnouncementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    mapsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceHours?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutBranchRefNestedInput
+    eventReports?: EventReportUpdateManyWithoutBranchNestedInput
+    events?: EventUpdateManyWithoutBranchNestedInput
+    donationSessions?: DonationSessionUpdateManyWithoutBranchNestedInput
+    donations?: DonationUpdateManyWithoutBranchNestedInput
+    galleryItems?: GalleryUpdateManyWithoutBranchNestedInput
+    churchServices?: ChurchServiceUpdateManyWithoutBranchNestedInput
+    pastors?: PastorUpdateManyWithoutBranchNestedInput
+  }
+
+  export type BranchUncheckedUpdateWithoutAnnouncementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    mapsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceHours?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUncheckedUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
+    eventReports?: EventReportUncheckedUpdateManyWithoutBranchNestedInput
+    events?: EventUncheckedUpdateManyWithoutBranchNestedInput
+    donationSessions?: DonationSessionUncheckedUpdateManyWithoutBranchNestedInput
+    donations?: DonationUncheckedUpdateManyWithoutBranchNestedInput
+    galleryItems?: GalleryUncheckedUpdateManyWithoutBranchNestedInput
+    churchServices?: ChurchServiceUncheckedUpdateManyWithoutBranchNestedInput
+    pastors?: PastorUncheckedUpdateManyWithoutBranchNestedInput
+  }
+
+  export type UserUpsertWithoutAnnouncementsInput = {
+    update: XOR<UserUpdateWithoutAnnouncementsInput, UserUncheckedUpdateWithoutAnnouncementsInput>
+    create: XOR<UserCreateWithoutAnnouncementsInput, UserUncheckedCreateWithoutAnnouncementsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutAnnouncementsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutAnnouncementsInput, UserUncheckedUpdateWithoutAnnouncementsInput>
+  }
+
+  export type UserUpdateWithoutAnnouncementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    profilePublicId?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
+    donations?: DonationUpdateManyWithoutUserNestedInput
+    eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
+    prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    testimonials?: TestimonialUpdateManyWithoutUserNestedInput
+    eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
+    mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
+    eventsCreated?: EventUpdateManyWithoutCreatedByNestedInput
+    eventMediaUploads?: EventMediaUpdateManyWithoutUploadedByNestedInput
+    donationSessions?: DonationSessionUpdateManyWithoutMemberNestedInput
+    receipts?: ReceiptUpdateManyWithoutMemberNestedInput
+    notificationLogs?: NotificationLogUpdateManyWithoutRecipientNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    deviceTokens?: DeviceTokenUpdateManyWithoutUserNestedInput
+    eventAttendance?: EventAttendanceUpdateManyWithoutMemberNestedInput
+    sermonLikes?: SermonLikeUpdateManyWithoutUserNestedInput
+    sermonComments?: SermonCommentUpdateManyWithoutUserNestedInput
+    sermonBookmarks?: SermonBookmarkUpdateManyWithoutUserNestedInput
+    sermonViews?: SermonViewUpdateManyWithoutUserNestedInput
+    sermonDownloads?: SermonDownloadUpdateManyWithoutUserNestedInput
+    smsMessages?: SmsMessageUpdateManyWithoutMemberNestedInput
+    notificationPreferences?: MemberNotificationPreferenceUpdateOneWithoutUserNestedInput
+    smsAuditLogs?: SmsAuditLogUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    issueReports?: IssueReportUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutAnnouncementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    profilePublicId?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
+    eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
+    prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
+    eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
+    eventsCreated?: EventUncheckedUpdateManyWithoutCreatedByNestedInput
+    eventMediaUploads?: EventMediaUncheckedUpdateManyWithoutUploadedByNestedInput
+    donationSessions?: DonationSessionUncheckedUpdateManyWithoutMemberNestedInput
+    receipts?: ReceiptUncheckedUpdateManyWithoutMemberNestedInput
+    notificationLogs?: NotificationLogUncheckedUpdateManyWithoutRecipientNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    deviceTokens?: DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+    eventAttendance?: EventAttendanceUncheckedUpdateManyWithoutMemberNestedInput
+    sermonLikes?: SermonLikeUncheckedUpdateManyWithoutUserNestedInput
+    sermonComments?: SermonCommentUncheckedUpdateManyWithoutUserNestedInput
+    sermonBookmarks?: SermonBookmarkUncheckedUpdateManyWithoutUserNestedInput
+    sermonViews?: SermonViewUncheckedUpdateManyWithoutUserNestedInput
+    sermonDownloads?: SermonDownloadUncheckedUpdateManyWithoutUserNestedInput
+    smsMessages?: SmsMessageUncheckedUpdateManyWithoutMemberNestedInput
+    notificationPreferences?: MemberNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    smsAuditLogs?: SmsAuditLogUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    issueReports?: IssueReportUncheckedUpdateManyWithoutUserNestedInput
+  }
+
   export type UserCreateWithoutTestimonialsInput = {
     id?: string
     name: string
@@ -127967,11 +130877,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
     eventsCreated?: EventCreateNestedManyWithoutCreatedByInput
@@ -128005,11 +130920,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
     eventsCreated?: EventUncheckedCreateNestedManyWithoutCreatedByInput
@@ -128059,11 +130979,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
     eventsCreated?: EventUpdateManyWithoutCreatedByNestedInput
@@ -128097,11 +131022,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
     eventsCreated?: EventUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -128133,6 +131063,11 @@ export namespace Prisma {
     phone?: string | null
     isActive?: boolean
     createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserCreateNestedManyWithoutBranchRefInput
+    announcements?: AnnouncementCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutBranchRefInput
     eventReports?: EventReportCreateNestedManyWithoutBranchInput
     events?: EventCreateNestedManyWithoutBranchInput
     donationSessions?: DonationSessionCreateNestedManyWithoutBranchInput
@@ -128150,6 +131085,11 @@ export namespace Prisma {
     phone?: string | null
     isActive?: boolean
     createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserUncheckedCreateNestedManyWithoutBranchRefInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutBranchRefInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutBranchInput
     events?: EventUncheckedCreateNestedManyWithoutBranchInput
     donationSessions?: DonationSessionUncheckedCreateNestedManyWithoutBranchInput
@@ -128183,6 +131123,11 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUpdateManyWithoutBranchRefNestedInput
+    announcements?: AnnouncementUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutBranchRefNestedInput
     eventReports?: EventReportUpdateManyWithoutBranchNestedInput
     events?: EventUpdateManyWithoutBranchNestedInput
     donationSessions?: DonationSessionUpdateManyWithoutBranchNestedInput
@@ -128200,6 +131145,11 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUncheckedUpdateManyWithoutBranchRefNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutBranchNestedInput
     events?: EventUncheckedUpdateManyWithoutBranchNestedInput
     donationSessions?: DonationSessionUncheckedUpdateManyWithoutBranchNestedInput
@@ -128217,6 +131167,11 @@ export namespace Prisma {
     phone?: string | null
     isActive?: boolean
     createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserCreateNestedManyWithoutBranchRefInput
+    announcements?: AnnouncementCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutBranchRefInput
     eventReports?: EventReportCreateNestedManyWithoutBranchInput
     events?: EventCreateNestedManyWithoutBranchInput
     donationSessions?: DonationSessionCreateNestedManyWithoutBranchInput
@@ -128234,6 +131189,11 @@ export namespace Prisma {
     phone?: string | null
     isActive?: boolean
     createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserUncheckedCreateNestedManyWithoutBranchRefInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutBranchRefInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutBranchInput
     events?: EventUncheckedCreateNestedManyWithoutBranchInput
     donationSessions?: DonationSessionUncheckedCreateNestedManyWithoutBranchInput
@@ -128267,6 +131227,11 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUpdateManyWithoutBranchRefNestedInput
+    announcements?: AnnouncementUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutBranchRefNestedInput
     eventReports?: EventReportUpdateManyWithoutBranchNestedInput
     events?: EventUpdateManyWithoutBranchNestedInput
     donationSessions?: DonationSessionUpdateManyWithoutBranchNestedInput
@@ -128284,6 +131249,11 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUncheckedUpdateManyWithoutBranchRefNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutBranchNestedInput
     events?: EventUncheckedUpdateManyWithoutBranchNestedInput
     donationSessions?: DonationSessionUncheckedUpdateManyWithoutBranchNestedInput
@@ -128360,6 +131330,298 @@ export namespace Prisma {
     data: XOR<NotificationLogUpdateManyMutationInput, NotificationLogUncheckedUpdateManyWithoutNotificationInput>
   }
 
+  export type UserCreateWithoutVolunteersInput = {
+    id?: string
+    name: string
+    email: string
+    emailVerified?: Date | string | null
+    image?: string | null
+    profilePublicId?: string | null
+    password: string
+    role?: $Enums.UserRole
+    phone?: string | null
+    address?: string | null
+    branch?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
+    donations?: DonationCreateNestedManyWithoutUserInput
+    eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
+    prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
+    testimonials?: TestimonialCreateNestedManyWithoutUserInput
+    eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
+    mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
+    eventsCreated?: EventCreateNestedManyWithoutCreatedByInput
+    eventMediaUploads?: EventMediaCreateNestedManyWithoutUploadedByInput
+    donationSessions?: DonationSessionCreateNestedManyWithoutMemberInput
+    receipts?: ReceiptCreateNestedManyWithoutMemberInput
+    notificationLogs?: NotificationLogCreateNestedManyWithoutRecipientInput
+    auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    deviceTokens?: DeviceTokenCreateNestedManyWithoutUserInput
+    eventAttendance?: EventAttendanceCreateNestedManyWithoutMemberInput
+    sermonLikes?: SermonLikeCreateNestedManyWithoutUserInput
+    sermonComments?: SermonCommentCreateNestedManyWithoutUserInput
+    sermonBookmarks?: SermonBookmarkCreateNestedManyWithoutUserInput
+    sermonViews?: SermonViewCreateNestedManyWithoutUserInput
+    sermonDownloads?: SermonDownloadCreateNestedManyWithoutUserInput
+    smsMessages?: SmsMessageCreateNestedManyWithoutMemberInput
+    notificationPreferences?: MemberNotificationPreferenceCreateNestedOneWithoutUserInput
+    smsAuditLogs?: SmsAuditLogCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    issueReports?: IssueReportCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutVolunteersInput = {
+    id?: string
+    name: string
+    email: string
+    emailVerified?: Date | string | null
+    image?: string | null
+    profilePublicId?: string | null
+    password: string
+    role?: $Enums.UserRole
+    phone?: string | null
+    address?: string | null
+    branch?: string | null
+    branchId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    donations?: DonationUncheckedCreateNestedManyWithoutUserInput
+    eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
+    prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
+    testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
+    eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
+    mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
+    eventsCreated?: EventUncheckedCreateNestedManyWithoutCreatedByInput
+    eventMediaUploads?: EventMediaUncheckedCreateNestedManyWithoutUploadedByInput
+    donationSessions?: DonationSessionUncheckedCreateNestedManyWithoutMemberInput
+    receipts?: ReceiptUncheckedCreateNestedManyWithoutMemberInput
+    notificationLogs?: NotificationLogUncheckedCreateNestedManyWithoutRecipientInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    deviceTokens?: DeviceTokenUncheckedCreateNestedManyWithoutUserInput
+    eventAttendance?: EventAttendanceUncheckedCreateNestedManyWithoutMemberInput
+    sermonLikes?: SermonLikeUncheckedCreateNestedManyWithoutUserInput
+    sermonComments?: SermonCommentUncheckedCreateNestedManyWithoutUserInput
+    sermonBookmarks?: SermonBookmarkUncheckedCreateNestedManyWithoutUserInput
+    sermonViews?: SermonViewUncheckedCreateNestedManyWithoutUserInput
+    sermonDownloads?: SermonDownloadUncheckedCreateNestedManyWithoutUserInput
+    smsMessages?: SmsMessageUncheckedCreateNestedManyWithoutMemberInput
+    notificationPreferences?: MemberNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+    smsAuditLogs?: SmsAuditLogUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    issueReports?: IssueReportUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutVolunteersInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutVolunteersInput, UserUncheckedCreateWithoutVolunteersInput>
+  }
+
+  export type BranchCreateWithoutVolunteersInput = {
+    id?: string
+    name: string
+    address?: string | null
+    mapsUrl?: string | null
+    serviceHours?: string | null
+    phone?: string | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserCreateNestedManyWithoutBranchRefInput
+    announcements?: AnnouncementCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutBranchRefInput
+    eventReports?: EventReportCreateNestedManyWithoutBranchInput
+    events?: EventCreateNestedManyWithoutBranchInput
+    donationSessions?: DonationSessionCreateNestedManyWithoutBranchInput
+    donations?: DonationCreateNestedManyWithoutBranchInput
+    galleryItems?: GalleryCreateNestedManyWithoutBranchInput
+    churchServices?: ChurchServiceCreateNestedManyWithoutBranchInput
+    pastors?: PastorCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchUncheckedCreateWithoutVolunteersInput = {
+    id?: string
+    name: string
+    address?: string | null
+    mapsUrl?: string | null
+    serviceHours?: string | null
+    phone?: string | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserUncheckedCreateNestedManyWithoutBranchRefInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutBranchRefInput
+    eventReports?: EventReportUncheckedCreateNestedManyWithoutBranchInput
+    events?: EventUncheckedCreateNestedManyWithoutBranchInput
+    donationSessions?: DonationSessionUncheckedCreateNestedManyWithoutBranchInput
+    donations?: DonationUncheckedCreateNestedManyWithoutBranchInput
+    galleryItems?: GalleryUncheckedCreateNestedManyWithoutBranchInput
+    churchServices?: ChurchServiceUncheckedCreateNestedManyWithoutBranchInput
+    pastors?: PastorUncheckedCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchCreateOrConnectWithoutVolunteersInput = {
+    where: BranchWhereUniqueInput
+    create: XOR<BranchCreateWithoutVolunteersInput, BranchUncheckedCreateWithoutVolunteersInput>
+  }
+
+  export type UserUpsertWithoutVolunteersInput = {
+    update: XOR<UserUpdateWithoutVolunteersInput, UserUncheckedUpdateWithoutVolunteersInput>
+    create: XOR<UserCreateWithoutVolunteersInput, UserUncheckedCreateWithoutVolunteersInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutVolunteersInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutVolunteersInput, UserUncheckedUpdateWithoutVolunteersInput>
+  }
+
+  export type UserUpdateWithoutVolunteersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    profilePublicId?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
+    donations?: DonationUpdateManyWithoutUserNestedInput
+    eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
+    prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
+    testimonials?: TestimonialUpdateManyWithoutUserNestedInput
+    eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
+    mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
+    eventsCreated?: EventUpdateManyWithoutCreatedByNestedInput
+    eventMediaUploads?: EventMediaUpdateManyWithoutUploadedByNestedInput
+    donationSessions?: DonationSessionUpdateManyWithoutMemberNestedInput
+    receipts?: ReceiptUpdateManyWithoutMemberNestedInput
+    notificationLogs?: NotificationLogUpdateManyWithoutRecipientNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    deviceTokens?: DeviceTokenUpdateManyWithoutUserNestedInput
+    eventAttendance?: EventAttendanceUpdateManyWithoutMemberNestedInput
+    sermonLikes?: SermonLikeUpdateManyWithoutUserNestedInput
+    sermonComments?: SermonCommentUpdateManyWithoutUserNestedInput
+    sermonBookmarks?: SermonBookmarkUpdateManyWithoutUserNestedInput
+    sermonViews?: SermonViewUpdateManyWithoutUserNestedInput
+    sermonDownloads?: SermonDownloadUpdateManyWithoutUserNestedInput
+    smsMessages?: SmsMessageUpdateManyWithoutMemberNestedInput
+    notificationPreferences?: MemberNotificationPreferenceUpdateOneWithoutUserNestedInput
+    smsAuditLogs?: SmsAuditLogUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    issueReports?: IssueReportUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutVolunteersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    profilePublicId?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
+    eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
+    prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
+    testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
+    eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
+    eventsCreated?: EventUncheckedUpdateManyWithoutCreatedByNestedInput
+    eventMediaUploads?: EventMediaUncheckedUpdateManyWithoutUploadedByNestedInput
+    donationSessions?: DonationSessionUncheckedUpdateManyWithoutMemberNestedInput
+    receipts?: ReceiptUncheckedUpdateManyWithoutMemberNestedInput
+    notificationLogs?: NotificationLogUncheckedUpdateManyWithoutRecipientNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    deviceTokens?: DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+    eventAttendance?: EventAttendanceUncheckedUpdateManyWithoutMemberNestedInput
+    sermonLikes?: SermonLikeUncheckedUpdateManyWithoutUserNestedInput
+    sermonComments?: SermonCommentUncheckedUpdateManyWithoutUserNestedInput
+    sermonBookmarks?: SermonBookmarkUncheckedUpdateManyWithoutUserNestedInput
+    sermonViews?: SermonViewUncheckedUpdateManyWithoutUserNestedInput
+    sermonDownloads?: SermonDownloadUncheckedUpdateManyWithoutUserNestedInput
+    smsMessages?: SmsMessageUncheckedUpdateManyWithoutMemberNestedInput
+    notificationPreferences?: MemberNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    smsAuditLogs?: SmsAuditLogUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    issueReports?: IssueReportUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type BranchUpsertWithoutVolunteersInput = {
+    update: XOR<BranchUpdateWithoutVolunteersInput, BranchUncheckedUpdateWithoutVolunteersInput>
+    create: XOR<BranchCreateWithoutVolunteersInput, BranchUncheckedCreateWithoutVolunteersInput>
+    where?: BranchWhereInput
+  }
+
+  export type BranchUpdateToOneWithWhereWithoutVolunteersInput = {
+    where?: BranchWhereInput
+    data: XOR<BranchUpdateWithoutVolunteersInput, BranchUncheckedUpdateWithoutVolunteersInput>
+  }
+
+  export type BranchUpdateWithoutVolunteersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    mapsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceHours?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUpdateManyWithoutBranchRefNestedInput
+    announcements?: AnnouncementUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutBranchRefNestedInput
+    eventReports?: EventReportUpdateManyWithoutBranchNestedInput
+    events?: EventUpdateManyWithoutBranchNestedInput
+    donationSessions?: DonationSessionUpdateManyWithoutBranchNestedInput
+    donations?: DonationUpdateManyWithoutBranchNestedInput
+    galleryItems?: GalleryUpdateManyWithoutBranchNestedInput
+    churchServices?: ChurchServiceUpdateManyWithoutBranchNestedInput
+    pastors?: PastorUpdateManyWithoutBranchNestedInput
+  }
+
+  export type BranchUncheckedUpdateWithoutVolunteersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    mapsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceHours?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUncheckedUpdateManyWithoutBranchRefNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
+    eventReports?: EventReportUncheckedUpdateManyWithoutBranchNestedInput
+    events?: EventUncheckedUpdateManyWithoutBranchNestedInput
+    donationSessions?: DonationSessionUncheckedUpdateManyWithoutBranchNestedInput
+    donations?: DonationUncheckedUpdateManyWithoutBranchNestedInput
+    galleryItems?: GalleryUncheckedUpdateManyWithoutBranchNestedInput
+    churchServices?: ChurchServiceUncheckedUpdateManyWithoutBranchNestedInput
+    pastors?: PastorUncheckedUpdateManyWithoutBranchNestedInput
+  }
+
   export type NgoMediaCreateWithoutProjectInput = {
     id?: string
     title?: string | null
@@ -128401,19 +131663,35 @@ export namespace Prisma {
     name: string
     email: string
     phone?: string | null
+    ministry?: string | null
+    branch?: string | null
+    availability?: NgoVolunteerCreateavailabilityInput | string[]
+    contactMethod?: string | null
     skills?: string | null
+    reviewNotes?: string | null
     status?: string
+    idempotencyKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    member?: UserCreateNestedOneWithoutNgoVolunteersInput
+    branchRef?: BranchCreateNestedOneWithoutNgoVolunteersInput
   }
 
   export type NgoVolunteerUncheckedCreateWithoutProjectInput = {
     id?: string
+    memberId?: string | null
     name: string
     email: string
     phone?: string | null
+    ministry?: string | null
+    branch?: string | null
+    branchId?: string | null
+    availability?: NgoVolunteerCreateavailabilityInput | string[]
+    contactMethod?: string | null
     skills?: string | null
+    reviewNotes?: string | null
     status?: string
+    idempotencyKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -128475,21 +131753,6 @@ export namespace Prisma {
   export type NgoVolunteerUpdateManyWithWhereWithoutProjectInput = {
     where: NgoVolunteerScalarWhereInput
     data: XOR<NgoVolunteerUpdateManyMutationInput, NgoVolunteerUncheckedUpdateManyWithoutProjectInput>
-  }
-
-  export type NgoVolunteerScalarWhereInput = {
-    AND?: NgoVolunteerScalarWhereInput | NgoVolunteerScalarWhereInput[]
-    OR?: NgoVolunteerScalarWhereInput[]
-    NOT?: NgoVolunteerScalarWhereInput | NgoVolunteerScalarWhereInput[]
-    id?: StringFilter<"NgoVolunteer"> | string
-    name?: StringFilter<"NgoVolunteer"> | string
-    email?: StringFilter<"NgoVolunteer"> | string
-    phone?: StringNullableFilter<"NgoVolunteer"> | string | null
-    skills?: StringNullableFilter<"NgoVolunteer"> | string | null
-    status?: StringFilter<"NgoVolunteer"> | string
-    projectId?: StringNullableFilter<"NgoVolunteer"> | string | null
-    createdAt?: DateTimeFilter<"NgoVolunteer"> | Date | string
-    updatedAt?: DateTimeFilter<"NgoVolunteer"> | Date | string
   }
 
   export type NgoProjectCreateWithoutMediaInput = {
@@ -128564,6 +131827,146 @@ export namespace Prisma {
     volunteers?: NgoVolunteerUncheckedUpdateManyWithoutProjectNestedInput
   }
 
+  export type UserCreateWithoutNgoVolunteersInput = {
+    id?: string
+    name: string
+    email: string
+    emailVerified?: Date | string | null
+    image?: string | null
+    profilePublicId?: string | null
+    password: string
+    role?: $Enums.UserRole
+    phone?: string | null
+    address?: string | null
+    branch?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
+    donations?: DonationCreateNestedManyWithoutUserInput
+    eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
+    prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
+    testimonials?: TestimonialCreateNestedManyWithoutUserInput
+    eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
+    mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
+    eventsCreated?: EventCreateNestedManyWithoutCreatedByInput
+    eventMediaUploads?: EventMediaCreateNestedManyWithoutUploadedByInput
+    donationSessions?: DonationSessionCreateNestedManyWithoutMemberInput
+    receipts?: ReceiptCreateNestedManyWithoutMemberInput
+    notificationLogs?: NotificationLogCreateNestedManyWithoutRecipientInput
+    auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    deviceTokens?: DeviceTokenCreateNestedManyWithoutUserInput
+    eventAttendance?: EventAttendanceCreateNestedManyWithoutMemberInput
+    sermonLikes?: SermonLikeCreateNestedManyWithoutUserInput
+    sermonComments?: SermonCommentCreateNestedManyWithoutUserInput
+    sermonBookmarks?: SermonBookmarkCreateNestedManyWithoutUserInput
+    sermonViews?: SermonViewCreateNestedManyWithoutUserInput
+    sermonDownloads?: SermonDownloadCreateNestedManyWithoutUserInput
+    smsMessages?: SmsMessageCreateNestedManyWithoutMemberInput
+    notificationPreferences?: MemberNotificationPreferenceCreateNestedOneWithoutUserInput
+    smsAuditLogs?: SmsAuditLogCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    issueReports?: IssueReportCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutNgoVolunteersInput = {
+    id?: string
+    name: string
+    email: string
+    emailVerified?: Date | string | null
+    image?: string | null
+    profilePublicId?: string | null
+    password: string
+    role?: $Enums.UserRole
+    phone?: string | null
+    address?: string | null
+    branch?: string | null
+    branchId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    donations?: DonationUncheckedCreateNestedManyWithoutUserInput
+    eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
+    prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
+    testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
+    eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
+    mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
+    eventsCreated?: EventUncheckedCreateNestedManyWithoutCreatedByInput
+    eventMediaUploads?: EventMediaUncheckedCreateNestedManyWithoutUploadedByInput
+    donationSessions?: DonationSessionUncheckedCreateNestedManyWithoutMemberInput
+    receipts?: ReceiptUncheckedCreateNestedManyWithoutMemberInput
+    notificationLogs?: NotificationLogUncheckedCreateNestedManyWithoutRecipientInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    deviceTokens?: DeviceTokenUncheckedCreateNestedManyWithoutUserInput
+    eventAttendance?: EventAttendanceUncheckedCreateNestedManyWithoutMemberInput
+    sermonLikes?: SermonLikeUncheckedCreateNestedManyWithoutUserInput
+    sermonComments?: SermonCommentUncheckedCreateNestedManyWithoutUserInput
+    sermonBookmarks?: SermonBookmarkUncheckedCreateNestedManyWithoutUserInput
+    sermonViews?: SermonViewUncheckedCreateNestedManyWithoutUserInput
+    sermonDownloads?: SermonDownloadUncheckedCreateNestedManyWithoutUserInput
+    smsMessages?: SmsMessageUncheckedCreateNestedManyWithoutMemberInput
+    notificationPreferences?: MemberNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+    smsAuditLogs?: SmsAuditLogUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    issueReports?: IssueReportUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutNgoVolunteersInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutNgoVolunteersInput, UserUncheckedCreateWithoutNgoVolunteersInput>
+  }
+
+  export type BranchCreateWithoutNgoVolunteersInput = {
+    id?: string
+    name: string
+    address?: string | null
+    mapsUrl?: string | null
+    serviceHours?: string | null
+    phone?: string | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserCreateNestedManyWithoutBranchRefInput
+    announcements?: AnnouncementCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerCreateNestedManyWithoutBranchRefInput
+    eventReports?: EventReportCreateNestedManyWithoutBranchInput
+    events?: EventCreateNestedManyWithoutBranchInput
+    donationSessions?: DonationSessionCreateNestedManyWithoutBranchInput
+    donations?: DonationCreateNestedManyWithoutBranchInput
+    galleryItems?: GalleryCreateNestedManyWithoutBranchInput
+    churchServices?: ChurchServiceCreateNestedManyWithoutBranchInput
+    pastors?: PastorCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchUncheckedCreateWithoutNgoVolunteersInput = {
+    id?: string
+    name: string
+    address?: string | null
+    mapsUrl?: string | null
+    serviceHours?: string | null
+    phone?: string | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserUncheckedCreateNestedManyWithoutBranchRefInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutBranchRefInput
+    eventReports?: EventReportUncheckedCreateNestedManyWithoutBranchInput
+    events?: EventUncheckedCreateNestedManyWithoutBranchInput
+    donationSessions?: DonationSessionUncheckedCreateNestedManyWithoutBranchInput
+    donations?: DonationUncheckedCreateNestedManyWithoutBranchInput
+    galleryItems?: GalleryUncheckedCreateNestedManyWithoutBranchInput
+    churchServices?: ChurchServiceUncheckedCreateNestedManyWithoutBranchInput
+    pastors?: PastorUncheckedCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchCreateOrConnectWithoutNgoVolunteersInput = {
+    where: BranchWhereUniqueInput
+    create: XOR<BranchCreateWithoutNgoVolunteersInput, BranchUncheckedCreateWithoutNgoVolunteersInput>
+  }
+
   export type NgoProjectCreateWithoutVolunteersInput = {
     id?: string
     title: string
@@ -128595,6 +131998,158 @@ export namespace Prisma {
   export type NgoProjectCreateOrConnectWithoutVolunteersInput = {
     where: NgoProjectWhereUniqueInput
     create: XOR<NgoProjectCreateWithoutVolunteersInput, NgoProjectUncheckedCreateWithoutVolunteersInput>
+  }
+
+  export type UserUpsertWithoutNgoVolunteersInput = {
+    update: XOR<UserUpdateWithoutNgoVolunteersInput, UserUncheckedUpdateWithoutNgoVolunteersInput>
+    create: XOR<UserCreateWithoutNgoVolunteersInput, UserUncheckedCreateWithoutNgoVolunteersInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutNgoVolunteersInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutNgoVolunteersInput, UserUncheckedUpdateWithoutNgoVolunteersInput>
+  }
+
+  export type UserUpdateWithoutNgoVolunteersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    profilePublicId?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
+    donations?: DonationUpdateManyWithoutUserNestedInput
+    eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
+    prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
+    testimonials?: TestimonialUpdateManyWithoutUserNestedInput
+    eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
+    mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
+    eventsCreated?: EventUpdateManyWithoutCreatedByNestedInput
+    eventMediaUploads?: EventMediaUpdateManyWithoutUploadedByNestedInput
+    donationSessions?: DonationSessionUpdateManyWithoutMemberNestedInput
+    receipts?: ReceiptUpdateManyWithoutMemberNestedInput
+    notificationLogs?: NotificationLogUpdateManyWithoutRecipientNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    deviceTokens?: DeviceTokenUpdateManyWithoutUserNestedInput
+    eventAttendance?: EventAttendanceUpdateManyWithoutMemberNestedInput
+    sermonLikes?: SermonLikeUpdateManyWithoutUserNestedInput
+    sermonComments?: SermonCommentUpdateManyWithoutUserNestedInput
+    sermonBookmarks?: SermonBookmarkUpdateManyWithoutUserNestedInput
+    sermonViews?: SermonViewUpdateManyWithoutUserNestedInput
+    sermonDownloads?: SermonDownloadUpdateManyWithoutUserNestedInput
+    smsMessages?: SmsMessageUpdateManyWithoutMemberNestedInput
+    notificationPreferences?: MemberNotificationPreferenceUpdateOneWithoutUserNestedInput
+    smsAuditLogs?: SmsAuditLogUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    issueReports?: IssueReportUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutNgoVolunteersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    profilePublicId?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
+    eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
+    prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
+    testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
+    eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
+    eventsCreated?: EventUncheckedUpdateManyWithoutCreatedByNestedInput
+    eventMediaUploads?: EventMediaUncheckedUpdateManyWithoutUploadedByNestedInput
+    donationSessions?: DonationSessionUncheckedUpdateManyWithoutMemberNestedInput
+    receipts?: ReceiptUncheckedUpdateManyWithoutMemberNestedInput
+    notificationLogs?: NotificationLogUncheckedUpdateManyWithoutRecipientNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    deviceTokens?: DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+    eventAttendance?: EventAttendanceUncheckedUpdateManyWithoutMemberNestedInput
+    sermonLikes?: SermonLikeUncheckedUpdateManyWithoutUserNestedInput
+    sermonComments?: SermonCommentUncheckedUpdateManyWithoutUserNestedInput
+    sermonBookmarks?: SermonBookmarkUncheckedUpdateManyWithoutUserNestedInput
+    sermonViews?: SermonViewUncheckedUpdateManyWithoutUserNestedInput
+    sermonDownloads?: SermonDownloadUncheckedUpdateManyWithoutUserNestedInput
+    smsMessages?: SmsMessageUncheckedUpdateManyWithoutMemberNestedInput
+    notificationPreferences?: MemberNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    smsAuditLogs?: SmsAuditLogUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    issueReports?: IssueReportUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type BranchUpsertWithoutNgoVolunteersInput = {
+    update: XOR<BranchUpdateWithoutNgoVolunteersInput, BranchUncheckedUpdateWithoutNgoVolunteersInput>
+    create: XOR<BranchCreateWithoutNgoVolunteersInput, BranchUncheckedCreateWithoutNgoVolunteersInput>
+    where?: BranchWhereInput
+  }
+
+  export type BranchUpdateToOneWithWhereWithoutNgoVolunteersInput = {
+    where?: BranchWhereInput
+    data: XOR<BranchUpdateWithoutNgoVolunteersInput, BranchUncheckedUpdateWithoutNgoVolunteersInput>
+  }
+
+  export type BranchUpdateWithoutNgoVolunteersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    mapsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceHours?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUpdateManyWithoutBranchRefNestedInput
+    announcements?: AnnouncementUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUpdateManyWithoutBranchRefNestedInput
+    eventReports?: EventReportUpdateManyWithoutBranchNestedInput
+    events?: EventUpdateManyWithoutBranchNestedInput
+    donationSessions?: DonationSessionUpdateManyWithoutBranchNestedInput
+    donations?: DonationUpdateManyWithoutBranchNestedInput
+    galleryItems?: GalleryUpdateManyWithoutBranchNestedInput
+    churchServices?: ChurchServiceUpdateManyWithoutBranchNestedInput
+    pastors?: PastorUpdateManyWithoutBranchNestedInput
+  }
+
+  export type BranchUncheckedUpdateWithoutNgoVolunteersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    mapsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceHours?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUncheckedUpdateManyWithoutBranchRefNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
+    eventReports?: EventReportUncheckedUpdateManyWithoutBranchNestedInput
+    events?: EventUncheckedUpdateManyWithoutBranchNestedInput
+    donationSessions?: DonationSessionUncheckedUpdateManyWithoutBranchNestedInput
+    donations?: DonationUncheckedUpdateManyWithoutBranchNestedInput
+    galleryItems?: GalleryUncheckedUpdateManyWithoutBranchNestedInput
+    churchServices?: ChurchServiceUncheckedUpdateManyWithoutBranchNestedInput
+    pastors?: PastorUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type NgoProjectUpsertWithoutVolunteersInput = {
@@ -128634,6 +132189,238 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     media?: NgoMediaUncheckedUpdateManyWithoutProjectNestedInput
+  }
+
+  export type UserCreateWithoutBranchRefInput = {
+    id?: string
+    name: string
+    email: string
+    emailVerified?: Date | string | null
+    image?: string | null
+    profilePublicId?: string | null
+    password: string
+    role?: $Enums.UserRole
+    phone?: string | null
+    address?: string | null
+    branch?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    donations?: DonationCreateNestedManyWithoutUserInput
+    eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
+    prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
+    testimonials?: TestimonialCreateNestedManyWithoutUserInput
+    eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
+    mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
+    eventsCreated?: EventCreateNestedManyWithoutCreatedByInput
+    eventMediaUploads?: EventMediaCreateNestedManyWithoutUploadedByInput
+    donationSessions?: DonationSessionCreateNestedManyWithoutMemberInput
+    receipts?: ReceiptCreateNestedManyWithoutMemberInput
+    notificationLogs?: NotificationLogCreateNestedManyWithoutRecipientInput
+    auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    deviceTokens?: DeviceTokenCreateNestedManyWithoutUserInput
+    eventAttendance?: EventAttendanceCreateNestedManyWithoutMemberInput
+    sermonLikes?: SermonLikeCreateNestedManyWithoutUserInput
+    sermonComments?: SermonCommentCreateNestedManyWithoutUserInput
+    sermonBookmarks?: SermonBookmarkCreateNestedManyWithoutUserInput
+    sermonViews?: SermonViewCreateNestedManyWithoutUserInput
+    sermonDownloads?: SermonDownloadCreateNestedManyWithoutUserInput
+    smsMessages?: SmsMessageCreateNestedManyWithoutMemberInput
+    notificationPreferences?: MemberNotificationPreferenceCreateNestedOneWithoutUserInput
+    smsAuditLogs?: SmsAuditLogCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    issueReports?: IssueReportCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutBranchRefInput = {
+    id?: string
+    name: string
+    email: string
+    emailVerified?: Date | string | null
+    image?: string | null
+    profilePublicId?: string | null
+    password: string
+    role?: $Enums.UserRole
+    phone?: string | null
+    address?: string | null
+    branch?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    donations?: DonationUncheckedCreateNestedManyWithoutUserInput
+    eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
+    prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
+    testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
+    eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
+    mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
+    eventsCreated?: EventUncheckedCreateNestedManyWithoutCreatedByInput
+    eventMediaUploads?: EventMediaUncheckedCreateNestedManyWithoutUploadedByInput
+    donationSessions?: DonationSessionUncheckedCreateNestedManyWithoutMemberInput
+    receipts?: ReceiptUncheckedCreateNestedManyWithoutMemberInput
+    notificationLogs?: NotificationLogUncheckedCreateNestedManyWithoutRecipientInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    deviceTokens?: DeviceTokenUncheckedCreateNestedManyWithoutUserInput
+    eventAttendance?: EventAttendanceUncheckedCreateNestedManyWithoutMemberInput
+    sermonLikes?: SermonLikeUncheckedCreateNestedManyWithoutUserInput
+    sermonComments?: SermonCommentUncheckedCreateNestedManyWithoutUserInput
+    sermonBookmarks?: SermonBookmarkUncheckedCreateNestedManyWithoutUserInput
+    sermonViews?: SermonViewUncheckedCreateNestedManyWithoutUserInput
+    sermonDownloads?: SermonDownloadUncheckedCreateNestedManyWithoutUserInput
+    smsMessages?: SmsMessageUncheckedCreateNestedManyWithoutMemberInput
+    notificationPreferences?: MemberNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+    smsAuditLogs?: SmsAuditLogUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    issueReports?: IssueReportUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutBranchRefInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutBranchRefInput, UserUncheckedCreateWithoutBranchRefInput>
+  }
+
+  export type UserCreateManyBranchRefInputEnvelope = {
+    data: UserCreateManyBranchRefInput | UserCreateManyBranchRefInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AnnouncementCreateWithoutBranchRefInput = {
+    id?: string
+    title: string
+    content: string
+    priority?: $Enums.Priority
+    branch?: string
+    isActive?: boolean
+    expiresAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    author?: UserCreateNestedOneWithoutAnnouncementsInput
+  }
+
+  export type AnnouncementUncheckedCreateWithoutBranchRefInput = {
+    id?: string
+    title: string
+    content: string
+    priority?: $Enums.Priority
+    branch?: string
+    authorId?: string | null
+    isActive?: boolean
+    expiresAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AnnouncementCreateOrConnectWithoutBranchRefInput = {
+    where: AnnouncementWhereUniqueInput
+    create: XOR<AnnouncementCreateWithoutBranchRefInput, AnnouncementUncheckedCreateWithoutBranchRefInput>
+  }
+
+  export type AnnouncementCreateManyBranchRefInputEnvelope = {
+    data: AnnouncementCreateManyBranchRefInput | AnnouncementCreateManyBranchRefInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type VolunteerCreateWithoutBranchRefInput = {
+    id?: string
+    name: string
+    email: string
+    phone?: string | null
+    ministry: string
+    branch?: string | null
+    availability?: VolunteerCreateavailabilityInput | string[]
+    skills?: string | null
+    experience?: string | null
+    contactMethod?: string | null
+    applicationType?: string
+    reviewNotes?: string | null
+    status?: string
+    appliedAt: string
+    idempotencyKey?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    member?: UserCreateNestedOneWithoutVolunteersInput
+  }
+
+  export type VolunteerUncheckedCreateWithoutBranchRefInput = {
+    id?: string
+    memberId?: string | null
+    name: string
+    email: string
+    phone?: string | null
+    ministry: string
+    branch?: string | null
+    availability?: VolunteerCreateavailabilityInput | string[]
+    skills?: string | null
+    experience?: string | null
+    contactMethod?: string | null
+    applicationType?: string
+    reviewNotes?: string | null
+    status?: string
+    appliedAt: string
+    idempotencyKey?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VolunteerCreateOrConnectWithoutBranchRefInput = {
+    where: VolunteerWhereUniqueInput
+    create: XOR<VolunteerCreateWithoutBranchRefInput, VolunteerUncheckedCreateWithoutBranchRefInput>
+  }
+
+  export type VolunteerCreateManyBranchRefInputEnvelope = {
+    data: VolunteerCreateManyBranchRefInput | VolunteerCreateManyBranchRefInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type NgoVolunteerCreateWithoutBranchRefInput = {
+    id?: string
+    name: string
+    email: string
+    phone?: string | null
+    ministry?: string | null
+    branch?: string | null
+    availability?: NgoVolunteerCreateavailabilityInput | string[]
+    contactMethod?: string | null
+    skills?: string | null
+    reviewNotes?: string | null
+    status?: string
+    idempotencyKey?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    member?: UserCreateNestedOneWithoutNgoVolunteersInput
+    project?: NgoProjectCreateNestedOneWithoutVolunteersInput
+  }
+
+  export type NgoVolunteerUncheckedCreateWithoutBranchRefInput = {
+    id?: string
+    memberId?: string | null
+    name: string
+    email: string
+    phone?: string | null
+    ministry?: string | null
+    branch?: string | null
+    availability?: NgoVolunteerCreateavailabilityInput | string[]
+    contactMethod?: string | null
+    skills?: string | null
+    reviewNotes?: string | null
+    status?: string
+    idempotencyKey?: string | null
+    projectId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type NgoVolunteerCreateOrConnectWithoutBranchRefInput = {
+    where: NgoVolunteerWhereUniqueInput
+    create: XOR<NgoVolunteerCreateWithoutBranchRefInput, NgoVolunteerUncheckedCreateWithoutBranchRefInput>
+  }
+
+  export type NgoVolunteerCreateManyBranchRefInputEnvelope = {
+    data: NgoVolunteerCreateManyBranchRefInput | NgoVolunteerCreateManyBranchRefInput[]
+    skipDuplicates?: boolean
   }
 
   export type EventReportCreateWithoutBranchInput = {
@@ -128816,10 +132603,12 @@ export namespace Prisma {
 
   export type DonationSessionCreateWithoutBranchInput = {
     id?: string
+    branchName?: string | null
     amount: number
     currency?: string
     referenceNumber: string
     razorpayOrderId?: string | null
+    idempotencyKey?: string | null
     campaignId?: string | null
     campaignName?: string | null
     donorName?: string | null
@@ -128849,11 +132638,13 @@ export namespace Prisma {
   export type DonationSessionUncheckedCreateWithoutBranchInput = {
     id?: string
     memberId?: string | null
+    branchName?: string | null
     purposeId: string
     amount: number
     currency?: string
     referenceNumber: string
     razorpayOrderId?: string | null
+    idempotencyKey?: string | null
     campaignId?: string | null
     campaignName?: string | null
     donorName?: string | null
@@ -128893,6 +132684,7 @@ export namespace Prisma {
     amount: number
     currency?: string
     purpose: string
+    branchName?: string | null
     campaignId?: string | null
     campaignName?: string | null
     paymentMethod: string
@@ -128901,6 +132693,7 @@ export namespace Prisma {
     razorpayOrderId?: string | null
     razorpayPaymentId?: string | null
     razorpaySignature?: string | null
+    idempotencyKey?: string | null
     donorName?: string | null
     donorEmail?: string | null
     donorPhone?: string | null
@@ -128927,6 +132720,7 @@ export namespace Prisma {
     currency?: string
     purpose: string
     purposeId?: string | null
+    branchName?: string | null
     sessionId?: string | null
     campaignId?: string | null
     campaignName?: string | null
@@ -128936,6 +132730,7 @@ export namespace Prisma {
     razorpayOrderId?: string | null
     razorpayPaymentId?: string | null
     razorpaySignature?: string | null
+    idempotencyKey?: string | null
     donorName?: string | null
     donorEmail?: string | null
     donorPhone?: string | null
@@ -129128,6 +132923,90 @@ export namespace Prisma {
   export type PastorCreateManyBranchInputEnvelope = {
     data: PastorCreateManyBranchInput | PastorCreateManyBranchInput[]
     skipDuplicates?: boolean
+  }
+
+  export type UserUpsertWithWhereUniqueWithoutBranchRefInput = {
+    where: UserWhereUniqueInput
+    update: XOR<UserUpdateWithoutBranchRefInput, UserUncheckedUpdateWithoutBranchRefInput>
+    create: XOR<UserCreateWithoutBranchRefInput, UserUncheckedCreateWithoutBranchRefInput>
+  }
+
+  export type UserUpdateWithWhereUniqueWithoutBranchRefInput = {
+    where: UserWhereUniqueInput
+    data: XOR<UserUpdateWithoutBranchRefInput, UserUncheckedUpdateWithoutBranchRefInput>
+  }
+
+  export type UserUpdateManyWithWhereWithoutBranchRefInput = {
+    where: UserScalarWhereInput
+    data: XOR<UserUpdateManyMutationInput, UserUncheckedUpdateManyWithoutBranchRefInput>
+  }
+
+  export type UserScalarWhereInput = {
+    AND?: UserScalarWhereInput | UserScalarWhereInput[]
+    OR?: UserScalarWhereInput[]
+    NOT?: UserScalarWhereInput | UserScalarWhereInput[]
+    id?: StringFilter<"User"> | string
+    name?: StringFilter<"User"> | string
+    email?: StringFilter<"User"> | string
+    emailVerified?: DateTimeNullableFilter<"User"> | Date | string | null
+    image?: StringNullableFilter<"User"> | string | null
+    profilePublicId?: StringNullableFilter<"User"> | string | null
+    password?: StringFilter<"User"> | string
+    role?: EnumUserRoleFilter<"User"> | $Enums.UserRole
+    phone?: StringNullableFilter<"User"> | string | null
+    address?: StringNullableFilter<"User"> | string | null
+    branch?: StringNullableFilter<"User"> | string | null
+    branchId?: StringNullableFilter<"User"> | string | null
+    createdAt?: DateTimeFilter<"User"> | Date | string
+    updatedAt?: DateTimeFilter<"User"> | Date | string
+  }
+
+  export type AnnouncementUpsertWithWhereUniqueWithoutBranchRefInput = {
+    where: AnnouncementWhereUniqueInput
+    update: XOR<AnnouncementUpdateWithoutBranchRefInput, AnnouncementUncheckedUpdateWithoutBranchRefInput>
+    create: XOR<AnnouncementCreateWithoutBranchRefInput, AnnouncementUncheckedCreateWithoutBranchRefInput>
+  }
+
+  export type AnnouncementUpdateWithWhereUniqueWithoutBranchRefInput = {
+    where: AnnouncementWhereUniqueInput
+    data: XOR<AnnouncementUpdateWithoutBranchRefInput, AnnouncementUncheckedUpdateWithoutBranchRefInput>
+  }
+
+  export type AnnouncementUpdateManyWithWhereWithoutBranchRefInput = {
+    where: AnnouncementScalarWhereInput
+    data: XOR<AnnouncementUpdateManyMutationInput, AnnouncementUncheckedUpdateManyWithoutBranchRefInput>
+  }
+
+  export type VolunteerUpsertWithWhereUniqueWithoutBranchRefInput = {
+    where: VolunteerWhereUniqueInput
+    update: XOR<VolunteerUpdateWithoutBranchRefInput, VolunteerUncheckedUpdateWithoutBranchRefInput>
+    create: XOR<VolunteerCreateWithoutBranchRefInput, VolunteerUncheckedCreateWithoutBranchRefInput>
+  }
+
+  export type VolunteerUpdateWithWhereUniqueWithoutBranchRefInput = {
+    where: VolunteerWhereUniqueInput
+    data: XOR<VolunteerUpdateWithoutBranchRefInput, VolunteerUncheckedUpdateWithoutBranchRefInput>
+  }
+
+  export type VolunteerUpdateManyWithWhereWithoutBranchRefInput = {
+    where: VolunteerScalarWhereInput
+    data: XOR<VolunteerUpdateManyMutationInput, VolunteerUncheckedUpdateManyWithoutBranchRefInput>
+  }
+
+  export type NgoVolunteerUpsertWithWhereUniqueWithoutBranchRefInput = {
+    where: NgoVolunteerWhereUniqueInput
+    update: XOR<NgoVolunteerUpdateWithoutBranchRefInput, NgoVolunteerUncheckedUpdateWithoutBranchRefInput>
+    create: XOR<NgoVolunteerCreateWithoutBranchRefInput, NgoVolunteerUncheckedCreateWithoutBranchRefInput>
+  }
+
+  export type NgoVolunteerUpdateWithWhereUniqueWithoutBranchRefInput = {
+    where: NgoVolunteerWhereUniqueInput
+    data: XOR<NgoVolunteerUpdateWithoutBranchRefInput, NgoVolunteerUncheckedUpdateWithoutBranchRefInput>
+  }
+
+  export type NgoVolunteerUpdateManyWithWhereWithoutBranchRefInput = {
+    where: NgoVolunteerScalarWhereInput
+    data: XOR<NgoVolunteerUpdateManyMutationInput, NgoVolunteerUncheckedUpdateManyWithoutBranchRefInput>
   }
 
   export type EventReportUpsertWithWhereUniqueWithoutBranchInput = {
@@ -129332,6 +133211,11 @@ export namespace Prisma {
     phone?: string | null
     isActive?: boolean
     createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserCreateNestedManyWithoutBranchRefInput
+    announcements?: AnnouncementCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutBranchRefInput
     events?: EventCreateNestedManyWithoutBranchInput
     donationSessions?: DonationSessionCreateNestedManyWithoutBranchInput
     donations?: DonationCreateNestedManyWithoutBranchInput
@@ -129349,6 +133233,11 @@ export namespace Prisma {
     phone?: string | null
     isActive?: boolean
     createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserUncheckedCreateNestedManyWithoutBranchRefInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutBranchRefInput
     events?: EventUncheckedCreateNestedManyWithoutBranchInput
     donationSessions?: DonationSessionUncheckedCreateNestedManyWithoutBranchInput
     donations?: DonationUncheckedCreateNestedManyWithoutBranchInput
@@ -129486,11 +133375,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
     eventsCreated?: EventCreateNestedManyWithoutCreatedByInput
@@ -129524,11 +133418,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
     eventsCreated?: EventUncheckedCreateNestedManyWithoutCreatedByInput
@@ -129604,6 +133503,11 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUpdateManyWithoutBranchRefNestedInput
+    announcements?: AnnouncementUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutBranchRefNestedInput
     events?: EventUpdateManyWithoutBranchNestedInput
     donationSessions?: DonationSessionUpdateManyWithoutBranchNestedInput
     donations?: DonationUpdateManyWithoutBranchNestedInput
@@ -129621,6 +133525,11 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUncheckedUpdateManyWithoutBranchRefNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
     events?: EventUncheckedUpdateManyWithoutBranchNestedInput
     donationSessions?: DonationSessionUncheckedUpdateManyWithoutBranchNestedInput
     donations?: DonationUncheckedUpdateManyWithoutBranchNestedInput
@@ -129770,11 +133679,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
     eventsCreated?: EventUpdateManyWithoutCreatedByNestedInput
@@ -129808,11 +133722,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
     eventsCreated?: EventUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -129917,11 +133836,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     eventsCreated?: EventCreateNestedManyWithoutCreatedByInput
@@ -129955,11 +133879,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     eventsCreated?: EventUncheckedCreateNestedManyWithoutCreatedByInput
@@ -130070,11 +133999,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     eventsCreated?: EventUpdateManyWithoutCreatedByNestedInput
@@ -130108,11 +134042,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     eventsCreated?: EventUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -130137,10 +134076,12 @@ export namespace Prisma {
 
   export type DonationSessionCreateWithoutPurposeInput = {
     id?: string
+    branchName?: string | null
     amount: number
     currency?: string
     referenceNumber: string
     razorpayOrderId?: string | null
+    idempotencyKey?: string | null
     campaignId?: string | null
     campaignName?: string | null
     donorName?: string | null
@@ -130170,11 +134111,13 @@ export namespace Prisma {
   export type DonationSessionUncheckedCreateWithoutPurposeInput = {
     id?: string
     memberId?: string | null
+    branchName?: string | null
     branchId?: string | null
     amount: number
     currency?: string
     referenceNumber: string
     razorpayOrderId?: string | null
+    idempotencyKey?: string | null
     campaignId?: string | null
     campaignName?: string | null
     donorName?: string | null
@@ -130214,6 +134157,7 @@ export namespace Prisma {
     amount: number
     currency?: string
     purpose: string
+    branchName?: string | null
     campaignId?: string | null
     campaignName?: string | null
     paymentMethod: string
@@ -130222,6 +134166,7 @@ export namespace Prisma {
     razorpayOrderId?: string | null
     razorpayPaymentId?: string | null
     razorpaySignature?: string | null
+    idempotencyKey?: string | null
     donorName?: string | null
     donorEmail?: string | null
     donorPhone?: string | null
@@ -130247,6 +134192,7 @@ export namespace Prisma {
     amount: number
     currency?: string
     purpose: string
+    branchName?: string | null
     branchId?: string | null
     sessionId?: string | null
     campaignId?: string | null
@@ -130257,6 +134203,7 @@ export namespace Prisma {
     razorpayOrderId?: string | null
     razorpayPaymentId?: string | null
     razorpaySignature?: string | null
+    idempotencyKey?: string | null
     donorName?: string | null
     donorEmail?: string | null
     donorPhone?: string | null
@@ -130326,11 +134273,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -130364,11 +134316,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -130405,6 +134362,11 @@ export namespace Prisma {
     phone?: string | null
     isActive?: boolean
     createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserCreateNestedManyWithoutBranchRefInput
+    announcements?: AnnouncementCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutBranchRefInput
     eventReports?: EventReportCreateNestedManyWithoutBranchInput
     events?: EventCreateNestedManyWithoutBranchInput
     donations?: DonationCreateNestedManyWithoutBranchInput
@@ -130422,6 +134384,11 @@ export namespace Prisma {
     phone?: string | null
     isActive?: boolean
     createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserUncheckedCreateNestedManyWithoutBranchRefInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutBranchRefInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutBranchInput
     events?: EventUncheckedCreateNestedManyWithoutBranchInput
     donations?: DonationUncheckedCreateNestedManyWithoutBranchInput
@@ -130527,6 +134494,7 @@ export namespace Prisma {
     amount: number
     currency?: string
     purpose: string
+    branchName?: string | null
     campaignId?: string | null
     campaignName?: string | null
     paymentMethod: string
@@ -130535,6 +134503,7 @@ export namespace Prisma {
     razorpayOrderId?: string | null
     razorpayPaymentId?: string | null
     razorpaySignature?: string | null
+    idempotencyKey?: string | null
     donorName?: string | null
     donorEmail?: string | null
     donorPhone?: string | null
@@ -130561,6 +134530,7 @@ export namespace Prisma {
     currency?: string
     purpose: string
     purposeId?: string | null
+    branchName?: string | null
     branchId?: string | null
     campaignId?: string | null
     campaignName?: string | null
@@ -130570,6 +134540,7 @@ export namespace Prisma {
     razorpayOrderId?: string | null
     razorpayPaymentId?: string | null
     razorpaySignature?: string | null
+    idempotencyKey?: string | null
     donorName?: string | null
     donorEmail?: string | null
     donorPhone?: string | null
@@ -130618,11 +134589,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -130656,11 +134632,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -130703,6 +134684,11 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUpdateManyWithoutBranchRefNestedInput
+    announcements?: AnnouncementUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutBranchRefNestedInput
     eventReports?: EventReportUpdateManyWithoutBranchNestedInput
     events?: EventUpdateManyWithoutBranchNestedInput
     donations?: DonationUpdateManyWithoutBranchNestedInput
@@ -130720,6 +134706,11 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUncheckedUpdateManyWithoutBranchRefNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutBranchNestedInput
     events?: EventUncheckedUpdateManyWithoutBranchNestedInput
     donations?: DonationUncheckedUpdateManyWithoutBranchNestedInput
@@ -130836,10 +134827,12 @@ export namespace Prisma {
 
   export type DonationSessionCreateWithoutPaymentTransactionsInput = {
     id?: string
+    branchName?: string | null
     amount: number
     currency?: string
     referenceNumber: string
     razorpayOrderId?: string | null
+    idempotencyKey?: string | null
     campaignId?: string | null
     campaignName?: string | null
     donorName?: string | null
@@ -130869,12 +134862,14 @@ export namespace Prisma {
   export type DonationSessionUncheckedCreateWithoutPaymentTransactionsInput = {
     id?: string
     memberId?: string | null
+    branchName?: string | null
     branchId?: string | null
     purposeId: string
     amount: number
     currency?: string
     referenceNumber: string
     razorpayOrderId?: string | null
+    idempotencyKey?: string | null
     campaignId?: string | null
     campaignName?: string | null
     donorName?: string | null
@@ -130916,10 +134911,12 @@ export namespace Prisma {
 
   export type DonationSessionUpdateWithoutPaymentTransactionsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     referenceNumber?: StringFieldUpdateOperationsInput | string
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -130949,12 +134946,14 @@ export namespace Prisma {
   export type DonationSessionUncheckedUpdateWithoutPaymentTransactionsInput = {
     id?: StringFieldUpdateOperationsInput | string
     memberId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     purposeId?: StringFieldUpdateOperationsInput | string
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     referenceNumber?: StringFieldUpdateOperationsInput | string
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -130983,6 +134982,7 @@ export namespace Prisma {
     amount: number
     currency?: string
     purpose: string
+    branchName?: string | null
     campaignId?: string | null
     campaignName?: string | null
     paymentMethod: string
@@ -130991,6 +134991,7 @@ export namespace Prisma {
     razorpayOrderId?: string | null
     razorpayPaymentId?: string | null
     razorpaySignature?: string | null
+    idempotencyKey?: string | null
     donorName?: string | null
     donorEmail?: string | null
     donorPhone?: string | null
@@ -131017,6 +135018,7 @@ export namespace Prisma {
     currency?: string
     purpose: string
     purposeId?: string | null
+    branchName?: string | null
     branchId?: string | null
     sessionId?: string | null
     campaignId?: string | null
@@ -131027,6 +135029,7 @@ export namespace Prisma {
     razorpayOrderId?: string | null
     razorpayPaymentId?: string | null
     razorpaySignature?: string | null
+    idempotencyKey?: string | null
     donorName?: string | null
     donorEmail?: string | null
     donorPhone?: string | null
@@ -131058,11 +135061,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -131096,11 +135104,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -131144,6 +135157,7 @@ export namespace Prisma {
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     paymentMethod?: StringFieldUpdateOperationsInput | string
@@ -131152,6 +135166,7 @@ export namespace Prisma {
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpaySignature?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
     donorEmail?: NullableStringFieldUpdateOperationsInput | string | null
     donorPhone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -131178,6 +135193,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
     purposeId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     sessionId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -131188,6 +135204,7 @@ export namespace Prisma {
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpaySignature?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
     donorEmail?: NullableStringFieldUpdateOperationsInput | string | null
     donorPhone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -131225,11 +135242,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -131263,11 +135285,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -131326,11 +135353,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -131364,11 +135396,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -131449,11 +135486,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -131487,11 +135529,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -131525,11 +135572,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -131563,11 +135615,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -131617,11 +135674,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -131655,11 +135717,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -131693,11 +135760,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -131731,11 +135803,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -131785,11 +135862,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -131823,11 +135905,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -131859,6 +135946,11 @@ export namespace Prisma {
     phone?: string | null
     isActive?: boolean
     createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserCreateNestedManyWithoutBranchRefInput
+    announcements?: AnnouncementCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutBranchRefInput
     eventReports?: EventReportCreateNestedManyWithoutBranchInput
     events?: EventCreateNestedManyWithoutBranchInput
     donationSessions?: DonationSessionCreateNestedManyWithoutBranchInput
@@ -131876,6 +135968,11 @@ export namespace Prisma {
     phone?: string | null
     isActive?: boolean
     createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: UserUncheckedCreateNestedManyWithoutBranchRefInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutBranchRefInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutBranchRefInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutBranchRefInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutBranchInput
     events?: EventUncheckedCreateNestedManyWithoutBranchInput
     donationSessions?: DonationSessionUncheckedCreateNestedManyWithoutBranchInput
@@ -131909,6 +136006,11 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUpdateManyWithoutBranchRefNestedInput
+    announcements?: AnnouncementUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutBranchRefNestedInput
     eventReports?: EventReportUpdateManyWithoutBranchNestedInput
     events?: EventUpdateManyWithoutBranchNestedInput
     donationSessions?: DonationSessionUpdateManyWithoutBranchNestedInput
@@ -131926,6 +136028,11 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: UserUncheckedUpdateManyWithoutBranchRefNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutBranchRefNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutBranchRefNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutBranchNestedInput
     events?: EventUncheckedUpdateManyWithoutBranchNestedInput
     donationSessions?: DonationSessionUncheckedUpdateManyWithoutBranchNestedInput
@@ -132052,8 +136159,10 @@ export namespace Prisma {
     name: string
     email: string
     phone?: string | null
+    branch?: string | null
     qrCode?: string | null
     status?: string
+    idempotencyKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     event: EventCreateNestedOneWithoutRegistrationsInput
@@ -132067,8 +136176,10 @@ export namespace Prisma {
     name: string
     email: string
     phone?: string | null
+    branch?: string | null
     qrCode?: string | null
     status?: string
+    idempotencyKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -132089,11 +136200,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -132127,11 +136243,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -132294,8 +136415,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     qrCode?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     event?: EventUpdateOneRequiredWithoutRegistrationsNestedInput
@@ -132309,8 +136432,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     qrCode?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -132337,11 +136462,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -132375,11 +136505,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -132916,11 +137051,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -132954,11 +137094,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -133008,11 +137153,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -133046,11 +137196,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -133084,11 +137239,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -133122,11 +137282,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -133176,11 +137341,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -133214,11 +137384,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -133252,11 +137427,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -133290,11 +137470,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -133344,11 +137529,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -133382,11 +137572,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -133420,11 +137615,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    branchRef?: BranchCreateNestedOneWithoutMembersInput
     donations?: DonationCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialCreateNestedManyWithoutUserInput
     eventReports?: EventReportCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportCreateNestedManyWithoutUploadedByInput
@@ -133458,11 +137658,16 @@ export namespace Prisma {
     role?: $Enums.UserRole
     phone?: string | null
     address?: string | null
+    branch?: string | null
+    branchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     donations?: DonationUncheckedCreateNestedManyWithoutUserInput
     eventRegistrations?: EventRegistrationUncheckedCreateNestedManyWithoutUserInput
     prayerRequests?: PrayerRequestUncheckedCreateNestedManyWithoutUserInput
+    volunteers?: VolunteerUncheckedCreateNestedManyWithoutMemberInput
+    ngoVolunteers?: NgoVolunteerUncheckedCreateNestedManyWithoutMemberInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
     testimonials?: TestimonialUncheckedCreateNestedManyWithoutUserInput
     eventReports?: EventReportUncheckedCreateNestedManyWithoutCreatedByInput
     mediaReports?: MediaReportUncheckedCreateNestedManyWithoutUploadedByInput
@@ -133512,11 +137717,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutMembersNestedInput
     donations?: DonationUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
@@ -133550,11 +137760,16 @@ export namespace Prisma {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
     eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
     prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
     testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
     eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
     mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -133583,6 +137798,7 @@ export namespace Prisma {
     currency?: string
     purpose: string
     purposeId?: string | null
+    branchName?: string | null
     branchId?: string | null
     sessionId?: string | null
     campaignId?: string | null
@@ -133593,6 +137809,7 @@ export namespace Prisma {
     razorpayOrderId?: string | null
     razorpayPaymentId?: string | null
     razorpaySignature?: string | null
+    idempotencyKey?: string | null
     donorName?: string | null
     donorEmail?: string | null
     donorPhone?: string | null
@@ -133614,8 +137831,10 @@ export namespace Prisma {
     name: string
     email: string
     phone?: string | null
+    branch?: string | null
     qrCode?: string | null
     status?: string
+    idempotencyKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -133627,8 +137846,64 @@ export namespace Prisma {
     category: $Enums.PrayerCategory
     urgencyLevel?: string | null
     aiSummary?: string | null
+    branch?: string | null
+    pastoralNote?: string | null
     isAnonymous?: boolean
     status?: $Enums.PrayerStatus
+    idempotencyKey?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VolunteerCreateManyMemberInput = {
+    id?: string
+    name: string
+    email: string
+    phone?: string | null
+    ministry: string
+    branch?: string | null
+    branchId?: string | null
+    availability?: VolunteerCreateavailabilityInput | string[]
+    skills?: string | null
+    experience?: string | null
+    contactMethod?: string | null
+    applicationType?: string
+    reviewNotes?: string | null
+    status?: string
+    appliedAt: string
+    idempotencyKey?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type NgoVolunteerCreateManyMemberInput = {
+    id?: string
+    name: string
+    email: string
+    phone?: string | null
+    ministry?: string | null
+    branch?: string | null
+    branchId?: string | null
+    availability?: NgoVolunteerCreateavailabilityInput | string[]
+    contactMethod?: string | null
+    skills?: string | null
+    reviewNotes?: string | null
+    status?: string
+    idempotencyKey?: string | null
+    projectId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AnnouncementCreateManyAuthorInput = {
+    id?: string
+    title: string
+    content: string
+    priority?: $Enums.Priority
+    branch?: string
+    branchId?: string | null
+    isActive?: boolean
+    expiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -133732,12 +138007,14 @@ export namespace Prisma {
 
   export type DonationSessionCreateManyMemberInput = {
     id?: string
+    branchName?: string | null
     branchId?: string | null
     purposeId: string
     amount: number
     currency?: string
     referenceNumber: string
     razorpayOrderId?: string | null
+    idempotencyKey?: string | null
     campaignId?: string | null
     campaignName?: string | null
     donorName?: string | null
@@ -133959,6 +138236,7 @@ export namespace Prisma {
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     paymentMethod?: StringFieldUpdateOperationsInput | string
@@ -133967,6 +138245,7 @@ export namespace Prisma {
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpaySignature?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
     donorEmail?: NullableStringFieldUpdateOperationsInput | string | null
     donorPhone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -133992,6 +138271,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
     purposeId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     sessionId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -134002,6 +138282,7 @@ export namespace Prisma {
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpaySignature?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
     donorEmail?: NullableStringFieldUpdateOperationsInput | string | null
     donorPhone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -134024,6 +138305,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
     purposeId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     sessionId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -134034,6 +138316,7 @@ export namespace Prisma {
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpaySignature?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
     donorEmail?: NullableStringFieldUpdateOperationsInput | string | null
     donorPhone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -134054,8 +138337,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     qrCode?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     event?: EventUpdateOneRequiredWithoutRegistrationsNestedInput
@@ -134068,8 +138353,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     qrCode?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendance?: EventAttendanceUncheckedUpdateManyWithoutRegistrationNestedInput
@@ -134081,8 +138368,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     qrCode?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -134094,8 +138383,11 @@ export namespace Prisma {
     category?: EnumPrayerCategoryFieldUpdateOperationsInput | $Enums.PrayerCategory
     urgencyLevel?: NullableStringFieldUpdateOperationsInput | string | null
     aiSummary?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    pastoralNote?: NullableStringFieldUpdateOperationsInput | string | null
     isAnonymous?: BoolFieldUpdateOperationsInput | boolean
     status?: EnumPrayerStatusFieldUpdateOperationsInput | $Enums.PrayerStatus
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -134107,8 +138399,11 @@ export namespace Prisma {
     category?: EnumPrayerCategoryFieldUpdateOperationsInput | $Enums.PrayerCategory
     urgencyLevel?: NullableStringFieldUpdateOperationsInput | string | null
     aiSummary?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    pastoralNote?: NullableStringFieldUpdateOperationsInput | string | null
     isAnonymous?: BoolFieldUpdateOperationsInput | boolean
     status?: EnumPrayerStatusFieldUpdateOperationsInput | $Enums.PrayerStatus
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -134120,8 +138415,170 @@ export namespace Prisma {
     category?: EnumPrayerCategoryFieldUpdateOperationsInput | $Enums.PrayerCategory
     urgencyLevel?: NullableStringFieldUpdateOperationsInput | string | null
     aiSummary?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    pastoralNote?: NullableStringFieldUpdateOperationsInput | string | null
     isAnonymous?: BoolFieldUpdateOperationsInput | boolean
     status?: EnumPrayerStatusFieldUpdateOperationsInput | $Enums.PrayerStatus
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VolunteerUpdateWithoutMemberInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    ministry?: StringFieldUpdateOperationsInput | string
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: VolunteerUpdateavailabilityInput | string[]
+    skills?: NullableStringFieldUpdateOperationsInput | string | null
+    experience?: NullableStringFieldUpdateOperationsInput | string | null
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    applicationType?: StringFieldUpdateOperationsInput | string
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    appliedAt?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutVolunteersNestedInput
+  }
+
+  export type VolunteerUncheckedUpdateWithoutMemberInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    ministry?: StringFieldUpdateOperationsInput | string
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: VolunteerUpdateavailabilityInput | string[]
+    skills?: NullableStringFieldUpdateOperationsInput | string | null
+    experience?: NullableStringFieldUpdateOperationsInput | string | null
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    applicationType?: StringFieldUpdateOperationsInput | string
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    appliedAt?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VolunteerUncheckedUpdateManyWithoutMemberInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    ministry?: StringFieldUpdateOperationsInput | string
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: VolunteerUpdateavailabilityInput | string[]
+    skills?: NullableStringFieldUpdateOperationsInput | string | null
+    experience?: NullableStringFieldUpdateOperationsInput | string | null
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    applicationType?: StringFieldUpdateOperationsInput | string
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    appliedAt?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NgoVolunteerUpdateWithoutMemberInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    ministry?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: NgoVolunteerUpdateavailabilityInput | string[]
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    skills?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutNgoVolunteersNestedInput
+    project?: NgoProjectUpdateOneWithoutVolunteersNestedInput
+  }
+
+  export type NgoVolunteerUncheckedUpdateWithoutMemberInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    ministry?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: NgoVolunteerUpdateavailabilityInput | string[]
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    skills?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    projectId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NgoVolunteerUncheckedUpdateManyWithoutMemberInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    ministry?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: NgoVolunteerUpdateavailabilityInput | string[]
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    skills?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    projectId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AnnouncementUpdateWithoutAuthorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    priority?: EnumPriorityFieldUpdateOperationsInput | $Enums.Priority
+    branch?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchRef?: BranchUpdateOneWithoutAnnouncementsNestedInput
+  }
+
+  export type AnnouncementUncheckedUpdateWithoutAuthorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    priority?: EnumPriorityFieldUpdateOperationsInput | $Enums.Priority
+    branch?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AnnouncementUncheckedUpdateManyWithoutAuthorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    priority?: EnumPriorityFieldUpdateOperationsInput | $Enums.Priority
+    branch?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -134435,10 +138892,12 @@ export namespace Prisma {
 
   export type DonationSessionUpdateWithoutMemberInput = {
     id?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     referenceNumber?: StringFieldUpdateOperationsInput | string
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -134467,12 +138926,14 @@ export namespace Prisma {
 
   export type DonationSessionUncheckedUpdateWithoutMemberInput = {
     id?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     purposeId?: StringFieldUpdateOperationsInput | string
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     referenceNumber?: StringFieldUpdateOperationsInput | string
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -134499,12 +138960,14 @@ export namespace Prisma {
 
   export type DonationSessionUncheckedUpdateManyWithoutMemberInput = {
     id?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     purposeId?: StringFieldUpdateOperationsInput | string
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     referenceNumber?: StringFieldUpdateOperationsInput | string
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -135115,8 +139578,10 @@ export namespace Prisma {
     name: string
     email: string
     phone?: string | null
+    branch?: string | null
     qrCode?: string | null
     status?: string
+    idempotencyKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -135170,8 +139635,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     qrCode?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneWithoutEventRegistrationsNestedInput
@@ -135184,8 +139651,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     qrCode?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendance?: EventAttendanceUncheckedUpdateManyWithoutRegistrationNestedInput
@@ -135197,8 +139666,10 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
     qrCode?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -135718,11 +140189,19 @@ export namespace Prisma {
 
   export type NgoVolunteerCreateManyProjectInput = {
     id?: string
+    memberId?: string | null
     name: string
     email: string
     phone?: string | null
+    ministry?: string | null
+    branch?: string | null
+    branchId?: string | null
+    availability?: NgoVolunteerCreateavailabilityInput | string[]
+    contactMethod?: string | null
     skills?: string | null
+    reviewNotes?: string | null
     status?: string
+    idempotencyKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -135771,32 +140250,125 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    ministry?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: NgoVolunteerUpdateavailabilityInput | string[]
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
     skills?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    member?: UserUpdateOneWithoutNgoVolunteersNestedInput
+    branchRef?: BranchUpdateOneWithoutNgoVolunteersNestedInput
   }
 
   export type NgoVolunteerUncheckedUpdateWithoutProjectInput = {
     id?: StringFieldUpdateOperationsInput | string
+    memberId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    ministry?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: NgoVolunteerUpdateavailabilityInput | string[]
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
     skills?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type NgoVolunteerUncheckedUpdateManyWithoutProjectInput = {
     id?: StringFieldUpdateOperationsInput | string
+    memberId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    ministry?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: NgoVolunteerUpdateavailabilityInput | string[]
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
     skills?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserCreateManyBranchRefInput = {
+    id?: string
+    name: string
+    email: string
+    emailVerified?: Date | string | null
+    image?: string | null
+    profilePublicId?: string | null
+    password: string
+    role?: $Enums.UserRole
+    phone?: string | null
+    address?: string | null
+    branch?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AnnouncementCreateManyBranchRefInput = {
+    id?: string
+    title: string
+    content: string
+    priority?: $Enums.Priority
+    branch?: string
+    authorId?: string | null
+    isActive?: boolean
+    expiresAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VolunteerCreateManyBranchRefInput = {
+    id?: string
+    memberId?: string | null
+    name: string
+    email: string
+    phone?: string | null
+    ministry: string
+    branch?: string | null
+    availability?: VolunteerCreateavailabilityInput | string[]
+    skills?: string | null
+    experience?: string | null
+    contactMethod?: string | null
+    applicationType?: string
+    reviewNotes?: string | null
+    status?: string
+    appliedAt: string
+    idempotencyKey?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type NgoVolunteerCreateManyBranchRefInput = {
+    id?: string
+    memberId?: string | null
+    name: string
+    email: string
+    phone?: string | null
+    ministry?: string | null
+    branch?: string | null
+    availability?: NgoVolunteerCreateavailabilityInput | string[]
+    contactMethod?: string | null
+    skills?: string | null
+    reviewNotes?: string | null
+    status?: string
+    idempotencyKey?: string | null
+    projectId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type EventReportCreateManyBranchInput = {
@@ -135873,11 +140445,13 @@ export namespace Prisma {
   export type DonationSessionCreateManyBranchInput = {
     id?: string
     memberId?: string | null
+    branchName?: string | null
     purposeId: string
     amount: number
     currency?: string
     referenceNumber: string
     razorpayOrderId?: string | null
+    idempotencyKey?: string | null
     campaignId?: string | null
     campaignName?: string | null
     donorName?: string | null
@@ -135907,6 +140481,7 @@ export namespace Prisma {
     currency?: string
     purpose: string
     purposeId?: string | null
+    branchName?: string | null
     sessionId?: string | null
     campaignId?: string | null
     campaignName?: string | null
@@ -135916,6 +140491,7 @@ export namespace Prisma {
     razorpayOrderId?: string | null
     razorpayPaymentId?: string | null
     razorpaySignature?: string | null
+    idempotencyKey?: string | null
     donorName?: string | null
     donorEmail?: string | null
     donorPhone?: string | null
@@ -135998,6 +140574,267 @@ export namespace Prisma {
     displayOrder?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type UserUpdateWithoutBranchRefInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    profilePublicId?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    donations?: DonationUpdateManyWithoutUserNestedInput
+    eventRegistrations?: EventRegistrationUpdateManyWithoutUserNestedInput
+    prayerRequests?: PrayerRequestUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUpdateManyWithoutAuthorNestedInput
+    testimonials?: TestimonialUpdateManyWithoutUserNestedInput
+    eventReports?: EventReportUpdateManyWithoutCreatedByNestedInput
+    mediaReports?: MediaReportUpdateManyWithoutUploadedByNestedInput
+    eventsCreated?: EventUpdateManyWithoutCreatedByNestedInput
+    eventMediaUploads?: EventMediaUpdateManyWithoutUploadedByNestedInput
+    donationSessions?: DonationSessionUpdateManyWithoutMemberNestedInput
+    receipts?: ReceiptUpdateManyWithoutMemberNestedInput
+    notificationLogs?: NotificationLogUpdateManyWithoutRecipientNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    deviceTokens?: DeviceTokenUpdateManyWithoutUserNestedInput
+    eventAttendance?: EventAttendanceUpdateManyWithoutMemberNestedInput
+    sermonLikes?: SermonLikeUpdateManyWithoutUserNestedInput
+    sermonComments?: SermonCommentUpdateManyWithoutUserNestedInput
+    sermonBookmarks?: SermonBookmarkUpdateManyWithoutUserNestedInput
+    sermonViews?: SermonViewUpdateManyWithoutUserNestedInput
+    sermonDownloads?: SermonDownloadUpdateManyWithoutUserNestedInput
+    smsMessages?: SmsMessageUpdateManyWithoutMemberNestedInput
+    notificationPreferences?: MemberNotificationPreferenceUpdateOneWithoutUserNestedInput
+    smsAuditLogs?: SmsAuditLogUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    issueReports?: IssueReportUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutBranchRefInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    profilePublicId?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    donations?: DonationUncheckedUpdateManyWithoutUserNestedInput
+    eventRegistrations?: EventRegistrationUncheckedUpdateManyWithoutUserNestedInput
+    prayerRequests?: PrayerRequestUncheckedUpdateManyWithoutUserNestedInput
+    volunteers?: VolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    ngoVolunteers?: NgoVolunteerUncheckedUpdateManyWithoutMemberNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
+    testimonials?: TestimonialUncheckedUpdateManyWithoutUserNestedInput
+    eventReports?: EventReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    mediaReports?: MediaReportUncheckedUpdateManyWithoutUploadedByNestedInput
+    eventsCreated?: EventUncheckedUpdateManyWithoutCreatedByNestedInput
+    eventMediaUploads?: EventMediaUncheckedUpdateManyWithoutUploadedByNestedInput
+    donationSessions?: DonationSessionUncheckedUpdateManyWithoutMemberNestedInput
+    receipts?: ReceiptUncheckedUpdateManyWithoutMemberNestedInput
+    notificationLogs?: NotificationLogUncheckedUpdateManyWithoutRecipientNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    deviceTokens?: DeviceTokenUncheckedUpdateManyWithoutUserNestedInput
+    eventAttendance?: EventAttendanceUncheckedUpdateManyWithoutMemberNestedInput
+    sermonLikes?: SermonLikeUncheckedUpdateManyWithoutUserNestedInput
+    sermonComments?: SermonCommentUncheckedUpdateManyWithoutUserNestedInput
+    sermonBookmarks?: SermonBookmarkUncheckedUpdateManyWithoutUserNestedInput
+    sermonViews?: SermonViewUncheckedUpdateManyWithoutUserNestedInput
+    sermonDownloads?: SermonDownloadUncheckedUpdateManyWithoutUserNestedInput
+    smsMessages?: SmsMessageUncheckedUpdateManyWithoutMemberNestedInput
+    notificationPreferences?: MemberNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    smsAuditLogs?: SmsAuditLogUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    issueReports?: IssueReportUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateManyWithoutBranchRefInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    profilePublicId?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AnnouncementUpdateWithoutBranchRefInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    priority?: EnumPriorityFieldUpdateOperationsInput | $Enums.Priority
+    branch?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    author?: UserUpdateOneWithoutAnnouncementsNestedInput
+  }
+
+  export type AnnouncementUncheckedUpdateWithoutBranchRefInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    priority?: EnumPriorityFieldUpdateOperationsInput | $Enums.Priority
+    branch?: StringFieldUpdateOperationsInput | string
+    authorId?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AnnouncementUncheckedUpdateManyWithoutBranchRefInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    priority?: EnumPriorityFieldUpdateOperationsInput | $Enums.Priority
+    branch?: StringFieldUpdateOperationsInput | string
+    authorId?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VolunteerUpdateWithoutBranchRefInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    ministry?: StringFieldUpdateOperationsInput | string
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: VolunteerUpdateavailabilityInput | string[]
+    skills?: NullableStringFieldUpdateOperationsInput | string | null
+    experience?: NullableStringFieldUpdateOperationsInput | string | null
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    applicationType?: StringFieldUpdateOperationsInput | string
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    appliedAt?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    member?: UserUpdateOneWithoutVolunteersNestedInput
+  }
+
+  export type VolunteerUncheckedUpdateWithoutBranchRefInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    memberId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    ministry?: StringFieldUpdateOperationsInput | string
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: VolunteerUpdateavailabilityInput | string[]
+    skills?: NullableStringFieldUpdateOperationsInput | string | null
+    experience?: NullableStringFieldUpdateOperationsInput | string | null
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    applicationType?: StringFieldUpdateOperationsInput | string
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    appliedAt?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VolunteerUncheckedUpdateManyWithoutBranchRefInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    memberId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    ministry?: StringFieldUpdateOperationsInput | string
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: VolunteerUpdateavailabilityInput | string[]
+    skills?: NullableStringFieldUpdateOperationsInput | string | null
+    experience?: NullableStringFieldUpdateOperationsInput | string | null
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    applicationType?: StringFieldUpdateOperationsInput | string
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    appliedAt?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NgoVolunteerUpdateWithoutBranchRefInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    ministry?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: NgoVolunteerUpdateavailabilityInput | string[]
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    skills?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    member?: UserUpdateOneWithoutNgoVolunteersNestedInput
+    project?: NgoProjectUpdateOneWithoutVolunteersNestedInput
+  }
+
+  export type NgoVolunteerUncheckedUpdateWithoutBranchRefInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    memberId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    ministry?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: NgoVolunteerUpdateavailabilityInput | string[]
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    skills?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    projectId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NgoVolunteerUncheckedUpdateManyWithoutBranchRefInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    memberId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    ministry?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    availability?: NgoVolunteerUpdateavailabilityInput | string[]
+    contactMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    skills?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
+    projectId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type EventReportUpdateWithoutBranchInput = {
@@ -136231,10 +141068,12 @@ export namespace Prisma {
 
   export type DonationSessionUpdateWithoutBranchInput = {
     id?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     referenceNumber?: StringFieldUpdateOperationsInput | string
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136264,11 +141103,13 @@ export namespace Prisma {
   export type DonationSessionUncheckedUpdateWithoutBranchInput = {
     id?: StringFieldUpdateOperationsInput | string
     memberId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     purposeId?: StringFieldUpdateOperationsInput | string
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     referenceNumber?: StringFieldUpdateOperationsInput | string
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136296,11 +141137,13 @@ export namespace Prisma {
   export type DonationSessionUncheckedUpdateManyWithoutBranchInput = {
     id?: StringFieldUpdateOperationsInput | string
     memberId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     purposeId?: StringFieldUpdateOperationsInput | string
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     referenceNumber?: StringFieldUpdateOperationsInput | string
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136328,6 +141171,7 @@ export namespace Prisma {
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     paymentMethod?: StringFieldUpdateOperationsInput | string
@@ -136336,6 +141180,7 @@ export namespace Prisma {
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpaySignature?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
     donorEmail?: NullableStringFieldUpdateOperationsInput | string | null
     donorPhone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136362,6 +141207,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
     purposeId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     sessionId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136371,6 +141217,7 @@ export namespace Prisma {
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpaySignature?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
     donorEmail?: NullableStringFieldUpdateOperationsInput | string | null
     donorPhone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136394,6 +141241,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
     purposeId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     sessionId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136403,6 +141251,7 @@ export namespace Prisma {
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpaySignature?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
     donorEmail?: NullableStringFieldUpdateOperationsInput | string | null
     donorPhone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136664,11 +141513,13 @@ export namespace Prisma {
   export type DonationSessionCreateManyPurposeInput = {
     id?: string
     memberId?: string | null
+    branchName?: string | null
     branchId?: string | null
     amount: number
     currency?: string
     referenceNumber: string
     razorpayOrderId?: string | null
+    idempotencyKey?: string | null
     campaignId?: string | null
     campaignName?: string | null
     donorName?: string | null
@@ -136697,6 +141548,7 @@ export namespace Prisma {
     amount: number
     currency?: string
     purpose: string
+    branchName?: string | null
     branchId?: string | null
     sessionId?: string | null
     campaignId?: string | null
@@ -136707,6 +141559,7 @@ export namespace Prisma {
     razorpayOrderId?: string | null
     razorpayPaymentId?: string | null
     razorpaySignature?: string | null
+    idempotencyKey?: string | null
     donorName?: string | null
     donorEmail?: string | null
     donorPhone?: string | null
@@ -136724,10 +141577,12 @@ export namespace Prisma {
 
   export type DonationSessionUpdateWithoutPurposeInput = {
     id?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     referenceNumber?: StringFieldUpdateOperationsInput | string
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136757,11 +141612,13 @@ export namespace Prisma {
   export type DonationSessionUncheckedUpdateWithoutPurposeInput = {
     id?: StringFieldUpdateOperationsInput | string
     memberId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     referenceNumber?: StringFieldUpdateOperationsInput | string
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136789,11 +141646,13 @@ export namespace Prisma {
   export type DonationSessionUncheckedUpdateManyWithoutPurposeInput = {
     id?: StringFieldUpdateOperationsInput | string
     memberId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     referenceNumber?: StringFieldUpdateOperationsInput | string
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136821,6 +141680,7 @@ export namespace Prisma {
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     paymentMethod?: StringFieldUpdateOperationsInput | string
@@ -136829,6 +141689,7 @@ export namespace Prisma {
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpaySignature?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
     donorEmail?: NullableStringFieldUpdateOperationsInput | string | null
     donorPhone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136854,6 +141715,7 @@ export namespace Prisma {
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     sessionId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136864,6 +141726,7 @@ export namespace Prisma {
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpaySignature?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
     donorEmail?: NullableStringFieldUpdateOperationsInput | string | null
     donorPhone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136886,6 +141749,7 @@ export namespace Prisma {
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     sessionId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136896,6 +141760,7 @@ export namespace Prisma {
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpaySignature?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
     donorEmail?: NullableStringFieldUpdateOperationsInput | string | null
     donorPhone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136931,6 +141796,7 @@ export namespace Prisma {
     currency?: string
     purpose: string
     purposeId?: string | null
+    branchName?: string | null
     branchId?: string | null
     campaignId?: string | null
     campaignName?: string | null
@@ -136940,6 +141806,7 @@ export namespace Prisma {
     razorpayOrderId?: string | null
     razorpayPaymentId?: string | null
     razorpaySignature?: string | null
+    idempotencyKey?: string | null
     donorName?: string | null
     donorEmail?: string | null
     donorPhone?: string | null
@@ -136999,6 +141866,7 @@ export namespace Prisma {
     amount?: FloatFieldUpdateOperationsInput | number
     currency?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
     paymentMethod?: StringFieldUpdateOperationsInput | string
@@ -137007,6 +141875,7 @@ export namespace Prisma {
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpaySignature?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
     donorEmail?: NullableStringFieldUpdateOperationsInput | string | null
     donorPhone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -137033,6 +141902,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
     purposeId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -137042,6 +141912,7 @@ export namespace Prisma {
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpaySignature?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
     donorEmail?: NullableStringFieldUpdateOperationsInput | string | null
     donorPhone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -137065,6 +141936,7 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
     purposeId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignId?: NullableStringFieldUpdateOperationsInput | string | null
     campaignName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -137074,6 +141946,7 @@ export namespace Prisma {
     razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     razorpaySignature?: NullableStringFieldUpdateOperationsInput | string | null
+    idempotencyKey?: NullableStringFieldUpdateOperationsInput | string | null
     donorName?: NullableStringFieldUpdateOperationsInput | string | null
     donorEmail?: NullableStringFieldUpdateOperationsInput | string | null
     donorPhone?: NullableStringFieldUpdateOperationsInput | string | null

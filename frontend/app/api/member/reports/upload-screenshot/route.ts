@@ -54,13 +54,17 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
+      data: {
+        url: uploadResult.secure_url,
+        publicId: uploadResult.public_id,
+      },
       url: uploadResult.secure_url,
       publicId: uploadResult.public_id,
     });
   } catch (err: any) {
     console.error('[API/MEMBER/REPORTS/SCREENSHOT] Error:', err);
     return NextResponse.json(
-      { error: 'Screenshot upload failed. Please try again.' },
+      { success: false, error: 'Screenshot upload failed. Please try again.' },
       { status: 500 }
     );
   }

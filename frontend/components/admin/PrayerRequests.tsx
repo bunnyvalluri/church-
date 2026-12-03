@@ -375,7 +375,7 @@ export default function PrayerRequests({ users = [], externalSearchQuery }: Pray
         const data = await res.json();
         if (!isMounted) return;
 
-        let list = data.prayers || [];
+        let list = data.data?.prayers || data.prayers || [];
         if (list.length > 0) {
           const mapped: Prayer[] = list.map((p: any) => {
             const user = p.user || users.find(u => u.id === p.userId || u.uid === p.userId) || {

@@ -335,10 +335,11 @@ export default function NgoDonationForm({
         const res = await fetch(`/api/member/profile?userId=${uid}`);
         if (res.ok) {
           const data = await res.json();
-          if (data.success && data.user) {
-            setDonorName(data.user.name || "");
-            setDonorEmail(data.user.email || "");
-            setDonorPhone(data.user.phone || "");
+          const profileUser = data?.data?.user ?? data?.user;
+          if (data.success && profileUser) {
+            setDonorName(profileUser.name || "");
+            setDonorEmail(profileUser.email || "");
+            setDonorPhone(profileUser.phone || "");
           }
         }
       } catch {}

@@ -2,14 +2,17 @@
 
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import {
-  Heart, Send, Check, Clock, EyeOff, Sparkles, Loader2,
-  RefreshCw, Bell, MessageCircle, CheckCircle2, AlertCircle, Plus,
-  ChevronDown, ChevronUp, Shield, Phone, Church, BookOpen, Quote
+  Heart, Send, Clock, EyeOff, Loader2, Sparkles,
+  RefreshCw, Bell, CheckCircle2, AlertCircle, Plus,
+  Phone, Church, Trash2
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useMemberRealtime, type PrayerCategory, type PrayerStatus } from "@/hooks/useMemberRealtime";
+import { MemberErrorBoundary } from "@/components/member/MemberErrorBoundary";
+import { MemberListSkeleton, MemberEmptyState } from "@/components/member/MemberSkeletons";
 
 /* ────────────────────────── Types ────────────────────────── */
 interface PrayerRequest {
@@ -17,9 +20,12 @@ interface PrayerRequest {
   title: string;
   description: string;
   category: string;
+  branch?: string | null;
+  pastoralNote?: string | null;
   isAnonymous: boolean;
-  status: "PENDING" | "PRAYING" | "ANSWERED";
+  status: PrayerStatus | string;
   createdAt: string;
+  optimistic?: boolean;
 }
 
 const STATUS_CFG = {
@@ -210,108 +216,55 @@ export default function MemberPrayers() {
   const pt = prayersTranslations[language as keyof typeof prayersTranslations] || prayersTranslations.en;
   const catsDict = categoryTranslations[language as keyof typeof categoryTranslations] || categoryTranslations.en;
 
-  const [prayers, setPrayers] = useState<PrayerRequest[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [lastSynced, setLastSynced] = useState<Date | null>(null);
+  const {
+    prayers: realtimePrayers,
+    loading,
+    syncing: refreshing,
+    lastSyncedAt: lastSynced,
+    activeBranch,
+    isActionPending,
+    refreshNow,
+    submitPrayer,
+    deletePrayer,
+    showToast,
+  } = useMemberRealtime();
+
+  const prayers = realtimePrayers as PrayerRequest[];
   const [filterStatus, setFilterStatus] = useState<FilterStatus>("ALL");
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [category, setCategory] = useState("HEALTH");
+  const [category, setCategory] = useState<PrayerCategory>("HEALTH");
   const [isAnonymous, setIsAnonymous] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [toast, setToast] = useState<{ msg: string; type: "success" | "error" | "info" } | null>(null);
-
-  const interval = useRef<NodeJS.Timeout | null>(null);
-  const prevPrayers = useRef<PrayerRequest[]>([]);
-
-  const showToast = (msg: string, type: "success" | "error" | "info" = "info") => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 4000);
-  };
+  const submitting = isActionPending("prayer:create");
 
   useEffect(() => {
     if (mounted && status === "unauthenticated") router.replace("/login");
   }, [mounted, status, router]);
 
-  const load = useCallback(async (silent = false) => {
-    if (!user?.uid) return;
-    if (!silent) setRefreshing(true);
-    try {
-      const res = await fetch(`/api/member/prayers?userId=${user.uid}&t=${Date.now()}`);
-      const data = await res.json();
-      if (res.ok && data.success) {
-        const fresh: PrayerRequest[] = data.prayers || [];
-        fresh.forEach(p => {
-          const prev = prevPrayers.current.find(pp => pp.id === p.id);
-          if (prev && prev.status !== p.status) {
-            if (p.status === "ANSWERED") showToast(pt.notifyAnswered, "success");
-            if (p.status === "PRAYING")  showToast(pt.notifyPraying, "info");
-          }
-        });
-        prevPrayers.current = fresh;
-        setPrayers(fresh);
-        setLastSynced(new Date());
-      }
-    } catch {
-      if (!silent) showToast(pt.loadError, "error");
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [user?.uid, pt.loadError, pt.notifyAnswered, pt.notifyPraying]);
-
-  useEffect(() => {
-    if (status === "authenticated" && user?.uid) {
-      load();
-      interval.current = setInterval(() => load(true), 30000);
-    }
-    return () => {
-      if (interval.current) clearInterval(interval.current);
-    };
-  }, [status, user, load]);
+  const load = async (silent = false) => {
+    await refreshNow(silent);
+    if (!silent) showToast("Prayer wall synced!", "info");
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !description.trim()) return;
+    if (!title.trim() || !description.trim() || submitting) return;
 
-    setSubmitting(true);
-    const temp: PrayerRequest = {
-      id: `temp_${Date.now()}`,
-      title,
-      description,
+    const success = await submitPrayer({
+      title: title.trim(),
+      description: description.trim(),
       category,
+      branch: activeBranch !== "ALL" ? activeBranch : undefined,
       isAnonymous,
-      status: "PENDING",
-      createdAt: new Date().toISOString(),
-    };
-    setPrayers(prev => [temp, ...prev]);
+    });
 
-    try {
-      const res = await fetch("/api/member/prayers", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: user?.uid, title, description, category, isAnonymous }),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        showToast(pt.successSubmit, "success");
-        setTitle("");
-        setDescription("");
-        setIsAnonymous(false);
-        setIsFormOpen(false);
-        load(true);
-      } else {
-        setPrayers(prev => prev.filter(p => p.id !== temp.id));
-        throw new Error(data.error);
-      }
-    } catch (err: any) {
-      setPrayers(prev => prev.filter(p => p.id !== temp.id));
-      showToast(err.message || pt.failSubmit, "error");
-    } finally {
-      setSubmitting(false);
+    if (success) {
+      setTitle("");
+      setDescription("");
+      setIsAnonymous(false);
+      setIsFormOpen(false);
     }
   };
 
@@ -326,28 +279,8 @@ export default function MemberPrayers() {
   if (status === "unauthenticated" && mounted) return null;
 
   return (
+    <MemberErrorBoundary sectionName="Prayer Requests" onRetry={() => refreshNow(false)}>
     <div className="w-full max-w-6xl mx-auto px-2 sm:px-4 py-2 sm:py-4 space-y-5 sm:space-y-6 pb-20">
-      {/* Toast Notification */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className={`fixed bottom-20 left-1/2 -translate-x-1/2 sm:bottom-8 sm:left-auto sm:right-6 sm:translate-x-0 z-[9999] flex items-center gap-3 px-4 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold border max-w-[92vw] sm:max-w-md backdrop-blur-xl transition-all ${
-              toast.type === "success" ? "bg-emerald-600 text-white border-emerald-400/40 shadow-emerald-600/30" :
-              toast.type === "error"   ? "bg-red-600 text-white border-red-400/40 shadow-red-600/30" :
-                                         "bg-purple-600 text-white border-purple-400/40 shadow-purple-600/30"
-            }`}
-          >
-            {toast.type === "success" ? <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-white" /> :
-             toast.type === "error"   ? <AlertCircle className="w-4 h-4 flex-shrink-0 text-white" /> :
-                                        <Bell className="w-4 h-4 flex-shrink-0 text-white" />}
-            <span className="leading-snug whitespace-normal">{toast.msg}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* ── Page Header ────────────────────────────────────── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-gray-900/60 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-gray-100 dark:border-white/5 shadow-xs">
@@ -498,7 +431,7 @@ export default function MemberPrayers() {
                         <button
                           key={c.value}
                           type="button"
-                          onClick={() => setCategory(c.value)}
+                          onClick={() => setCategory(c.value as PrayerCategory)}
                           className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                             isSelected
                               ? "bg-rose-600 text-white shadow-xs font-extrabold scale-102"
@@ -631,40 +564,42 @@ export default function MemberPrayers() {
 
       {/* ── Prayer Cards Grid ───────────────────────────────── */}
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5">
-          {[1, 2, 3].map(i => (
-            <div key={i} className="h-44 bg-white dark:bg-gray-900 rounded-3xl animate-pulse border border-gray-100 dark:border-white/5" />
-          ))}
-        </div>
+        <MemberListSkeleton count={3} />
       ) : filtered.length === 0 ? (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="text-center py-12 sm:py-16 px-4 sm:px-6 bg-white dark:bg-gray-900 rounded-3xl border border-dashed border-gray-200 dark:border-white/10 shadow-sm max-w-xl mx-auto"
-        >
-          <div className="w-14 h-14 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/40 rounded-2xl flex items-center justify-center mx-auto mb-3.5 text-rose-600 dark:text-rose-400 shadow-xs">
-            <Heart className="w-7 h-7 fill-rose-500/20" />
-          </div>
-          <h3 className="font-extrabold text-base sm:text-lg text-gray-900 dark:text-white mb-1.5">
-            {filterStatus === "ALL" ? pt.noPrayersAll : pt.noPrayersFilter.replace("{status}", filterStatus === "PRAYING" ? pt.tabPraying : filterStatus === "ANSWERED" ? pt.tabAnswered : pt.tabPending)}
-          </h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed max-w-sm mx-auto mb-5 font-medium">
-            Submit your prayer request using the form. Our pastors and prayer team intercede daily.
-          </p>
-          <button
-            onClick={() => setIsFormOpen(true)}
-            className="px-5 py-2.5 bg-gradient-to-r from-rose-600 to-purple-600 text-white rounded-2xl font-extrabold text-xs shadow-md shadow-rose-500/20 hover:shadow-lg transition-all active:scale-95 cursor-pointer"
-          >
-            + {pt.formTitle}
-          </button>
-        </motion.div>
+        <MemberEmptyState
+          icon={<Heart className="w-7 h-7 fill-rose-500/20 text-rose-500" />}
+          title={
+            filterStatus === "ALL"
+              ? pt.noPrayersAll
+              : pt.noPrayersFilter.replace(
+                  "{status}",
+                  filterStatus === "PRAYING"
+                    ? pt.tabPraying
+                    : filterStatus === "ANSWERED"
+                    ? pt.tabAnswered
+                    : pt.tabPending
+                )
+          }
+          description="Submit your prayer request using the form. Our pastors and prayer team intercede daily."
+          action={
+            <button
+              type="button"
+              onClick={() => setIsFormOpen(true)}
+              className="px-5 py-2.5 bg-gradient-to-r from-rose-600 to-purple-600 text-white rounded-2xl font-extrabold text-xs shadow-md shadow-rose-500/20 hover:shadow-lg transition-all active:scale-95 cursor-pointer"
+            >
+              + {pt.formTitle}
+            </button>
+          }
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5">
           <AnimatePresence mode="popLayout">
             {filtered.map((prayer, i) => {
-              const cfg = STATUS_CFG[prayer.status];
+              const statusKey = (prayer.status === "PRAYING" || prayer.status === "ANSWERED" ? prayer.status : "PENDING") as "PENDING" | "PRAYING" | "ANSWERED";
+              const cfg = STATUS_CFG[statusKey];
               const cat = CATS.find(c => c.value === prayer.category);
-              const statusDict = pt.statuses[prayer.status];
+              const statusDict = pt.statuses[statusKey];
+              const deleting = isActionPending(`prayer:delete:${prayer.id}`);
 
               return (
                 <motion.div
@@ -674,12 +609,12 @@ export default function MemberPrayers() {
                   exit={{ opacity: 0, scale: 0.98 }}
                   transition={{ delay: i * 0.04 }}
                   className={`bg-white dark:bg-gray-900 rounded-3xl border shadow-sm hover:shadow-md transition-all duration-200 p-4 sm:p-5 flex flex-col justify-between backdrop-blur-xl h-full ${
-                    prayer.status === "ANSWERED"
+                    statusKey === "ANSWERED"
                       ? "border-emerald-300 dark:border-emerald-900/40 shadow-emerald-500/5 ring-1 ring-emerald-400/20"
-                      : prayer.status === "PRAYING"
+                      : statusKey === "PRAYING"
                       ? "border-purple-300 dark:border-purple-900/40 shadow-purple-500/5 ring-1 ring-purple-400/20"
                       : "border-gray-200/80 dark:border-white/5"
-                  }`}
+                  } ${prayer.optimistic ? "opacity-80" : ""}`}
                 >
                   <div className="space-y-3">
                     {/* Header: Emoji, Title & Status */}
@@ -692,6 +627,7 @@ export default function MemberPrayers() {
                           </h4>
                           <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mt-0.5 truncate">
                             {catsDict[prayer.category as keyof typeof catsDict] || prayer.category}
+                            {prayer.branch ? ` • ${prayer.branch}` : ""}
                           </p>
                         </div>
                       </div>
@@ -706,6 +642,13 @@ export default function MemberPrayers() {
                     <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed border-l-2 border-rose-500/50 pl-3 py-0.5 font-medium line-clamp-4">
                       {prayer.description}
                     </p>
+
+                    {prayer.pastoralNote && (
+                      <div className="p-2.5 rounded-xl bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200/70 dark:border-purple-900/50 text-[11px] text-purple-800 dark:text-purple-200">
+                        <span className="font-extrabold">Pastoral Note: </span>
+                        {prayer.pastoralNote}
+                      </div>
+                    )}
                   </div>
 
                   {/* Footer Meta */}
@@ -715,12 +658,25 @@ export default function MemberPrayers() {
                       <span>{new Date(prayer.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
                     </span>
 
-                    {prayer.isAnonymous && (
-                      <span className="inline-flex items-center gap-1 text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/50 px-2 py-0.5 rounded-full border border-purple-200 dark:border-purple-800 text-[10px] font-extrabold shrink-0">
-                        <EyeOff className="w-3 h-3" />
-                        <span>{pt.tagAnonymous}</span>
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {prayer.isAnonymous && (
+                        <span className="inline-flex items-center gap-1 text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/50 px-2 py-0.5 rounded-full border border-purple-200 dark:border-purple-800 text-[10px] font-extrabold shrink-0">
+                          <EyeOff className="w-3 h-3" />
+                          <span>{pt.tagAnonymous}</span>
+                        </span>
+                      )}
+                      {!prayer.optimistic && (
+                        <button
+                          type="button"
+                          onClick={() => deletePrayer(prayer.id)}
+                          disabled={deleting}
+                          title="Delete prayer request"
+                          className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors disabled:opacity-50 cursor-pointer"
+                        >
+                          {deleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </motion.div>
               );
@@ -729,5 +685,6 @@ export default function MemberPrayers() {
         </div>
       )}
     </div>
+    </MemberErrorBoundary>
   );
 }

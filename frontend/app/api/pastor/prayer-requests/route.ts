@@ -1,11 +1,17 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requireStaff } from '@/lib/authMiddleware';
+import { ok, err, safeJson, handleApiError } from '@/lib/apiResponse';
+import { MemberPrayerUpdateSchema } from '@/lib/validators/member';
 import { emailService } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
+    const auth = await requireStaff(req);
+    if (auth instanceof NextResponse) return auth;
+
     const prayers = await prisma.prayerRequest.findMany({
       orderBy: { createdAt: 'desc' },
       take: 100,
@@ -20,40 +26,66 @@ export async function GET() {
         },
       },
     });
-    return NextResponse.json({ success: true, prayers });
-  } catch (err: any) {
-    console.error('[PASTOR/PRAYER-REQUESTS/GET] Error:', err);
-    return NextResponse.json(
-      { error: err?.message || 'Database error occurred while fetching prayer requests' },
-      { status: 500 }
-    );
+    return ok({ prayers }, 200, { prayers });
+  } catch (error) {
+    console.error('[PASTOR/PRAYER-REQUESTS/GET] Error:', error);
+    return handleApiError(error, 'Database error occurred while fetching prayer requests');
   }
 }
 
 export async function PATCH(req: Request) {
   try {
-    const body = await req.json();
-    const { id, status, pastoralNote } = body;
+    const auth = await requireStaff(req);
+    if (auth instanceof NextResponse) return auth;
 
-    if (!id || !status) {
-      return NextResponse.json({ error: 'Prayer ID and status are required' }, { status: 400 });
+    const rawBody = await safeJson(req);
+    if (!rawBody) {
+      return err('Invalid JSON request body', 400);
     }
 
-    const prayer = await prisma.prayerRequest.update({
-      where: { id },
-      data: { status },
-      include: {
-        user: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
+    const data = MemberPrayerUpdateSchema.parse(rawBody);
+    if (!data.status) {
+      return err('Prayer status is required', 400);
+    }
+
+    const prayer = await prisma.$transaction(async (tx) => {
+      const existing = await tx.prayerRequest.findUnique({ where: { id: data.id } });
+      if (!existing) return null;
+
+      const updated = await tx.prayerRequest.update({
+        where: { id: data.id },
+        data: {
+          status: data.status,
+          ...(data.pastoralNote !== undefined ? { pastoralNote: data.pastoralNote } : {}),
+        },
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            },
           },
         },
-      },
+      });
+
+      await tx.auditLog
+        .create({
+          data: {
+            userId: auth.uid,
+            action: 'PASTOR_PRAYER_STATUS_UPDATED',
+            details: JSON.stringify({ prayerId: updated.id, status: data.status }),
+          },
+        })
+        .catch(() => {});
+
+      return updated;
     });
 
-    // Notify member if email available and request is not anonymous
+    if (!prayer) {
+      return err('Prayer request not found', 404);
+    }
+
     if (prayer.user?.email && !prayer.isAnonymous) {
       emailService
         .sendPrayerStatusUpdate(
@@ -61,21 +93,18 @@ export async function PATCH(req: Request) {
           {
             prayerRequestId: prayer.id,
             title: prayer.title,
-            status,
-            pastoralNote,
+            status: data.status,
+            pastoralNote: data.pastoralNote ?? undefined,
             firstName: prayer.user.name ? prayer.user.name.split(' ')[0] : 'Member',
           },
           prayer.user.id
         )
-        .catch((err) => console.warn('[PASTOR/PRAYER/EMAIL] Status notification notice:', err?.message));
+        .catch((e) => console.warn('[PASTOR/PRAYER/EMAIL] Status notification notice:', e?.message));
     }
 
-    return NextResponse.json({ success: true, prayer });
-  } catch (err: any) {
-    console.error('[PASTOR/PRAYER-REQUESTS/PATCH] Error:', err);
-    return NextResponse.json(
-      { error: err?.message || 'Failed to update prayer request status' },
-      { status: 500 }
-    );
+    return ok({ prayer }, 200, { prayer });
+  } catch (error) {
+    console.error('[PASTOR/PRAYER-REQUESTS/PATCH] Error:', error);
+    return handleApiError(error, 'Failed to update prayer request status');
   }
 }

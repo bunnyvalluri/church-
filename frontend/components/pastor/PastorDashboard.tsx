@@ -570,8 +570,9 @@ export default function PastorDashboard() {
       if (srmData?.sermons) {
         setSermons(srmData.sermons);
       }
-      if (pryData?.prayers) {
-        let prayerList = pryData.prayers || [];
+      const prayersArr = pryData?.data?.prayers || pryData?.prayers;
+      if (prayersArr) {
+        let prayerList = prayersArr || [];
         if (prayerList.length > 0 && usersData?.users) {
           const allUsers = usersData.users || [];
           prayerList = prayerList.map((p: any) => {
@@ -585,8 +586,9 @@ export default function PastorDashboard() {
         }
         setPrayerRequests(prayerList);
       }
-      if (evtData?.events) {
-        setEvents(evtData.events);
+      const eventsArr = evtData?.data?.events || evtData?.events;
+      if (eventsArr) {
+        setEvents(eventsArr);
       }
       if (ancData?.announcements) {
         setAnnouncements(ancData.announcements);
