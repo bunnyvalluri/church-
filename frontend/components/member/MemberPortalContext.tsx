@@ -997,10 +997,16 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
         const res = await fetch("/api/member/profile", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(input),
+          body: JSON.stringify({
+            ...input,
+            expectedUpdatedAt: profile?.updatedAt || undefined,
+          }),
         });
         const parsed = await parseApiJson<{ user: MemberProfileData }>(res);
         if (!parsed.ok || !parsed.data?.user) {
+          if (res.status === 409) {
+            await refreshNow(true);
+          }
           throw new Error(parsed.error || "Failed to save profile");
         }
         const saved = parsed.data.user;

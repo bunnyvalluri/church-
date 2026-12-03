@@ -116,6 +116,8 @@ export const MemberProfileUpdateSchema = z.object({
     .transform((v) => (v ? normalizeBranchName(v) : null)),
   branchId: optionalTrimmedString(64),
   image: imageUrlOrDataSchema,
+  /** Optimistic Concurrency Control token matching User.updatedAt ISO timestamp */
+  expectedUpdatedAt: z.string().datetime().optional().nullable(),
 });
 
 export const PrayerCategorySchema = z.enum([

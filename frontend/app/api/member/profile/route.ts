@@ -1,14 +1,25 @@
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { prisma, runSerializableTransaction } from '@/lib/prisma';
 import { requireAuth, isAdminRole } from '@/lib/authMiddleware';
 import { ok, err, safeJson, handleApiError } from '@/lib/apiResponse';
+import { sanitizePlainText, sanitizeOptionalPlainText } from '@/lib/sanitize';
+import { reportDependencyFailure } from '@/lib/monitoring';
 import {
   MemberProfileUpdateSchema,
   extractBranchFromProfile,
   normalizeBranchName,
 } from '@/lib/validators/member';
+
+class OptimisticConcurrencyError extends Error {
+  public readonly currentUpdatedAt: string;
+  constructor(currentUpdatedAt: Date) {
+    super('Profile was modified concurrently. Please refresh and try again.');
+    this.name = 'OptimisticConcurrencyError';
+    this.currentUpdatedAt = currentUpdatedAt.toISOString();
+  }
+}
 
 function sanitizeUser(user: Record<string, unknown>) {
   const { password: _password, ...rest } = user;
@@ -57,7 +68,12 @@ export async function GET(req: Request) {
     const sanitized = sanitizeUser(user as unknown as Record<string, unknown>);
     return ok({ user: sanitized, authenticated: true });
   } catch (error) {
-    console.error('[PROFILE/GET] Error:', error);
+    await reportDependencyFailure(error, {
+      component: 'MemberProfileRoute',
+      action: 'GET_PROFILE_FAILED',
+      dependency: 'db:postgres',
+      path: '/api/member/profile',
+    });
     return handleApiError(error, 'Database error occurred while fetching profile');
   }
 }
@@ -87,7 +103,7 @@ async function handleProfileUpdate(req: Request) {
 
     const effectiveUserId = isAdmin && requestedUserId ? requestedUserId : auth.uid;
 
-    const updatedUser = await prisma.$transaction(async (tx) => {
+    const updatedUser = await runSerializableTransaction(async (tx) => {
       const existingUser = await tx.user.findUnique({
         where: { id: effectiveUserId },
       });
@@ -95,11 +111,21 @@ async function handleProfileUpdate(req: Request) {
         return null;
       }
 
+      // Optimistic Concurrency Control: reject stale writes if client's updatedAt does not match
+      if (parsed.expectedUpdatedAt) {
+        const expectedTime = new Date(parsed.expectedUpdatedAt).getTime();
+        if (Number.isNaN(expectedTime) || expectedTime !== existingUser.updatedAt.getTime()) {
+          throw new OptimisticConcurrencyError(existingUser.updatedAt);
+        }
+      }
+
       const normalizedBranch = parsed.branch
-        ? normalizeBranchName(parsed.branch)
+        ? normalizeBranchName(sanitizePlainText(parsed.branch))
         : undefined;
 
-      let resolvedBranchId: string | undefined | null = parsed.branchId ?? undefined;
+      let resolvedBranchId: string | undefined | null = parsed.branchId
+        ? sanitizeOptionalPlainText(parsed.branchId)
+        : undefined;
       if (normalizedBranch && normalizedBranch !== 'ALL') {
         const branchRow = await tx.branch.findUnique({
           where: { name: normalizedBranch },
@@ -119,14 +145,15 @@ async function handleProfileUpdate(req: Request) {
         image?: string | null;
       } = {};
 
-      if (parsed.name !== undefined) updateData.name = parsed.name;
+      if (parsed.name !== undefined) {
+        updateData.name = sanitizePlainText(parsed.name);
+      }
       if (parsed.phone !== undefined) {
-        updateData.phone = parsed.phone ? parsed.phone : null;
+        updateData.phone = sanitizeOptionalPlainText(parsed.phone);
       }
       if (parsed.address !== undefined) {
-        // Strip redundant branch tag if caller sent one, keep address clean
         const cleanAddr = parsed.address
-          ? parsed.address.replace(/^\[[^\]]+\]\s*/, '').trim()
+          ? sanitizePlainText(parsed.address.replace(/^\[[^\]]+\]\s*/, ''))
           : '';
         updateData.address = cleanAddr || null;
       }
@@ -140,10 +167,23 @@ async function handleProfileUpdate(req: Request) {
         updateData.image = parsed.image || null;
       }
 
-      const saved = await tx.user.update({
-        where: { id: existingUser.id },
+      // Atomic conditional update verifying updatedAt did not mutate mid-transaction
+      const updateResult = await tx.user.updateMany({
+        where: {
+          id: existingUser.id,
+          updatedAt: existingUser.updatedAt,
+        },
         data: updateData,
       });
+
+      if (updateResult.count === 0) {
+        throw new OptimisticConcurrencyError(existingUser.updatedAt);
+      }
+
+      const saved = await tx.user.findUnique({
+        where: { id: existingUser.id },
+      });
+      if (!saved) return null;
 
       await tx.auditLog
         .create({
@@ -154,6 +194,7 @@ async function handleProfileUpdate(req: Request) {
               memberId: saved.id,
               updatedFields: Object.keys(updateData),
               branch: saved.branch,
+              occVerified: Boolean(parsed.expectedUpdatedAt),
             }),
           },
         })
@@ -169,7 +210,24 @@ async function handleProfileUpdate(req: Request) {
     const sanitized = sanitizeUser(updatedUser as unknown as Record<string, unknown>);
     return ok({ user: sanitized });
   } catch (error) {
-    console.error('[PROFILE/UPDATE] Error:', error);
+    if (error instanceof OptimisticConcurrencyError) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: error.message,
+          code: 'CONCURRENCY_CONFLICT',
+          currentUpdatedAt: error.currentUpdatedAt,
+        },
+        { status: 409 }
+      );
+    }
+
+    await reportDependencyFailure(error, {
+      component: 'MemberProfileRoute',
+      action: 'UPDATE_PROFILE_FAILED',
+      dependency: 'db:postgres',
+      path: '/api/member/profile',
+    });
     return handleApiError(error, 'Failed to update profile in database');
   }
 }

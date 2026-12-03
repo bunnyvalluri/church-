@@ -1,83 +1,66 @@
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { z } from 'zod';
+import { prisma, runSerializableTransaction, isConnectionClosedError } from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
-import sanitizeHtml from 'sanitize-html';
-import { getClientIp } from '@/lib/apiResponse';
-import { rateLimitHeaders, isRateLimited } from '@/lib/rateLimit';
 import crypto from 'crypto';
+import { getClientIp } from '@/lib/apiResponse';
+import {
+  checkAuthRateLimit,
+  buildRateLimitHeaders,
+  createRateLimitExceededResponse,
+} from '@/lib/rateLimit';
+import { registerPayloadSchema } from '@/lib/validators/auth';
+import { sanitizePlainText, sanitizeOptionalPlainText } from '@/lib/sanitize';
+import { executeWithCircuitBreaker, CircuitOpenError, CircuitTimeoutError } from '@/lib/circuitBreaker';
+import { reportDependencyFailure } from '@/lib/monitoring';
+import { hashIp } from '@/lib/session';
 import { emailService } from '@/lib/email';
 import { logger } from '@/lib/logger';
 
-// ── Rate Limit Configuration: 25 registration requests per 15 minutes per IP ───
-const REG_RATE_LIMIT = { windowMs: 15 * 60 * 1000, maxRequests: 25 };
+class DuplicateEmailConflictError extends Error {
+  constructor() {
+    super('An account with this email address already exists. Please sign in.');
+    this.name = 'DuplicateEmailConflictError';
+  }
+}
 
-// ── Input Sanitizer ───────────────────────────────────────────────────────────
-const sanitize = (s: string) =>
-  sanitizeHtml(s, {
-    allowedTags: [],
-    allowedAttributes: {},
-    disallowedTagsMode: 'discard',
-  }).trim();
-
-// ── Zod Registration Validation Schema ─────────────────────────────────────────
-const registerSchema = z
-  .object({
-    firstName: z
-      .string({ required_error: 'First name is required' })
-      .min(1, 'First name is required')
-      .max(50, 'First name cannot exceed 50 characters')
-      .trim(),
-    lastName: z
-      .string({ required_error: 'Last name is required' })
-      .min(1, 'Last name is required')
-      .max(50, 'Last name cannot exceed 50 characters')
-      .trim(),
-    email: z
-      .string({ required_error: 'Email address is required' })
-      .email('Please enter a valid email address')
-      .max(254, 'Email cannot exceed 254 characters')
-      .toLowerCase()
-      .trim(),
-    phone: z
-      .string()
-      .max(30, 'Phone number cannot exceed 30 characters')
-      .optional()
-      .nullable(),
-    password: z
-      .string({ required_error: 'Password is required' })
-      .min(8, 'Password must be at least 8 characters long')
-      .max(128, 'Password cannot exceed 128 characters')
-      .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
-      .regex(/[0-9]/, 'Password must contain at least one number')
-      .regex(/[^A-Za-z0-9]/, 'Password must contain at least one special character'),
-    confirmPassword: z
-      .string({ required_error: 'Confirm password is required' }),
-    termsAccepted: z
-      .boolean()
-      .refine((val) => val === true, {
-        message: 'You must accept the Terms of Service and Privacy Policy to register',
-      }),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
-  });
+const CODE_TO_FRIENDLY_MESSAGE: Record<string, string> = {
+  'first-name-required': 'First name is required',
+  'first-name-too-long': 'First name cannot exceed 50 characters',
+  'last-name-required': 'Last name is required',
+  'last-name-too-long': 'Last name cannot exceed 50 characters',
+  'invalid-email-format': 'Please enter a valid email address',
+  'phone-too-long': 'Phone number cannot exceed 30 characters',
+  'password-too-short': 'Password must be at least 8 characters long',
+  'password-too-long': 'Password cannot exceed 128 characters',
+  'password-missing-uppercase': 'Password must contain at least one uppercase letter',
+  'password-missing-number': 'Password must contain at least one number',
+  'password-missing-special': 'Password must contain at least one special character',
+  'passwords-mismatch': 'Passwords do not match',
+  'terms-required': 'You must accept the Terms of Service and Privacy Policy to register',
+};
 
 export async function POST(req: Request) {
   const ip = getClientIp(req);
-  const rlHeaders = rateLimitHeaders(ip, REG_RATE_LIMIT);
+  const ipHash = hashIp(ip);
+  const correlationId = req.headers.get('x-correlation-id') || crypto.randomUUID();
 
-  // 1. IP-Based Rate Limiting Defense
-  if (isRateLimited(ip, REG_RATE_LIMIT)) {
-    logger.warn('[AUTH/REGISTER] Rate limit exceeded', { ip });
-    return NextResponse.json(
-      {
-        error: 'Too many registration attempts from this network. Please wait a few minutes before trying again.',
-      },
-      { status: 429, headers: rlHeaders }
+  // 1. Distributed Token-Bucket + Sliding-Window Rate Limiting (10 attempts/min/IP)
+  const rlResult = await checkAuthRateLimit(req, 'register');
+  const rlHeaders = buildRateLimitHeaders(rlResult);
+
+  if (!rlResult.allowed) {
+    logger.warn('[AUTH/REGISTER] Rate limit exceeded', {
+      component: 'RegisterRoute',
+      action: 'RATE_LIMIT_EXCEEDED',
+      correlationId,
+      ipHash,
+      backend: rlResult.backend,
+    });
+    return createRateLimitExceededResponse(
+      rlResult,
+      `Too many registration attempts. Please wait ${rlResult.retryAfterSeconds} seconds before trying again.`
     );
   }
 
@@ -85,129 +68,149 @@ export async function POST(req: Request) {
     const rawBody = await req.json().catch(() => null);
     if (!rawBody || typeof rawBody !== 'object') {
       return NextResponse.json(
-        { error: 'Invalid JSON request payload' },
+        { success: false, error: 'Invalid JSON request payload', code: 'INVALID_PAYLOAD' },
         { status: 400, headers: rlHeaders }
       );
     }
 
-    // 2. Server-Side Schema Validation
-    const validationResult = registerSchema.safeParse(rawBody);
+    // 2. Shared Typed Zod Schema Validation
+    const validationResult = registerPayloadSchema.safeParse(rawBody);
     if (!validationResult.success) {
-      const firstError = validationResult.error.errors[0]?.message || 'Validation failed';
+      const firstCode = validationResult.error.errors[0]?.message || 'registration-failed';
+      const friendlyMessage = CODE_TO_FRIENDLY_MESSAGE[firstCode] || 'Validation failed';
       return NextResponse.json(
-        { error: firstError, details: validationResult.error.flatten().fieldErrors },
+        {
+          success: false,
+          error: friendlyMessage,
+          code: firstCode,
+          details: validationResult.error.flatten().fieldErrors,
+        },
         { status: 400, headers: rlHeaders }
       );
     }
 
     const { firstName, lastName, email, phone, password } = validationResult.data;
 
-    // 3. Sanitize inputs
-    const sanitizedFirstName = sanitize(firstName);
-    const sanitizedLastName = sanitize(lastName);
-    const sanitizedEmail = sanitize(email).toLowerCase();
-    const sanitizedPhone = phone ? sanitize(phone) : null;
+    // 3. Server-side XSS Sanitization via `sanitize-html`
+    const sanitizedFirstName = sanitizePlainText(firstName);
+    const sanitizedLastName = sanitizePlainText(lastName);
+    const sanitizedEmail = sanitizePlainText(email).toLowerCase();
+    const sanitizedPhone = sanitizeOptionalPlainText(phone);
     const fullName = `${sanitizedFirstName} ${sanitizedLastName}`.trim();
 
-    // 4. Duplicate Account Check in PostgreSQL Database
-    const existingUser = await prisma.user.findUnique({
-      where: { email: sanitizedEmail },
-      select: { id: true, email: true },
-    });
-
-    if (existingUser) {
-      logger.info('[AUTH/REGISTER] Duplicate registration attempt', {
-        email: sanitizedEmail,
-        ip,
-      });
-      // Return safe, user-friendly error without exposing database internal structure
+    if (!sanitizedFirstName || !sanitizedLastName) {
       return NextResponse.json(
-        { error: 'An account with this email address already exists. Please sign in.' },
-        { status: 409, headers: rlHeaders }
+        {
+          success: false,
+          error: !sanitizedFirstName ? 'First name is required' : 'Last name is required',
+          code: !sanitizedFirstName ? 'first-name-required' : 'last-name-required',
+        },
+        { status: 400, headers: rlHeaders }
       );
     }
 
-    // 5. Strong Password Hashing with bcryptjs (Work Factor: 12)
-    const saltRounds = 12;
-    const hashedPassword = await bcrypt.hash(password, saltRounds);
+    // 4. Strong Password Hashing with bcryptjs (Work Factor: 12) before transaction
+    const hashedPassword = await bcrypt.hash(password, 12);
 
-    // 6. Create Real User in PostgreSQL Database
-    const newUser = await prisma.user.create({
-      data: {
-        name: fullName,
-        email: sanitizedEmail,
-        password: hashedPassword,
-        role: 'MEMBER',
-        phone: sanitizedPhone,
-      },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        createdAt: true,
-      },
+    // 5. Atomic ACID Serializable Transaction: Duplicate Check + User Creation + SecurityEvent + Notification
+    const { newUser, secEventId } = await runSerializableTransaction(async (tx) => {
+      const existingUser = await tx.user.findUnique({
+        where: { email: sanitizedEmail },
+        select: { id: true },
+      });
+
+      if (existingUser) {
+        throw new DuplicateEmailConflictError();
+      }
+
+      const createdUser = await tx.user.create({
+        data: {
+          name: fullName,
+          email: sanitizedEmail,
+          password: hashedPassword,
+          role: 'MEMBER',
+          phone: sanitizedPhone,
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          createdAt: true,
+        },
+      });
+
+      const deterministicRegKey = crypto
+        .createHash('sha256')
+        .update(`${createdUser.id}:REGISTER:${Date.now()}:${crypto.randomBytes(4).toString('hex')}`)
+        .digest('hex');
+
+      const secEvent = await tx.securityEvent
+        .create({
+          data: {
+            userId: createdUser.id,
+            eventType: 'USER_REGISTERED',
+            idempotencyKey: deterministicRegKey,
+            ipAddress: ip,
+            ipHash: ipHash || crypto.createHash('sha256').update(ip).digest('hex'),
+            userAgent: req.headers.get('user-agent')?.slice(0, 200) || null,
+            deviceInfo: 'Registration Flow',
+            metadata: JSON.stringify({ email: sanitizedEmail, correlationId }),
+          },
+          select: { id: true },
+        })
+        .catch(() => null);
+
+      await tx.notification
+        .create({
+          data: {
+            type: 'NEW_MEMBER',
+            title: 'New Member Registered',
+            content: `${fullName} (${sanitizedEmail}) registered on the portal.`,
+            link: '/admin/members',
+          },
+        })
+        .catch(() => null);
+
+      return { newUser: createdUser, secEventId: secEvent?.id };
     });
 
-    logger.info('[AUTH/REGISTER] User successfully registered in database', {
+    logger.info('[AUTH/REGISTER] User registered atomically under Serializable transaction', {
+      component: 'RegisterRoute',
+      action: 'REGISTER_SUCCESS',
+      correlationId,
       userId: newUser.id,
-      email: newUser.email,
       role: newUser.role,
     });
 
-    // 7. Security Event Persistence & Bounded Welcome Email Dispatch
-    const deterministicRegKey = crypto
-      .createHash('sha256')
-      .update(`${newUser.id}:REGISTER:${Date.now() - (Date.now() % 60000)}`)
-      .digest('hex');
-
-    let secEvent: any = null;
+    // 6. Circuit-Breaker Protected Welcome Email Dispatch (bounded 3.5s)
     try {
-      secEvent = await prisma.securityEvent.create({
-        data: {
-          userId: newUser.id,
-          eventType: 'USER_REGISTERED',
-          idempotencyKey: deterministicRegKey,
-          ipAddress: ip,
-          ipHash: crypto.createHash('sha256').update(ip).digest('hex'),
-          userAgent: req.headers.get('user-agent')?.slice(0, 200) || null,
-          deviceInfo: 'Registration Flow',
-          metadata: JSON.stringify({ email: sanitizedEmail }),
-        },
-      });
-    } catch (secErr: any) {
-      logger.warn('[AUTH/REGISTER] Non-fatal security event recording note:', { error: secErr.message });
-    }
-
-    try {
-      const emailPromise = emailService.sendWelcomeEmail(
-        sanitizedEmail,
-        sanitizedFirstName || 'Member',
-        undefined,
-        newUser.id,
-        secEvent?.id
+      const emailPromise = executeWithCircuitBreaker(
+        'email:transactional',
+        () =>
+          emailService.sendWelcomeEmail(
+            sanitizedEmail,
+            sanitizedFirstName || 'Member',
+            undefined,
+            newUser.id,
+            secEventId
+          ),
+        { failureThreshold: 5, cooldownMs: 30_000, timeoutMs: 3_500 }
       );
 
-      const boundedTimeout = new Promise((resolve) => setTimeout(resolve, 3500));
-      await Promise.race([emailPromise, boundedTimeout]);
-    } catch (err: any) {
-      logger.warn('[AUTH/REGISTER] Welcome email dispatch notice:', {
+      await Promise.race([
+        emailPromise,
+        new Promise((resolve) => setTimeout(resolve, 3500)),
+      ]);
+    } catch (emailErr) {
+      reportDependencyFailure(emailErr, {
+        component: 'RegisterRoute',
+        action: 'WELCOME_EMAIL_DEGRADED',
+        dependency: 'email:transactional',
+        correlationId,
         userId: newUser.id,
-        error: err?.message,
-      });
-    }
-
-    // 8. Non-blocking In-App Notification Recording for Administrators
-    try {
-      const { createNotification } = await import('@/lib/notification');
-      await createNotification({
-        type: 'NEW_MEMBER',
-        title: 'New Member Registered',
-        content: `${fullName} (${sanitizedEmail}) registered on the portal.`,
-        link: '/admin/members',
-      }).catch(() => null);
-    } catch {
-      // Ignored non-blocking
+        ipHash,
+      }).catch(() => {});
     }
 
     return NextResponse.json(
@@ -224,15 +227,40 @@ export async function POST(req: Request) {
       { status: 201, headers: rlHeaders }
     );
   } catch (err: any) {
-    logger.error('[AUTH/REGISTER] Unexpected server error during registration', {
-      error: err?.message || String(err),
-      ip,
+    if (err instanceof DuplicateEmailConflictError || err?.code === 'P2002') {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'An account with this email address already exists. Please sign in.',
+          code: 'auth/email-already-in-use',
+        },
+        { status: 409, headers: rlHeaders }
+      );
+    }
+
+    await reportDependencyFailure(err, {
+      component: 'RegisterRoute',
+      action: 'REGISTER_EXCEPTION',
+      dependency: isConnectionClosedError(err) ? 'db:postgres' : 'auth:register',
+      correlationId,
+      path: '/api/auth/register',
+      ipHash,
     });
 
-    // Safe error message avoiding internal database/stack trace exposure
+    const isUnavailable =
+      err instanceof CircuitOpenError ||
+      err instanceof CircuitTimeoutError ||
+      isConnectionClosedError(err);
+
     return NextResponse.json(
-      { error: 'An error occurred while creating your account. Please try again later.' },
-      { status: 500, headers: rlHeaders }
+      {
+        success: false,
+        error: isUnavailable
+          ? 'Registration service is temporarily unavailable. Please try again in a moment.'
+          : 'An error occurred while creating your account. Please try again later.',
+        code: isUnavailable ? 'AUTH_SERVICE_UNAVAILABLE' : 'registration-failed',
+      },
+      { status: isUnavailable ? 503 : 500, headers: rlHeaders }
     );
   }
 }

@@ -1,115 +1,152 @@
 export const dynamic = 'force-dynamic';
+
 import { NextResponse } from 'next/server';
-import { z } from 'zod';
 import { getClientIp } from '@/lib/apiResponse';
-import { rateLimitHeaders, isRateLimited } from '@/lib/rateLimit';
-
-// ── Validation Schema ────────────────────────────────────────────────────────
-const forgotPasswordSchema = z.object({
-  email: z
-    .string()
-    .email("Invalid email format")
-    .toLowerCase()
-    .trim(),
-});
-
-// ── Rate limit: 3 password reset requests per 15 minutes per IP ──────────────
-const RL_OPTS = { windowMs: 15 * 60 * 1000, maxRequests: 3 };
+import {
+  checkAuthRateLimit,
+  buildRateLimitHeaders,
+  createRateLimitExceededResponse,
+} from '@/lib/rateLimit';
+import { forgotPasswordPayloadSchema } from '@/lib/validators/auth';
+import { sanitizePlainText } from '@/lib/sanitize';
+import { executeWithCircuitBreaker } from '@/lib/circuitBreaker';
+import { reportDependencyFailure } from '@/lib/monitoring';
+import { hashIp } from '@/lib/session';
 
 export async function POST(req: Request) {
   const ip = getClientIp(req);
-  const rlHeaders = rateLimitHeaders(ip, RL_OPTS);
+  const ipHash = hashIp(ip);
 
-  // 1. Rate limiting
-  if (isRateLimited(ip, RL_OPTS)) {
-    return NextResponse.json(
-      { error: "Too many password reset requests. Please wait 15 minutes before trying again." },
-      { status: 429, headers: rlHeaders }
+  // 1. Distributed Rate Limit (5 requests / min / IP)
+  const rlResult = await checkAuthRateLimit(req, 'forgotPassword');
+  const rlHeaders = buildRateLimitHeaders(rlResult);
+
+  if (!rlResult.allowed) {
+    return createRateLimitExceededResponse(
+      rlResult,
+      `Too many password reset requests. Please wait ${rlResult.retryAfterSeconds} seconds before trying again.`
     );
   }
 
   try {
-    const body = await req.json();
-    const parsed = forgotPasswordSchema.safeParse(body);
+    const body = await req.json().catch(() => null);
+    const parsed = forgotPasswordPayloadSchema.safeParse(body);
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.errors[0].message },
+        {
+          success: false,
+          error: 'Please enter a valid email address',
+          code: 'invalid-email-format',
+        },
         { status: 400, headers: rlHeaders }
       );
     }
 
-    const { email } = parsed.data;
+    const email = sanitizePlainText(parsed.data.email).toLowerCase();
 
-    // 2. Try generating secure password reset link via Firebase Admin and send branded KCM email
+    // 2. Try Firebase Admin reset link + branded KCM email under Circuit Breakers
     try {
       const { generatePasswordResetLink } = await import('@/lib/firebaseAdmin');
       const { emailService } = await import('@/lib/email');
       const { prisma } = await import('@/lib/prisma');
 
-      const resetLink = await generatePasswordResetLink(email);
+      const resetLink = await executeWithCircuitBreaker(
+        'oauth:firebase',
+        () => generatePasswordResetLink(email),
+        { failureThreshold: 4, cooldownMs: 25_000, timeoutMs: 5_000 }
+      );
 
       if (resetLink) {
-        // Look up member name if exists
-        const user = await prisma.user.findUnique({
-          where: { email },
-          select: { name: true, id: true },
-        }).catch(() => null);
+        const user = await prisma.user
+          .findUnique({
+            where: { email },
+            select: { name: true, id: true },
+          })
+          .catch(() => null);
 
         const firstName = user?.name ? user.name.split(' ')[0] : undefined;
 
-        await emailService.sendPasswordReset(
-          email,
-          resetLink,
-          firstName,
-          '1 hour'
+        await executeWithCircuitBreaker(
+          'email:transactional',
+          () => emailService.sendPasswordReset(email, resetLink, firstName, '1 hour'),
+          { failureThreshold: 5, cooldownMs: 30_000, timeoutMs: 5_000 }
         );
 
-        console.log(`[AUTH/FORGOT-PASSWORD] ✅ Branded KCM password reset email dispatched for: ${email}`);
         return NextResponse.json({ success: true }, { status: 200, headers: rlHeaders });
       }
-    } catch (adminErr: any) {
-      console.warn('[AUTH/FORGOT-PASSWORD] Admin SDK link generation note:', adminErr?.message);
+    } catch (adminErr) {
+      await reportDependencyFailure(adminErr, {
+        component: 'ForgotPasswordRoute',
+        action: 'ADMIN_RESET_LINK_FALLBACK',
+        dependency: 'oauth:firebase',
+        path: '/api/auth/forgot-password',
+        ipHash,
+      });
     }
 
-    // 3. Fallback: Call Firebase Auth REST API to send password reset email
+    // 3. Fallback: Firebase Auth REST API under Circuit Breaker
     const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
     if (!apiKey) {
-      console.error('[AUTH/FORGOT-PASSWORD] Missing Firebase API Key in backend env');
       return NextResponse.json(
-        { error: "Auth service configuration error. Please contact support." },
+        {
+          success: false,
+          error: 'Auth service configuration error. Please contact support.',
+          code: 'AUTH_MISCONFIGURED',
+        },
         { status: 500, headers: rlHeaders }
       );
     }
 
-    const firebaseResponse = await fetch(
-      `https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          requestType: 'PASSWORD_RESET',
-          email,
-        }),
-      }
+    const result = await executeWithCircuitBreaker(
+      'oauth:firebase',
+      async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        try {
+          const firebaseResponse = await fetch(
+            `https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${apiKey}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ requestType: 'PASSWORD_RESET', email }),
+              signal: controller.signal,
+            }
+          );
+          const json = await firebaseResponse.json().catch(() => ({}));
+          if (!firebaseResponse.ok && firebaseResponse.status >= 500) {
+            throw new Error(`Firebase REST HTTP ${firebaseResponse.status}`);
+          }
+          return { ok: firebaseResponse.ok, json };
+        } finally {
+          clearTimeout(timer);
+        }
+      },
+      { failureThreshold: 4, cooldownMs: 25_000, timeoutMs: 6_000 }
     );
 
-    const result = await firebaseResponse.json();
-
-    if (!firebaseResponse.ok) {
-      console.warn('[AUTH/FORGOT-PASSWORD] Firebase REST API failed:', result.error?.message || result);
-      // Return success anyway to prevent email enumeration attacks (security best practice)
+    if (!result.ok) {
+      // Return success to prevent email enumeration
       return NextResponse.json({ success: true }, { status: 200, headers: rlHeaders });
     }
 
-    console.log(`[AUTH/FORGOT-PASSWORD] ✅ Fallback password reset email sent for: ${email}`);
     return NextResponse.json({ success: true }, { status: 200, headers: rlHeaders });
+  } catch (err) {
+    await reportDependencyFailure(err, {
+      component: 'ForgotPasswordRoute',
+      action: 'FORGOT_PASSWORD_FAILED',
+      dependency: 'oauth:firebase',
+      path: '/api/auth/forgot-password',
+      ipHash,
+    });
 
-  } catch (err: any) {
-    console.error('[AUTH/FORGOT-PASSWORD] Error:', err);
     return NextResponse.json(
-      { error: "Internal Server Error" },
-      { status: 500, headers: rlHeaders }
+      {
+        success: false,
+        error: 'Password reset service is temporarily unavailable. Please try again later.',
+        code: 'AUTH_SERVICE_UNAVAILABLE',
+      },
+      { status: 503, headers: rlHeaders }
     );
   }
 }

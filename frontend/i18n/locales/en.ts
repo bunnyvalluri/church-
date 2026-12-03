@@ -1110,7 +1110,12 @@ export const en: Record<string, any> = {
         "networkFailed": "Network connection failed. Please check your internet connection.",
         "socialFailed": "Social sign-in failed. Please try again.",
         "genericFailed": "Sign-in failed. Please verify your credentials and try again.",
-        "unauthorizedDomain": "This domain is not authorized in Firebase Console. Please add this domain to the Authorized Domains list."
+        "unauthorizedDomain": "This domain is not authorized in Firebase Console. Please add this domain to the Authorized Domains list.",
+        "invalidEmail": "Please enter a valid email address.",
+        "missingPassword": "Password is required.",
+        "passwordTooLong": "Password cannot exceed 128 characters.",
+        "serviceUnavailable": "Authentication service is temporarily unavailable. Please try again in a moment.",
+        "rateLimited": "Too many sign-in attempts. Please wait before trying again."
       }
     },
     "register": {
@@ -1159,6 +1164,13 @@ export const en: Record<string, any> = {
         "emailInUse": "This email is already registered. Try signing in.",
         "weakPassword": "Password is too weak. Please choose a stronger one.",
         "invalidEmail": "Please enter a valid email address.",
+        "firstNameRequired": "First name is required.",
+        "firstNameTooLong": "First name cannot exceed 50 characters.",
+        "lastNameRequired": "Last name is required.",
+        "lastNameTooLong": "Last name cannot exceed 50 characters.",
+        "phoneTooLong": "Phone number cannot exceed 30 characters.",
+        "serviceUnavailable": "Registration service is temporarily unavailable. Please try again in a moment.",
+        "rateLimited": "Too many registration attempts. Please wait before trying again.",
         "genericFailed": "Registration failed. Please try again."
       }
     }

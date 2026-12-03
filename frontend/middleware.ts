@@ -1,8 +1,9 @@
 /**
  * middleware.ts
  * ─────────────────────────────────────────────────────────────────────────────
- * Next.js Edge Middleware — Production-Ready Route Protection, Role-Based
- * Access Control, Cryptographic Session Verification, and CSRF Defense.
+ * Next.js Zero-Trust Edge Middleware — Ingress Validation, Strict CSP,
+ * Role-Based Access Control, SubtleCrypto HMAC Session Verification (with key
+ * rotation support), and CSRF Defense.
  *
  * Role Matrix:
  *  SUPER_ADMIN     → /admin/*, /pastor/*, /member/*, /event-manager/*
@@ -15,7 +16,11 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { verifySessionAtEdge, SESSION_COOKIE_NAME } from '@/lib/edgeSession';
+import {
+  verifySessionAtEdge,
+  SESSION_COOKIE_NAME,
+  STRICT_SESSION_COOKIE_NAME,
+} from '@/lib/edgeSession';
 
 // ── Role Protected Prefixes ──────────────────────────────────────────────────
 const ADMIN_PREFIXES = ['/admin'];
@@ -72,6 +77,23 @@ const WEBHOOK_PREFIXES = [
   '/api/donations/test-webhook',
 ];
 
+const API_STRICT_CSP =
+  "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+
+const AUTH_STRICT_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://apis.google.com https://*.firebaseapp.com https://accounts.google.com https://vercel.live",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com",
+  "font-src 'self' https://fonts.gstatic.com https://assets.vercel.com",
+  "img-src 'self' data: blob: https://lh3.googleusercontent.com https://*.googleusercontent.com https://www.google-analytics.com",
+  "connect-src 'self' https://*.neon.tech https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebaseapp.com https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com https://www.google-analytics.com https://vercel.live",
+  "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://accounts.google.com/o/oauth2/auth https://accounts.google.com/signin https://vercel.live",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join('; ');
+
 function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.some(
     (p) => pathname === p || pathname.startsWith(p + '/') || pathname.startsWith(p + '?')
@@ -82,10 +104,63 @@ function isWebhookPath(pathname: string): boolean {
   return WEBHOOK_PREFIXES.some((w) => pathname.startsWith(w));
 }
 
-export async function middleware(req: NextRequest) {
-  const { pathname } = req.nextUrl;
+function isAuthPage(pathname: string): boolean {
+  return (
+    pathname === '/login' ||
+    pathname.startsWith('/login/') ||
+    pathname === '/register' ||
+    pathname.startsWith('/register/') ||
+    pathname === '/admin/login' ||
+    pathname === '/pastor/login' ||
+    pathname === '/event-manager/login' ||
+    pathname === '/forgot-password'
+  );
+}
 
-  // ── HTTPS Enforcement in Production ──────────────────────────────────────
+function isPrivatePath(pathname: string): boolean {
+  return (
+    pathname.startsWith('/admin') ||
+    pathname.startsWith('/member') ||
+    pathname.startsWith('/pastor') ||
+    pathname.startsWith('/event-manager') ||
+    pathname.startsWith('/event-management') ||
+    pathname.startsWith('/field-volunteer') ||
+    pathname.startsWith('/portal-select') ||
+    isAuthPage(pathname) ||
+    pathname.startsWith('/api/')
+  );
+}
+
+function applySecurityHeaders(res: NextResponse, pathname: string, isProd: boolean): NextResponse {
+  if (isPrivatePath(pathname)) {
+    res.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
+
+  if (pathname.startsWith('/api/')) {
+    res.headers.set('Content-Security-Policy', API_STRICT_CSP);
+    res.headers.set('X-Frame-Options', 'DENY');
+    res.headers.set('X-Content-Type-Options', 'nosniff');
+    res.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+  } else if (isAuthPage(pathname)) {
+    const csp = isProd ? `${AUTH_STRICT_CSP}; upgrade-insecure-requests` : AUTH_STRICT_CSP;
+    res.headers.set('Content-Security-Policy', csp);
+    res.headers.set('X-Frame-Options', 'DENY');
+    res.headers.set('X-Content-Type-Options', 'nosniff');
+    res.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+  }
+
+  return res;
+}
+
+function purgeInvalidSessionCookies(res: NextResponse): void {
+  res.cookies.set(SESSION_COOKIE_NAME, '', { path: '/', maxAge: 0 });
+  res.cookies.set(STRICT_SESSION_COOKIE_NAME, '', { path: '/', maxAge: 0 });
+}
+
+export async function middleware(req: NextRequest) {
+  const { pathname, search } = req.nextUrl;
+
+  // ── 1. HTTPS Enforcement in Production ────────────────────────────────────
   const isProd = process.env.NODE_ENV === 'production';
   const proto = req.headers.get('x-forwarded-proto');
   if (isProd && proto && proto !== 'https') {
@@ -95,8 +170,85 @@ export async function middleware(req: NextRequest) {
   }
 
   // Always allow static files, well-known probes & next internals
-  if (pathname.startsWith('/_next/') || pathname.startsWith('/.well-known/') || pathname.includes('.')) {
+  if (
+    pathname.startsWith('/_next/') ||
+    pathname.startsWith('/.well-known/') ||
+    pathname.includes('.')
+  ) {
     return NextResponse.next();
+  }
+
+  // ── 2. Zero-Trust Edge Ingress Validation (before serverless invocation) ──
+  const fullUrlLen = pathname.length + search.length;
+  const decodedPath = (() => {
+    try {
+      return decodeURIComponent(pathname);
+    } catch {
+      return null;
+    }
+  })();
+
+  if (
+    decodedPath === null ||
+    decodedPath.includes('\0') ||
+    decodedPath.includes('..') ||
+    (pathname.startsWith('/api/auth') && fullUrlLen > 2048) ||
+    fullUrlLen > 4096
+  ) {
+    return applySecurityHeaders(
+      NextResponse.json(
+        { success: false, error: 'Malformed request URL rejected at Edge.', code: 'BAD_REQUEST' },
+        { status: 400 }
+      ),
+      pathname,
+      isProd
+    );
+  }
+
+  const method = req.method.toUpperCase();
+  const isStateChanging = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method);
+
+  // Enforce strict JSON Content-Type and bounded payload sizes on mutating /api/auth/* routes
+  if (
+    pathname.startsWith('/api/auth/') &&
+    ['POST', 'PUT', 'PATCH'].includes(method) &&
+    pathname !== '/api/auth/_log'
+  ) {
+    const contentType = (req.headers.get('content-type') || '').toLowerCase();
+    if (!contentType.includes('application/json')) {
+      return applySecurityHeaders(
+        NextResponse.json(
+          {
+            success: false,
+            error: 'Unsupported Content-Type. Expected application/json.',
+            code: 'UNSUPPORTED_MEDIA_TYPE',
+          },
+          { status: 415 }
+        ),
+        pathname,
+        isProd
+      );
+    }
+
+    const contentLengthRaw = req.headers.get('content-length');
+    if (contentLengthRaw) {
+      const contentLength = Number(contentLengthRaw);
+      const maxAllowedBytes = pathname.startsWith('/api/auth/sync') ? 262_144 : 32_768;
+      if (!Number.isFinite(contentLength) || contentLength < 0 || contentLength > maxAllowedBytes) {
+        return applySecurityHeaders(
+          NextResponse.json(
+            {
+              success: false,
+              error: 'Request payload exceeds maximum allowed boundary size.',
+              code: 'PAYLOAD_TOO_LARGE',
+            },
+            { status: 413 }
+          ),
+          pathname,
+          isProd
+        );
+      }
+    }
   }
 
   if (pathname === '/admin/register' || pathname === '/admin/register/') {
@@ -105,54 +257,61 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(target, 308);
   }
 
-  // ── CSRF Protection on State-Changing API Requests ─────────────────────────
-  const method = req.method.toUpperCase();
-  const isStateChanging = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method);
-
+  // ── 3. CSRF Protection on State-Changing API Requests ──────────────────────
   if (isStateChanging && pathname.startsWith('/api/') && !isWebhookPath(pathname)) {
     const origin = req.headers.get('origin');
     const referer = req.headers.get('referer');
     const host = req.headers.get('host') || req.nextUrl.host;
 
+    const isAllowedHost = (candidateHost: string) =>
+      candidateHost === host ||
+      candidateHost === 'kcmchurch.vercel.app' ||
+      candidateHost.endsWith('.vercel.app') ||
+      candidateHost.startsWith('localhost') ||
+      candidateHost.startsWith('127.0.0.1');
+
     if (origin) {
       try {
         const originUrl = new URL(origin);
-        const originHost = originUrl.host;
-        // Allow match on exact host or allowed staging/prod hosts
-        const isAllowedOrigin =
-          originHost === host ||
-          originHost === 'kcmchurch.vercel.app' ||
-          originHost.endsWith('.vercel.app') ||
-          originHost.startsWith('localhost') ||
-          originHost.startsWith('127.0.0.1');
-
-        if (!isAllowedOrigin) {
-          return NextResponse.json(
-            { error: 'Forbidden: Cross-site request forgery protection triggered.' },
-            { status: 403 }
+        if (!isAllowedHost(originUrl.host)) {
+          return applySecurityHeaders(
+            NextResponse.json(
+              {
+                success: false,
+                error: 'Forbidden: Cross-site request forgery protection triggered.',
+                code: 'CSRF_FORBIDDEN',
+              },
+              { status: 403 }
+            ),
+            pathname,
+            isProd
           );
         }
       } catch {
-        return NextResponse.json(
-          { error: 'Forbidden: Malformed request origin.' },
-          { status: 403 }
+        return applySecurityHeaders(
+          NextResponse.json(
+            { success: false, error: 'Forbidden: Malformed request origin.', code: 'CSRF_FORBIDDEN' },
+            { status: 403 }
+          ),
+          pathname,
+          isProd
         );
       }
     } else if (referer) {
       try {
         const refererUrl = new URL(referer);
-        const refererHost = refererUrl.host;
-        const isAllowedReferer =
-          refererHost === host ||
-          refererHost === 'kcmchurch.vercel.app' ||
-          refererHost.endsWith('.vercel.app') ||
-          refererHost.startsWith('localhost') ||
-          refererHost.startsWith('127.0.0.1');
-
-        if (!isAllowedReferer) {
-          return NextResponse.json(
-            { error: 'Forbidden: Cross-site request forgery protection triggered.' },
-            { status: 403 }
+        if (!isAllowedHost(refererUrl.host)) {
+          return applySecurityHeaders(
+            NextResponse.json(
+              {
+                success: false,
+                error: 'Forbidden: Cross-site request forgery protection triggered.',
+                code: 'CSRF_FORBIDDEN',
+              },
+              { status: 403 }
+            ),
+            pathname,
+            isProd
           );
         }
       } catch {
@@ -161,9 +320,31 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  // ── Cryptographic Session Verification via Edge Web Crypto ────────────────
+  // Validate Authorization Bearer header format if supplied on API routes
+  const authHeader = req.headers.get('authorization') || '';
+  if (pathname.startsWith('/api/') && authHeader) {
+    const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+    if (!bearer || bearer.length < 10 || /\s/.test(bearer) || bearer.startsWith('session-token-')) {
+      return applySecurityHeaders(
+        NextResponse.json(
+          { success: false, error: 'Malformed authorization token.', code: 'INVALID_AUTH_HEADER' },
+          { status: 401 }
+        ),
+        pathname,
+        isProd
+      );
+    }
+  }
+
+  // ── 4. SubtleCrypto Edge Session Verification (Zero DB Latency) ────────────
   const sessionCookie = req.cookies.get(SESSION_COOKIE_NAME)?.value || null;
-  const verifiedSession = await verifySessionAtEdge(sessionCookie);
+  const verifiedSession = sessionCookie ? await verifySessionAtEdge(sessionCookie) : null;
+  const hasInvalidSessionCookie = Boolean(sessionCookie && !verifiedSession);
+
+  // Enforce fail-closed Secret Check in production even when unauthenticated
+  if (!sessionCookie) {
+    await verifySessionAtEdge(null);
+  }
 
   const effectiveRole = verifiedSession?.role ?? null;
   const isAuthenticated = !!effectiveRole;
@@ -173,7 +354,6 @@ export async function middleware(req: NextRequest) {
   const isEventManagerRole = effectiveRole === 'EVENT_MANAGER' || isAdminRole;
   const isVolunteerRole = effectiveRole === 'FIELD_VOLUNTEER' || isEventManagerRole;
 
-  // ── Helper: redirect unauthenticated to login ─────────────────────────────
   function redirectToLogin(next?: string) {
     const loginUrl = req.nextUrl.clone();
     if (next?.startsWith('/admin')) {
@@ -192,14 +372,12 @@ export async function middleware(req: NextRequest) {
       }
     }
     const res = NextResponse.redirect(loginUrl);
-    // If an invalid session cookie was present, clear it
-    if (sessionCookie && !verifiedSession) {
-      res.cookies.set(SESSION_COOKIE_NAME, '', { path: '/', maxAge: 0 });
+    if (hasInvalidSessionCookie) {
+      purgeInvalidSessionCookies(res);
     }
     return res;
   }
 
-  // ── Helper: redirect authenticated user to their authorized portal ────────
   function redirectToAuthorizedPortal() {
     const portalUrl = req.nextUrl.clone();
     if (isAdminRole) {
@@ -214,7 +392,26 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(portalUrl);
   }
 
-  // ── Logged-In User Redirects on /login, /register, and portal login pages ──
+  function unauthorizedApiResponse(message = 'Authentication required. Please sign in.') {
+    const res = NextResponse.json(
+      { success: false, error: message, code: 'UNAUTHENTICATED' },
+      { status: 401 }
+    );
+    if (hasInvalidSessionCookie) {
+      purgeInvalidSessionCookies(res);
+    }
+    return applySecurityHeaders(res, pathname, isProd);
+  }
+
+  function forbiddenApiResponse(message: string) {
+    return applySecurityHeaders(
+      NextResponse.json({ success: false, error: message, code: 'FORBIDDEN' }, { status: 403 }),
+      pathname,
+      isProd
+    );
+  }
+
+  // ── 5. Logged-In User Redirects on /login, /register, and portal logins ───
   const isAuthEntryPage =
     pathname === '/login' ||
     pathname === '/register' ||
@@ -224,10 +421,13 @@ export async function middleware(req: NextRequest) {
 
   if (isAuthenticated && isAuthEntryPage) {
     const nextParam = req.nextUrl.searchParams.get('next');
-    if (nextParam && nextParam.startsWith('/')) {
-      if (nextParam.startsWith('/admin') && isAdminRole) return NextResponse.redirect(new URL(nextParam, req.url));
-      if (nextParam.startsWith('/pastor') && isPastorRole) return NextResponse.redirect(new URL(nextParam, req.url));
-      if (nextParam.startsWith('/event-manager') && isVolunteerRole) return NextResponse.redirect(new URL(nextParam, req.url));
+    if (nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//')) {
+      if (nextParam.startsWith('/admin') && isAdminRole)
+        return NextResponse.redirect(new URL(nextParam, req.url));
+      if (nextParam.startsWith('/pastor') && isPastorRole)
+        return NextResponse.redirect(new URL(nextParam, req.url));
+      if (nextParam.startsWith('/event-manager') && isVolunteerRole)
+        return NextResponse.redirect(new URL(nextParam, req.url));
       if (nextParam.startsWith('/member') && !isAdminRole && effectiveRole !== 'PASTOR') {
         return NextResponse.redirect(new URL(nextParam, req.url));
       }
@@ -235,34 +435,16 @@ export async function middleware(req: NextRequest) {
     return redirectToAuthorizedPortal();
   }
 
-  const isPrivatePath =
-    pathname.startsWith('/admin') ||
-    pathname.startsWith('/member') ||
-    pathname.startsWith('/pastor') ||
-    pathname.startsWith('/event-manager') ||
-    pathname.startsWith('/event-management') ||
-    pathname.startsWith('/field-volunteer') ||
-    pathname.startsWith('/portal-select') ||
-    pathname === '/login' ||
-    pathname.startsWith('/login/') ||
-    pathname === '/register' ||
-    pathname.startsWith('/register/') ||
-    pathname.startsWith('/forgot-password') ||
-    pathname.startsWith('/api/');
-
-  const withRobotsHeader = (res: NextResponse): NextResponse => {
-    if (isPrivatePath) {
-      res.headers.set('X-Robots-Tag', 'noindex, nofollow');
-    }
-    return res;
-  };
-
-  // If public path, allow through (applying X-Robots-Tag on /login, /register, and other private paths)
+  // If public path, allow through with strict security + X-Robots-Tag headers applied
   if (isPublicPath(pathname)) {
-    return withRobotsHeader(NextResponse.next());
+    const res = NextResponse.next();
+    if (hasInvalidSessionCookie && !pathname.startsWith('/api/auth/session')) {
+      purgeInvalidSessionCookies(res);
+    }
+    return applySecurityHeaders(res, pathname, isProd);
   }
 
-  // ── Root /pastor redirect ──────────────────────────────────────────────────
+  // ── Root /pastor & /admin redirects ────────────────────────────────────────
   if (pathname === '/pastor' || pathname === '/pastor/') {
     if (!isAuthenticated) return redirectToLogin('/pastor/main/dashboard');
     if (!isPastorRole) return redirectToAuthorizedPortal();
@@ -271,7 +453,6 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(target);
   }
 
-  // ── Root /admin redirect ───────────────────────────────────────────────────
   if (pathname === '/admin' || pathname === '/admin/') {
     if (!isAuthenticated) return redirectToLogin('/admin/dashboard');
     if (!isAdminRole) return redirectToAuthorizedPortal();
@@ -280,52 +461,43 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(target);
   }
 
-  // ── Guard: /admin/* pages ───────────────────────────────────────────────────
+  // ── Protected Page Guards ──────────────────────────────────────────────────
   if (ADMIN_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'))) {
     if (!isAuthenticated) return redirectToLogin(pathname);
     if (!isAdminRole) return redirectToAuthorizedPortal();
-    return NextResponse.next();
+    return applySecurityHeaders(NextResponse.next(), pathname, isProd);
   }
 
-  // ── Guard: /pastor/* pages ──────────────────────────────────────────────────
   if (PASTOR_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'))) {
     if (!isAuthenticated) return redirectToLogin(pathname);
     if (!isPastorRole) return redirectToAuthorizedPortal();
-    return NextResponse.next();
+    return applySecurityHeaders(NextResponse.next(), pathname, isProd);
   }
 
-  // ── Guard: /event-manager/* pages ────────────────────────────────────────────
   if (EVENT_MANAGER_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'))) {
     if (!isAuthenticated) return redirectToLogin(pathname);
     if (!isVolunteerRole) return redirectToAuthorizedPortal();
-    return NextResponse.next();
+    return applySecurityHeaders(NextResponse.next(), pathname, isProd);
   }
 
-  // ── Guard: /field-volunteer/* pages ──────────────────────────────────────────
   if (FIELD_VOLUNTEER_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'))) {
     if (!isAuthenticated) return redirectToLogin(pathname);
     if (!isVolunteerRole) return redirectToAuthorizedPortal();
-    return NextResponse.next();
+    return applySecurityHeaders(NextResponse.next(), pathname, isProd);
   }
 
-  // ── Guard: /member/* pages ──────────────────────────────────────────────────
   if (MEMBER_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'))) {
     if (!isAuthenticated) return redirectToLogin(pathname);
-    return NextResponse.next();
+    return applySecurityHeaders(NextResponse.next(), pathname, isProd);
   }
 
-  // ── Guard: /api/admin/* endpoints ───────────────────────────────────────────
+  // ── Protected API Guards ───────────────────────────────────────────────────
   if (ADMIN_API_PREFIXES.some((p) => pathname.startsWith(p))) {
-    if (!isAuthenticated) {
-      return NextResponse.json({ error: 'Authentication required. Please sign in.' }, { status: 401 });
-    }
-    if (!isAdminRole) {
-      return NextResponse.json({ error: 'Access denied. Admin privileges required.' }, { status: 403 });
-    }
-    return NextResponse.next();
+    if (!isAuthenticated) return unauthorizedApiResponse();
+    if (!isAdminRole) return forbiddenApiResponse('Access denied. Admin privileges required.');
+    return applySecurityHeaders(NextResponse.next(), pathname, isProd);
   }
 
-  // ── Guard: /api/pastor/* endpoints ──────────────────────────────────────────
   if (PASTOR_API_PREFIXES.some((p) => pathname.startsWith(p))) {
     const isGetPublicPastorResource =
       req.method === 'GET' &&
@@ -335,71 +507,52 @@ export async function middleware(req: NextRequest) {
         pathname.startsWith('/api/pastor/announcements'));
 
     if (!isGetPublicPastorResource) {
-      if (!isAuthenticated) {
-        return NextResponse.json({ error: 'Authentication required. Please sign in.' }, { status: 401 });
-      }
+      if (!isAuthenticated) return unauthorizedApiResponse();
       const isSermonOrAnnouncementEndpoint =
         pathname.startsWith('/api/pastor/sermons') ||
         pathname.startsWith('/api/pastor/announcements') ||
         pathname.startsWith('/api/pastor/clear-seeded-sermons');
       const canAccess = isPastorRole || (isSermonOrAnnouncementEndpoint && isVolunteerRole);
       if (!canAccess) {
-        return NextResponse.json({ error: 'Access denied. Pastor or Admin privileges required.' }, { status: 403 });
+        return forbiddenApiResponse('Access denied. Pastor or Admin privileges required.');
       }
     }
-    return NextResponse.next();
+    return applySecurityHeaders(NextResponse.next(), pathname, isProd);
   }
 
-  // ── Guard: /api/event-manager/* endpoints ────────────────────────────────────
   if (EVENT_MANAGER_API_PREFIXES.some((p) => pathname.startsWith(p))) {
-    if (!isAuthenticated) {
-      return NextResponse.json({ error: 'Authentication required. Please sign in.' }, { status: 401 });
-    }
-    if (!isVolunteerRole) {
-      return NextResponse.json({ error: 'Access denied. Event Management privileges required.' }, { status: 403 });
-    }
-    return NextResponse.next();
+    if (!isAuthenticated) return unauthorizedApiResponse();
+    if (!isVolunteerRole)
+      return forbiddenApiResponse('Access denied. Event Management privileges required.');
+    return applySecurityHeaders(NextResponse.next(), pathname, isProd);
   }
 
-  // ── Guard: /api/field-volunteer/* endpoints ───────────────────────────────────
   if (FIELD_VOLUNTEER_API_PREFIXES.some((p) => pathname.startsWith(p))) {
-    if (!isAuthenticated) {
-      return NextResponse.json({ success: false, error: 'Authentication required. Please sign in.' }, { status: 401 });
-    }
-    if (!isVolunteerRole) {
-      return NextResponse.json({ success: false, error: 'Access denied. Volunteer privileges required.' }, { status: 403 });
-    }
-    return NextResponse.next();
+    if (!isAuthenticated) return unauthorizedApiResponse();
+    if (!isVolunteerRole)
+      return forbiddenApiResponse('Access denied. Volunteer privileges required.');
+    return applySecurityHeaders(NextResponse.next(), pathname, isProd);
   }
 
-  // ── Guard: /api/member/* endpoints ────────────────────────────────────────────
   if (MEMBER_API_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'))) {
-    const authHeader = req.headers.get('authorization') || '';
+    if (hasInvalidSessionCookie) {
+      return unauthorizedApiResponse('Invalid or expired session token.');
+    }
     const hasBearerToken = authHeader.startsWith('Bearer ') && authHeader.length > 7;
     const isDevBypass =
       process.env.NODE_ENV !== 'production' && Boolean(process.env.NEXT_PUBLIC_DEV_AUTO_LOGIN);
 
     if (!isAuthenticated && !hasBearerToken && !isDevBypass) {
-      return NextResponse.json(
-        { success: false, error: 'Authentication required. Please sign in.' },
-        { status: 401 }
-      );
+      return unauthorizedApiResponse();
     }
-    return NextResponse.next();
+    return applySecurityHeaders(NextResponse.next(), pathname, isProd);
   }
 
-  return withRobotsHeader(NextResponse.next());
+  return applySecurityHeaders(NextResponse.next(), pathname, isProd);
 }
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths EXCEPT:
-     * - _next/static (static files)
-     * - _next/image  (image optimisation)
-     * - favicon.ico, sitemap.xml, robots.txt, manifest.json, sw.js
-     * - Static asset extensions (.png, .jpg, .jpeg, .webp, .avif, .svg, .gif, .ico, .woff, .woff2, .ttf, .eot, .mp4, .webm, .mp3, .pdf)
-     */
     '/((?!_next/static|_next/image|favicon\\.ico|sitemap\\.xml|image-sitemap\\.xml|robots\\.txt|manifest\\.json|sw\\.js|.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|woff|woff2|ttf|eot|mp4|webm|ogg|mp3|wav|pdf)$).*)',
   ],
 };

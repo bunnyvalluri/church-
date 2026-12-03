@@ -9,6 +9,8 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import LanguageToggle from "@/components/LanguageToggle";
 import ThemeToggle from "@/components/ThemeToggle";
+import { registerPayloadSchema } from "@/lib/validators/auth";
+import { resolveAuthErrorMessage } from "@/lib/authErrors";
 
 const passwordStrength = (pw: string) => {
   let score = 0;
@@ -40,6 +42,7 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [error, setError] = useState("");
+  const [retryAfterSeconds, setRetryAfterSeconds] = useState<number | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(false);
   const [isRegistering, setIsRegistering] = useState(false);
 
@@ -69,64 +72,8 @@ export default function RegisterPage() {
     return labels[score] || "";
   }, [registerT]);
 
-  const extractFirebaseCode = (msg?: string): string | null => {
-    if (!msg) return null;
-    const match = msg.match(/\(auth\/[^)]+\)/);
-    if (match) return match[0].replace(/[()]/g, "");
-    return null;
-  };
-
-  const getLocalizedError = (errStr: string) => {
-    if (!errStr) return "";
-    
-    const errorMap: Record<string, string> = {
-      "passwords-mismatch": registerT.errors.mismatch,
-      "password-too-short": registerT.errors.tooShort,
-      "password-too-long": registerT.errors.tooLong,
-      "password-missing-uppercase": registerT.errors.missingUppercase,
-      "password-missing-number": registerT.errors.missingNumber,
-      "password-missing-special": registerT.errors.missingSpecial,
-      "invalid-email-format": registerT.errors.invalidEmail,
-      "terms-required": registerT.errors.termsRequired,
-      "auth/email-already-in-use": registerT.errors.emailInUse,
-      "auth/weak-password": registerT.errors.weakPassword,
-      "auth/invalid-email": registerT.errors.invalidEmail,
-      "auth/operation-not-allowed": "Registration is currently unavailable. Please contact support.",
-      "auth/network-request-failed": "Network connection failed. Please check your internet connection.",
-      "auth/too-many-requests": "Too many requests. Please wait a moment and try again.",
-      "auth/api-key-not-valid": "Authentication configuration issue. Please contact support.",
-      "auth/invalid-api-key": "Authentication configuration issue. Please contact support.",
-      "auth-not-ready": "Authentication service is initializing. Please try again in a moment.",
-      "registration-failed": registerT.errors.genericFailed,
-    };
-
-    if (errorMap[errStr]) return errorMap[errStr];
-
-    const extracted = extractFirebaseCode(errStr);
-    if (extracted && errorMap[extracted]) return errorMap[extracted];
-    if (errStr.startsWith("auth/")) return registerT.errors.genericFailed;
-
-    const msgMap: Record<string, string> = {
-      "Passwords do not match.": registerT.errors.mismatch,
-      "Passwords do not match": registerT.errors.mismatch,
-      "Password must be at least 8 characters.": registerT.errors.tooShort,
-      "Password must be at least 8 characters long": registerT.errors.tooShort,
-      "Password cannot exceed 128 characters": registerT.errors.tooLong,
-      "Password must contain at least one uppercase letter": registerT.errors.missingUppercase,
-      "Password must contain at least one number": registerT.errors.missingNumber,
-      "Password must contain at least one special character": registerT.errors.missingSpecial,
-      "You must accept the Terms of Service and Privacy Policy to register": registerT.errors.termsRequired,
-      "This email is already registered. Try signing in.": registerT.errors.emailInUse,
-      "Password is too weak. Please choose a stronger one.": registerT.errors.weakPassword,
-      "Please enter a valid email address.": registerT.errors.invalidEmail,
-      "Please enter a valid email address": registerT.errors.invalidEmail,
-      "Registration failed. Please try again.": registerT.errors.genericFailed,
-    };
-
-    if (msgMap[errStr]) return msgMap[errStr];
-
-    return errStr;
-  };
+  const getLocalizedError = (errStr: string) =>
+    resolveAuthErrorMessage(errStr, t, "register", retryAfterSeconds);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.type === "checkbox" ? e.target.checked : e.target.value;
@@ -136,45 +83,12 @@ export default function RegisterPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setRetryAfterSeconds(undefined);
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email.trim())) {
-      setError("invalid-email-format");
-      return;
-    }
-
-    if (formData.password.length < 8) {
-      setError("password-too-short");
-      return;
-    }
-
-    if (formData.password.length > 128) {
-      setError("password-too-long");
-      return;
-    }
-
-    if (!/[A-Z]/.test(formData.password)) {
-      setError("password-missing-uppercase");
-      return;
-    }
-
-    if (!/[0-9]/.test(formData.password)) {
-      setError("password-missing-number");
-      return;
-    }
-
-    if (!/[^A-Za-z0-9]/.test(formData.password)) {
-      setError("password-missing-special");
-      return;
-    }
-
-    if (formData.password !== formData.confirmPassword) {
-      setError("passwords-mismatch");
-      return;
-    }
-
-    if (!formData.termsAccepted) {
-      setError("terms-required");
+    // Strictly validate payload with shared client/server Zod schema
+    const parsed = registerPayloadSchema.safeParse(formData);
+    if (!parsed.success) {
+      setError(parsed.error.errors[0]?.message || "registration-failed");
       return;
     }
 
@@ -187,19 +101,11 @@ export default function RegisterPage() {
     setIsRegistering(true);
 
     try {
-      // 1. Direct Real Production Registration via PostgreSQL & bcrypt
+      // 1. Atomic ACID Registration via Distributed Rate Limiter + PostgreSQL Serializable Tx
       const response = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          firstName: formData.firstName.trim(),
-          lastName: formData.lastName.trim(),
-          email: formData.email.toLowerCase().trim(),
-          phone: formData.phone.trim() || null,
-          password: formData.password,
-          confirmPassword: formData.confirmPassword,
-          termsAccepted: formData.termsAccepted,
-        }),
+        body: JSON.stringify(parsed.data),
       });
 
       const data = await response.json().catch(() => null);
@@ -208,9 +114,14 @@ export default function RegisterPage() {
         if (response.status === 409) {
           setError("auth/email-already-in-use");
         } else if (response.status === 429) {
-          setError("auth/too-many-requests");
+          setRetryAfterSeconds(
+            typeof data?.retryAfterSeconds === "number" ? data.retryAfterSeconds : undefined
+          );
+          setError(data?.code || "RATE_LIMIT_EXCEEDED");
+        } else if (response.status === 503) {
+          setError(data?.code || "AUTH_SERVICE_UNAVAILABLE");
         } else {
-          setError(data?.error || "registration-failed");
+          setError(data?.code || data?.error || "registration-failed");
         }
         setIsLoading(false);
         setIsRegistering(false);

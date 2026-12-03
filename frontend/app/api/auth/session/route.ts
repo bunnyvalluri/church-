@@ -1,25 +1,39 @@
 export const dynamic = 'force-dynamic';
+
 import { NextResponse } from 'next/server';
 import {
   SESSION_COOKIE_NAME,
   verifyServerSession,
-  revokeServerSession,
+  revokeSessionByToken,
   removeSessionCookie,
+  hashIp,
 } from '@/lib/session';
 import { verifyFirebaseToken, isAdminReady } from '@/lib/firebaseAdmin';
+import { executeWithCircuitBreaker } from '@/lib/circuitBreaker';
+import { reportDependencyFailure } from '@/lib/monitoring';
+import {
+  checkAuthRateLimit,
+  buildRateLimitHeaders,
+  createRateLimitExceededResponse,
+} from '@/lib/rateLimit';
 import { getClientIp } from '@/lib/apiResponse';
 
 // ── GET /api/auth/session ─────────────────────────────────────────────────────
-// Reads the secure HttpOnly session cookie, validates against PostgreSQL,
-// and returns the active authenticated user and role.
 export async function GET(req: Request) {
+  const rlResult = await checkAuthRateLimit(req, 'session');
+  const rlHeaders = buildRateLimitHeaders(rlResult);
+
+  if (!rlResult.allowed) {
+    return createRateLimitExceededResponse(rlResult);
+  }
+
   try {
-    // 1. Authoritative HttpOnly Session Cookie Verification
+    // 1. Authoritative HttpOnly Session Cookie Verification (with rotation key ring + DB check)
     const cookieHeader = req.headers.get('cookie') ?? '';
-    const sessionMatch = cookieHeader.match(new RegExp(`${SESSION_COOKIE_NAME}=([^;]+)`));
+    const sessionMatch = cookieHeader.match(new RegExp(`(?:^|;\\s*)${SESSION_COOKIE_NAME}=([^;]+)`));
 
     if (sessionMatch && sessionMatch[1]) {
-      const sessionUser = await verifyServerSession(sessionMatch[1]);
+      const sessionUser = await verifyServerSession(decodeURIComponent(sessionMatch[1]));
       if (sessionUser) {
         return NextResponse.json(
           {
@@ -32,17 +46,22 @@ export async function GET(req: Request) {
               role: sessionUser.role,
             },
           },
-          { status: 200 }
+          { status: 200, headers: rlHeaders }
         );
       }
     }
 
-    // 2. Cryptographic Bearer Token Check (Fallback for Mobile/API Clients)
+    // 2. Cryptographic Bearer Token Check (Circuit-Breaker Protected Fallback for Mobile/API Clients)
     const authHeader = req.headers.get('Authorization') ?? '';
-    const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+    const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
 
     if (bearerToken && !bearerToken.startsWith('session-token-') && isAdminReady()) {
-      const decoded = await verifyFirebaseToken(bearerToken);
+      const decoded = await executeWithCircuitBreaker(
+        'oauth:firebase',
+        () => verifyFirebaseToken(bearerToken),
+        { failureThreshold: 5, cooldownMs: 20_000, timeoutMs: 4_000 }
+      ).catch(() => null);
+
       if (decoded) {
         return NextResponse.json(
           {
@@ -55,38 +74,41 @@ export async function GET(req: Request) {
               role: 'MEMBER',
             },
           },
-          { status: 200 }
+          { status: 200, headers: rlHeaders }
         );
       }
     }
 
-    // Unauthenticated
-    return NextResponse.json({ authenticated: false, user: null }, { status: 200 });
+    return NextResponse.json({ authenticated: false, user: null }, { status: 200, headers: rlHeaders });
   } catch (err) {
-    console.error('[AUTH/SESSION/GET] Error:', err);
-    return NextResponse.json({ authenticated: false, user: null }, { status: 500 });
+    await reportDependencyFailure(err, {
+      component: 'SessionRoute',
+      action: 'SESSION_GET_FAILED',
+      dependency: 'db:postgres',
+      path: '/api/auth/session',
+      ipHash: hashIp(getClientIp(req)),
+    });
+    return NextResponse.json({ authenticated: false, user: null }, { status: 500, headers: rlHeaders });
   }
 }
 
 // ── DELETE /api/auth/session ──────────────────────────────────────────────────
-// Server-side session revocation & cookie erasure hook.
 export async function DELETE(req: Request) {
-  const ip = getClientIp(req);
-  console.log(`[AUTH/SESSION] Logout initiated from IP: ${ip}`);
-
   try {
     const cookieHeader = req.headers.get('cookie') ?? '';
-    const sessionMatch = cookieHeader.match(new RegExp(`${SESSION_COOKIE_NAME}=([^;]+)`));
+    const sessionMatch = cookieHeader.match(new RegExp(`(?:^|;\\s*)${SESSION_COOKIE_NAME}=([^;]+)`));
 
     if (sessionMatch && sessionMatch[1]) {
-      const parts = sessionMatch[1].split('.');
-      if (parts.length >= 1 && parts[0]) {
-        const sessionId = parts[0];
-        await revokeServerSession(sessionId);
-      }
+      await revokeSessionByToken(decodeURIComponent(sessionMatch[1]));
     }
   } catch (revocationErr) {
-    console.warn('[AUTH/SESSION] Session revocation warning:', revocationErr);
+    await reportDependencyFailure(revocationErr, {
+      component: 'SessionRoute',
+      action: 'SESSION_REVOKE_WARN',
+      dependency: 'db:postgres',
+      path: '/api/auth/session',
+      ipHash: hashIp(getClientIp(req)),
+    });
   }
 
   const response = NextResponse.json({ success: true, message: 'Logged out' });

@@ -3,33 +3,26 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * Edge-compatible session token verification for Next.js Edge Middleware.
  * Uses the standard Web Crypto API (crypto.subtle) with 0ms latency and no DB overhead.
+ * Supports automatic epoch secret rotation + SESSION_SECRET_PREVIOUS key ring.
+ * Companion cookie parameters: httpOnly: true, secure: true, sameSite: 'lax' / 'strict'.
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
+import {
+  getMasterSessionSecret,
+  parseSessionToken,
+  getVerificationCandidateSecrets,
+} from '@/lib/sessionKeys';
+
 export const SESSION_COOKIE_NAME = 'kcm_session';
+export const STRICT_SESSION_COOKIE_NAME = 'kcm_session_strict';
+export const DEFAULT_SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
 
 export interface EdgeSessionPayload {
   sessionId: string;
   role: string;
   expiresAtMs: number;
-}
-
-function getSessionSecret(): string {
-  const secret = process.env.SESSION_SECRET?.trim();
-  if (secret) {
-    return secret;
-  }
-
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('SESSION_SECRET environment variable must be set in production.');
-  }
-
-  const devFallbackSecret = (process.env.NEXTAUTH_SECRET || process.env.JWT_SECRET)?.trim();
-  if (devFallbackSecret) {
-    return devFallbackSecret;
-  }
-
-  throw new Error('SESSION_SECRET environment variable is not configured.');
+  kid: string | null;
 }
 
 // Convert base64url string to Uint8Array
@@ -47,72 +40,59 @@ function base64UrlToUint8Array(base64Url: string): Uint8Array {
   return bytes;
 }
 
-// Convert Uint8Array to base64url string
-function uint8ArrayToBase64Url(bytes: Uint8Array): string {
-  let binary = '';
-  const len = bytes.byteLength;
-  for (let i = 0; i < len; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return btoa(binary)
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '');
-}
-
 /**
  * Verifies the cryptographic HMAC-SHA256 signature of a session token at the Edge.
- * Runs in pure Web Crypto API without Node.js dependencies.
+ * Runs in pure Web Crypto API (crypto.subtle) without Node.js or DB dependencies.
  */
-export async function verifySessionAtEdge(tokenString: string | null | undefined): Promise<EdgeSessionPayload | null> {
-  const sessionSecret = getSessionSecret();
+export async function verifySessionAtEdge(
+  tokenString: string | null | undefined
+): Promise<EdgeSessionPayload | null> {
+  // Enforce fail-closed secret check outside try/catch so missing SESSION_SECRET throws loudly in prod
+  getMasterSessionSecret();
 
-  if (!tokenString || typeof tokenString !== 'string') return null;
-
-  const parts = tokenString.split('.');
-  if (parts.length !== 5) return null;
-
-  const [sessionId, rawSecret, role, expiresAtMsStr, signature] = parts;
-  const signaturePayload = `${sessionId}.${rawSecret}.${role}.${expiresAtMsStr}`;
+  const parsed = parseSessionToken(tokenString);
+  if (!parsed) return null;
 
   // 1. Check expiration timestamp first (fastest check)
-  const expiresAtMs = parseInt(expiresAtMsStr, 10);
-  if (isNaN(expiresAtMs) || Date.now() > expiresAtMs) {
+  const now = Date.now();
+  if (now > parsed.expiresAtMs) {
     return null;
   }
 
   try {
     const encoder = new TextEncoder();
-    const secretKeyData = encoder.encode(sessionSecret);
+    const payloadData = encoder.encode(parsed.signaturePayload);
+    const signatureData = base64UrlToUint8Array(parsed.signature);
+    const candidateSecrets = await getVerificationCandidateSecrets(parsed, now);
 
-    const cryptoKey = await crypto.subtle.importKey(
-      'raw',
-      secretKeyData,
-      { name: 'HMAC', hash: 'SHA-256' },
-      false,
-      ['verify', 'sign']
-    );
+    for (const secret of candidateSecrets) {
+      const cryptoKey = await crypto.subtle.importKey(
+        'raw',
+        encoder.encode(secret),
+        { name: 'HMAC', hash: 'SHA-256' },
+        false,
+        ['verify']
+      );
 
-    const payloadData = encoder.encode(signaturePayload);
-    const signatureData = base64UrlToUint8Array(signature);
+      const isValid = await crypto.subtle.verify(
+        'HMAC',
+        cryptoKey,
+        signatureData as unknown as BufferSource,
+        payloadData as unknown as BufferSource
+      );
 
-    const isValid = await crypto.subtle.verify(
-      'HMAC',
-      cryptoKey,
-      signatureData as unknown as BufferSource,
-      payloadData as unknown as BufferSource
-    );
-
-    if (!isValid) {
-      return null;
+      if (isValid) {
+        return {
+          sessionId: parsed.sessionId,
+          role: parsed.role,
+          expiresAtMs: parsed.expiresAtMs,
+          kid: parsed.kid,
+        };
+      }
     }
 
-    return {
-      sessionId,
-      role: role.toUpperCase(),
-      expiresAtMs,
-    };
-  } catch (err) {
+    return null;
+  } catch {
     return null;
   }
 }

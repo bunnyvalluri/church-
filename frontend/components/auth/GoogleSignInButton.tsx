@@ -12,6 +12,7 @@ import {
 } from "@/lib/googleAuth";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { resolveAuthErrorMessage } from "@/lib/authErrors";
 
 interface GoogleSignInButtonProps {
   onError?: (errorMessage: string) => void;
@@ -24,7 +25,7 @@ export default function GoogleSignInButton({ onError, className = "" }: GoogleSi
   const router = useRouter();
   const searchParams = useSearchParams();
   const { updateUser } = useAuth();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
 
   const [state, setState] = useState<ButtonState>("IDLE");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -172,7 +173,16 @@ export default function GoogleSignInButton({ onError, className = "" }: GoogleSi
         const data = await res.json().catch(() => null);
 
         if (!res.ok || !data?.success) {
-          throw new Error(data?.error || getLocalizedText("serverError"));
+          const localizedErr =
+            res.status === 429 || res.status === 503
+              ? resolveAuthErrorMessage(
+                  data?.code || (res.status === 429 ? "RATE_LIMIT_EXCEEDED" : "OAUTH_SERVICE_UNAVAILABLE"),
+                  t,
+                  "login",
+                  typeof data?.retryAfterSeconds === "number" ? data.retryAfterSeconds : undefined
+                )
+              : data?.error || getLocalizedText("serverError");
+          throw new Error(localizedErr);
         }
 
         logGoogleAuthDiagnostic("BACKEND_VERIFICATION_SUCCESS", {
@@ -283,7 +293,16 @@ export default function GoogleSignInButton({ onError, className = "" }: GoogleSi
 
       const data = await syncRes.json().catch(() => null);
       if (!syncRes.ok || !data?.success) {
-        throw new Error(data?.error || getLocalizedText("serverError"));
+        const localizedErr =
+          syncRes.status === 429 || syncRes.status === 503
+            ? resolveAuthErrorMessage(
+                data?.code || (syncRes.status === 429 ? "RATE_LIMIT_EXCEEDED" : "AUTH_SERVICE_UNAVAILABLE"),
+                t,
+                "login",
+                typeof data?.retryAfterSeconds === "number" ? data.retryAfterSeconds : undefined
+              )
+            : data?.error || getLocalizedText("serverError");
+        throw new Error(localizedErr);
       }
 
       clearTimers();

@@ -1,58 +1,63 @@
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { z } from 'zod';
+import { prisma, runSerializableTransaction, isConnectionClosedError } from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
-import sanitizeHtml from 'sanitize-html';
-import { createServerSession, attachSessionCookie } from '@/lib/session';
-import { getClientIp } from '@/lib/apiResponse';
-import { rateLimitHeaders, isRateLimited } from '@/lib/rateLimit';
 import crypto from 'crypto';
+import { createServerSession, attachSessionCookie, hashIp } from '@/lib/session';
+import { getClientIp } from '@/lib/apiResponse';
+import {
+  checkAuthRateLimit,
+  buildRateLimitHeaders,
+  createRateLimitExceededResponse,
+} from '@/lib/rateLimit';
+import { loginPayloadSchema } from '@/lib/validators/auth';
+import { sanitizePlainText } from '@/lib/sanitize';
+import { executeWithCircuitBreaker, CircuitOpenError, CircuitTimeoutError } from '@/lib/circuitBreaker';
+import { reportDependencyFailure } from '@/lib/monitoring';
 import { emailService } from '@/lib/email';
 import { logger } from '@/lib/logger';
-
-// ── Rate Limit Configuration: 15 login attempts per 15 minutes per IP ─────────
-const LOGIN_RATE_LIMIT = { windowMs: 15 * 60 * 1000, maxRequests: 15 };
 
 // Dummy hash for constant-time comparison when email does not exist (prevents timing side-channel attacks)
 const DUMMY_BCRYPT_HASH = '$2a$12$e8Y9nZvZJ27Z6b2jW9fHq.U8k8zH6a4L3j2h1g0f9e8d7c6b5a4s3';
 
-// ── Input Sanitizer ───────────────────────────────────────────────────────────
-const sanitize = (s: string) =>
-  sanitizeHtml(s, {
-    allowedTags: [],
-    allowedAttributes: {},
-    disallowedTagsMode: 'discard',
-  }).trim();
-
-// ── Zod Login Validation Schema ───────────────────────────────────────────────
-const loginSchema = z.object({
-  email: z
-    .string({ required_error: 'Email address is required' })
-    .email('Please enter a valid email address')
-    .max(254, 'Email is too long')
-    .toLowerCase()
-    .trim(),
-  password: z
-    .string({ required_error: 'Password is required' })
-    .min(1, 'Password is required')
-    .max(128, 'Password is too long'),
-});
+function getAuthorizedRedirectForRole(role: string): string {
+  switch ((role || 'MEMBER').toUpperCase()) {
+    case 'ADMIN':
+    case 'SUPER_ADMIN':
+      return '/admin/dashboard';
+    case 'PASTOR':
+      return '/pastor/main/dashboard';
+    case 'EVENT_MANAGER':
+    case 'FIELD_VOLUNTEER':
+      return '/event-manager';
+    default:
+      return '/member';
+  }
+}
 
 export async function POST(req: Request) {
   const ip = getClientIp(req);
+  const ipHash = hashIp(ip);
   const userAgent = req.headers.get('user-agent') || 'Unknown';
-  const rlHeaders = rateLimitHeaders(ip, LOGIN_RATE_LIMIT);
+  const correlationId = req.headers.get('x-correlation-id') || crypto.randomUUID();
 
-  // 1. IP-Based Brute Force Defense / Rate Limiting
-  if (isRateLimited(ip, LOGIN_RATE_LIMIT)) {
-    logger.warn('[AUTH/LOGIN] Rate limit exceeded for IP', { ip });
-    return NextResponse.json(
-      {
-        error: 'Too many failed login attempts. Please wait 15 minutes before trying again.',
-      },
-      { status: 429, headers: rlHeaders }
+  // 1. Distributed Token-Bucket + Sliding-Window Rate Limiting (10 attempts/min/IP)
+  const rlResult = await checkAuthRateLimit(req, 'login');
+  const rlHeaders = buildRateLimitHeaders(rlResult);
+
+  if (!rlResult.allowed) {
+    logger.warn('[AUTH/LOGIN] Rate limit exceeded', {
+      component: 'LoginRoute',
+      action: 'RATE_LIMIT_EXCEEDED',
+      correlationId,
+      ipHash,
+      backend: rlResult.backend,
+      retryAfterSeconds: rlResult.retryAfterSeconds,
+    });
+    return createRateLimitExceededResponse(
+      rlResult,
+      `Too many login attempts. Please wait ${rlResult.retryAfterSeconds} seconds before trying again.`
     );
   }
 
@@ -60,25 +65,26 @@ export async function POST(req: Request) {
     const rawBody = await req.json().catch(() => null);
     if (!rawBody || typeof rawBody !== 'object') {
       return NextResponse.json(
-        { error: 'Invalid JSON request payload' },
+        { success: false, error: 'Invalid JSON request payload', code: 'INVALID_PAYLOAD' },
         { status: 400, headers: rlHeaders }
       );
     }
 
-    // 2. Schema Validation
-    const validationResult = loginSchema.safeParse(rawBody);
+    // 2. Shared Typed Zod Schema Validation + XSS Sanitization
+    const validationResult = loginPayloadSchema.safeParse(rawBody);
     if (!validationResult.success) {
+      const code = validationResult.error.errors[0]?.message || 'auth/invalid-credential';
       return NextResponse.json(
-        { error: 'Invalid email or password format' },
+        { success: false, error: 'Invalid email or password format', code },
         { status: 400, headers: rlHeaders }
       );
     }
 
-    const { email, password } = validationResult.data;
-    const sanitizedEmail = sanitize(email).toLowerCase();
+    const sanitizedEmail = sanitizePlainText(validationResult.data.email).toLowerCase();
+    const { password } = validationResult.data;
 
-    // 3. User Lookup in PostgreSQL Database
-    let user = await prisma.user.findUnique({
+    // 3. User Lookup in PostgreSQL Database (circuit-breaker protected via prisma proxy)
+    const user = await prisma.user.findUnique({
       where: { email: sanitizedEmail },
       select: {
         id: true,
@@ -91,63 +97,77 @@ export async function POST(req: Request) {
     });
 
     let isPasswordValid = false;
-
     if (
       user &&
       user.password &&
-      (user.password.startsWith('$2a$') || user.password.startsWith('$2b$') || user.password.startsWith('$2y$'))
+      (user.password.startsWith('$2a$') ||
+        user.password.startsWith('$2b$') ||
+        user.password.startsWith('$2y$'))
     ) {
       isPasswordValid = await bcrypt.compare(password, user.password);
     } else {
-      // Constant-time defense when user is missing or has a non-bcrypt password marker (e.g., OAuth-only)
       await bcrypt.compare(password, DUMMY_BCRYPT_HASH).catch(() => false);
     }
 
-    // 4. Invalid Credentials Handling (Generic message to prevent account enumeration)
+    // 4. Generic Invalid Credentials Response (Anti-Enumeration)
     if (!user || !isPasswordValid) {
       logger.warn('[AUTH/LOGIN] Failed authentication attempt', {
-        email: sanitizedEmail,
-        ip,
+        component: 'LoginRoute',
+        action: 'LOGIN_FAILED',
+        correlationId,
+        ipHash,
       });
 
       return NextResponse.json(
-        { error: 'Invalid email or password.' },
+        {
+          success: false,
+          error: 'Invalid email or password.',
+          code: 'auth/invalid-credential',
+        },
         { status: 401, headers: rlHeaders }
       );
     }
 
-    // 5. Establish Server-Side Session in PostgreSQL
+    // 5. Atomic ACID Serializable Transaction: Session Creation + Immutable SecurityEvent
     const isHttps =
       req.headers.get('x-forwarded-proto') === 'https' || req.url.startsWith('https:');
     const isProd = process.env.NODE_ENV === 'production' || isHttps;
 
-    const { token } = await createServerSession(user.id, user.role, {
-      ip,
-      userAgent,
-      isHttps: isProd,
+    const deterministicEventKey = crypto
+      .createHash('sha256')
+      .update(`${user.id}:LOGIN_SUCCESS:${Date.now()}:${crypto.randomBytes(4).toString('hex')}`)
+      .digest('hex');
+
+    const { token, secEventId } = await runSerializableTransaction(async (tx) => {
+      const createdSession = await createServerSession(user.id, user.role, {
+        ip,
+        userAgent,
+        isHttps: isProd,
+        tx,
+      });
+
+      const secEvent = await tx.securityEvent
+        .create({
+          data: {
+            userId: user.id,
+            eventType: 'USER_LOGIN_SUCCESS',
+            idempotencyKey: deterministicEventKey,
+            ipAddress: ip,
+            ipHash: ipHash || crypto.createHash('sha256').update(ip).digest('hex'),
+            userAgent: userAgent.slice(0, 200),
+            deviceInfo: userAgent.includes('Mobile') ? 'Mobile Device' : 'Desktop Browser',
+            metadata: JSON.stringify({ method: 'Email & Password', correlationId }),
+          },
+          select: { id: true },
+        })
+        .catch(() => null);
+
+      return { token: createdSession.token, secEventId: secEvent?.id };
     });
 
-    // 6. Determine Authorized Destination Path
-    const normalizedRole = (user.role || 'MEMBER').toUpperCase();
-    let redirectTo = '/member';
-    switch (normalizedRole) {
-      case 'ADMIN':
-      case 'SUPER_ADMIN':
-        redirectTo = '/admin/dashboard';
-        break;
-      case 'PASTOR':
-        redirectTo = '/pastor/main/dashboard';
-        break;
-      case 'EVENT_MANAGER':
-      case 'FIELD_VOLUNTEER':
-        redirectTo = '/event-manager';
-        break;
-      default:
-        redirectTo = '/member';
-        break;
-    }
+    const redirectTo = getAuthorizedRedirectForRole(user.role);
 
-    // 7. Security Event Persistence & Bounded Email Notification
+    // 6. Circuit-Breaker Protected Non-Blocking Login Notification Email
     const loginDateTime =
       new Date().toLocaleString('en-IN', {
         timeZone: 'Asia/Kolkata',
@@ -160,92 +180,85 @@ export async function POST(req: Request) {
         hour12: true,
       }) + ' IST';
 
-    // Persist immutable security event with deterministic idempotency key
-    const deterministicEventKey = crypto
-      .createHash('sha256')
-      .update(`${user.id}:LOGIN_SUCCESS:${Date.now() - (Date.now() % 60000)}`)
-      .digest('hex');
-
-    let secEvent: any = null;
-    try {
-      secEvent = await prisma.securityEvent.create({
-        data: {
-          userId: user.id,
-          eventType: 'USER_LOGIN_SUCCESS',
-          idempotencyKey: deterministicEventKey,
-          ipAddress: ip,
-          ipHash: crypto.createHash('sha256').update(ip).digest('hex'),
-          userAgent: userAgent.slice(0, 200),
-          deviceInfo: userAgent.includes('Mobile') ? 'Mobile Device' : 'Desktop Browser',
-          metadata: JSON.stringify({ method: 'Email & Password' }),
-        },
-      });
-    } catch (secErr: any) {
-      logger.warn('[AUTH/LOGIN] Non-fatal security event recording note:', { error: secErr.message });
-    }
-
-    // Asynchronous non-blocking dispatch so login response returns in sub-150ms
-    try {
-      emailService.sendLoginNotification(
-        user.email,
-        user.name,
-        {
-          loginDateTime,
-          loginMethod: 'Email & Password',
-          device: userAgent.includes('Mobile') ? 'Mobile Device' : 'Desktop Browser',
-          browser: userAgent.slice(0, 60),
-          ipAddress: ip,
-        },
-        user.id,
-        secEvent?.id
-      ).catch((err: any) => {
-        logger.warn('[AUTH/LOGIN] Async login notification note:', {
-          userId: user.id,
-          error: err?.message,
-        });
-      });
-    } catch (err: any) {
-      logger.warn('[AUTH/LOGIN] Login notification dispatch note:', {
+    executeWithCircuitBreaker(
+      'email:transactional',
+      () =>
+        emailService.sendLoginNotification(
+          user.email,
+          user.name,
+          {
+            loginDateTime,
+            loginMethod: 'Email & Password',
+            device: userAgent.includes('Mobile') ? 'Mobile Device' : 'Desktop Browser',
+            browser: userAgent.slice(0, 60),
+            ipAddress: ip,
+          },
+          user.id,
+          secEventId
+        ),
+      { failureThreshold: 5, cooldownMs: 30_000, timeoutMs: 4_000 }
+    ).catch((emailErr) => {
+      reportDependencyFailure(emailErr, {
+        component: 'LoginRoute',
+        action: 'LOGIN_EMAIL_DEGRADED',
+        dependency: 'email:transactional',
+        correlationId,
         userId: user.id,
-        error: err?.message,
-      });
-    }
-
-    // 8. Assemble Authenticated Response with HttpOnly Cookie
-    const res = NextResponse.json({
-      success: true,
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        image: user.image,
-        role: user.role,
-      },
-      redirectTo,
+        ipHash,
+      }).catch(() => {});
     });
+
+    // 7. Attach Secure Cookies (HttpOnly, Secure, SameSite=Lax + SameSite=Strict)
+    const res = NextResponse.json(
+      {
+        success: true,
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          image: user.image,
+          role: user.role,
+        },
+        redirectTo,
+      },
+      { headers: rlHeaders }
+    );
 
     attachSessionCookie(res, token, isProd);
 
-    // Erase legacy client presence cookies
-    res.cookies.set('__kcm_session_uid', '', { path: '/', maxAge: 0 });
-    res.cookies.set('__kcm_session_role', '', { path: '/', maxAge: 0 });
-
-    logger.info('[AUTH/LOGIN] User successfully authenticated and session created', {
+    logger.info('[AUTH/LOGIN] User authenticated and serializable session created', {
+      component: 'LoginRoute',
+      action: 'LOGIN_SUCCESS',
+      correlationId,
       userId: user.id,
-      email: user.email,
       role: user.role,
     });
 
     return res;
   } catch (err: any) {
-    logger.error('[AUTH/LOGIN] Unexpected server exception during login', {
-      error: err?.message || String(err),
-      ip,
+    await reportDependencyFailure(err, {
+      component: 'LoginRoute',
+      action: 'LOGIN_EXCEPTION',
+      dependency: isConnectionClosedError(err) ? 'db:postgres' : 'auth:login',
+      correlationId,
+      path: '/api/auth/login',
+      ipHash,
     });
 
+    const isUnavailable =
+      err instanceof CircuitOpenError ||
+      err instanceof CircuitTimeoutError ||
+      isConnectionClosedError(err);
+
     return NextResponse.json(
-      { error: 'An unexpected authentication error occurred on the server. Please try again.' },
-      { status: 500, headers: rlHeaders }
+      {
+        success: false,
+        error: isUnavailable
+          ? 'Authentication service is temporarily unavailable. Please try again in a moment.'
+          : 'An unexpected authentication error occurred on the server. Please try again.',
+        code: isUnavailable ? 'AUTH_SERVICE_UNAVAILABLE' : 'sign-in-failed',
+      },
+      { status: isUnavailable ? 503 : 500, headers: rlHeaders }
     );
   }
 }

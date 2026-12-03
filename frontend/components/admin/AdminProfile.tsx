@@ -19,6 +19,7 @@ interface ProfileSnapshot {
   image: string;
   role: string;
   createdAt: string;
+  updatedAt?: string;
 }
 
 const compressImage = (file: File): Promise<string> => {
@@ -125,6 +126,7 @@ export default function AdminProfile() {
             image: p.image || user?.image || "", // ensure never null
             role: p.role || user?.role || "ADMIN",
             createdAt: p.createdAt || "",
+            updatedAt: p.updatedAt || "",
           };
           setName(snap.name);
           setPhone(snap.phone);
@@ -154,11 +156,25 @@ export default function AdminProfile() {
       const res = await fetch("/api/member/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: user?.uid, name, phone, address, image: imageToSave }),
+        body: JSON.stringify({
+          userId: user?.uid,
+          name,
+          phone,
+          address,
+          image: imageToSave,
+          expectedUpdatedAt: original.current.updatedAt || undefined,
+        }),
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        original.current = { ...original.current, name, phone, address, image: imageToSave };
+        original.current = {
+          ...original.current,
+          name,
+          phone,
+          address,
+          image: imageToSave,
+          updatedAt: data.data?.user?.updatedAt || data.user?.updatedAt || original.current.updatedAt,
+        };
         setHasChanges(false);
         setSaveState("saved");
         setLastSynced(new Date());
@@ -171,6 +187,9 @@ export default function AdminProfile() {
         }
         setTimeout(() => setSaveState("idle"), 3000);
       } else {
+        if (res.status === 409) {
+          await loadProfile(true);
+        }
         throw new Error(data.error || "Save failed");
       }
     } catch (err: any) {

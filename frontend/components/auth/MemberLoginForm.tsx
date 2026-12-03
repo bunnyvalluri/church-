@@ -11,6 +11,8 @@ import { translations } from "@/lib/translations";
 import LanguageToggle from "@/components/LanguageToggle";
 import ThemeToggle from "@/components/ThemeToggle";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
+import { loginPayloadSchema } from "@/lib/validators/auth";
+import { resolveAuthErrorMessage } from "@/lib/authErrors";
 
 export interface MemberLoginFormProps {
   /** Optional fallback destination URL if no next query param is specified */
@@ -44,6 +46,7 @@ export default function MemberLoginForm({
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [retryAfterSeconds, setRetryAfterSeconds] = useState<number | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
@@ -108,76 +111,9 @@ export default function MemberLoginForm({
     }
   }, [mounted, status, user, router, isLoggingIn, defaultNext]);
 
-  // Extract clean Firebase error code from raw SDK message strings.
-  const extractFirebaseCode = (msg?: string): string | null => {
-    if (!msg) return null;
-    const match = msg.match(/\(auth\/[^)]+\)/);
-    if (match) return match[0].replace(/[()]/g, "");
-    return null;
-  };
-
-  // Resolve localized error dynamically so it changes instantly when language toggles
-  const getLocalizedError = (errStr: string) => {
-    if (!errStr) return "";
-    if (
-      errStr === "auth/popup-closed-by-user" ||
-      errStr === "auth/user-cancelled" ||
-      errStr === "auth/cancelled-popup-request"
-    ) {
-      return "";
-    }
-
-    const errorMap: Record<string, string> = {
-      "auth/invalid-credential": loginT.errors.invalidCredential,
-      "auth/invalid-login-credentials": loginT.errors.invalidCredential,
-      "auth/user-not-found": loginT.errors.userNotFound,
-      "auth/wrong-password": loginT.errors.wrongPassword,
-      "auth/user-disabled": "Your account has been disabled. Please contact the church administrator.",
-      "auth/invalid-email": "Please enter a valid email address.",
-      "auth/email-already-in-use": "An account already exists with this email address.",
-      "auth/weak-password": "Password is too weak. Please use a stronger password.",
-      "auth/too-many-requests": loginT.errors.tooManyRequests,
-      "auth/operation-not-allowed": loginT.errors.operationNotAllowed,
-      "auth/popup-blocked": loginT.errors.popupBlocked,
-      "auth/network-request-failed": loginT.errors.networkFailed,
-      "auth/unauthorized-domain": loginT.errors.unauthorizedDomain || "This domain is not authorized for authentication in Firebase Console. Please add your domain to Authorized Domains.",
-      "auth/auth-domain-config-required": loginT.errors.unauthorizedDomain || "Authentication domain configuration required.",
-      "auth/account-exists-with-different-credential": "An account already exists with this email using a different sign-in method.",
-      "auth/api-key-not-valid": "Authentication configuration issue. Please contact support.",
-      "auth/invalid-api-key": "Authentication configuration issue. Please contact support.",
-      "auth/app-not-authorized": "This application domain is not authorized. Please contact the administrator.",
-      "auth/internal-error": loginT.errors.genericFailed,
-      "auth/configuration-not-found": "Authentication service not configured. Please contact support.",
-      "social-redirect-failed": loginT.errors.socialFailed,
-      "social-generic-failed": loginT.errors.socialFailed,
-      "sign-in-failed": loginT.errors.genericFailed,
-      "network-offline": "You are offline. Please check your internet connection and try again.",
-      "auth-not-ready": "Authentication service is initializing. Please try again in a moment.",
-    };
-
-    if (errorMap[errStr]) return errorMap[errStr];
-
-    const extracted = extractFirebaseCode(errStr);
-    if (extracted && errorMap[extracted]) return errorMap[extracted];
-
-    const msgMap: Record<string, string> = {
-      "Invalid email or password. Please try again.": loginT.errors.invalidCredential,
-      "No account found with this email.": loginT.errors.userNotFound,
-      "No account exists with this email address.": loginT.errors.userNotFound,
-      "Incorrect password.": loginT.errors.wrongPassword,
-      "Too many attempts. Please wait a moment.": loginT.errors.tooManyRequests,
-      "Social login redirect failed. Please try again.": loginT.errors.socialFailed,
-      "Sign-in failed. Please verify your credentials and try again.": loginT.errors.genericFailed,
-    };
-
-    if (msgMap[errStr]) return msgMap[errStr];
-
-    if (errStr.startsWith("auth/")) {
-      return loginT.errors.genericFailed;
-    }
-
-    return errStr;
-  };
+  // Resolve localized error dynamically via unified authErrors pipeline
+  const getLocalizedError = (errStr: string) =>
+    resolveAuthErrorMessage(errStr, t, "login", retryAfterSeconds);
 
   const redirectForRole = (targetRole: string) => {
     let nextCandidate = defaultNext;
@@ -209,15 +145,11 @@ export default function MemberLoginForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setRetryAfterSeconds(undefined);
 
-    const sanitizedEmail = (email || "").toLowerCase().trim();
-    if (!sanitizedEmail || !password) {
-      setError("auth/invalid-credential");
-      return;
-    }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(sanitizedEmail)) {
-      setError("auth/invalid-email");
+    const parsed = loginPayloadSchema.safeParse({ email, password });
+    if (!parsed.success) {
+      setError(parsed.error.errors[0]?.message || "auth/invalid-credential");
       return;
     }
 
@@ -230,25 +162,27 @@ export default function MemberLoginForm({
     setIsLoggingIn(true);
 
     try {
-      // 1. Direct Real Production Authentication via PostgreSQL & bcrypt
+      // 1. Direct Production Authentication via Distributed Rate Limiter + Serializable Session
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: sanitizedEmail,
-          password,
-        }),
+        body: JSON.stringify(parsed.data),
       });
 
       const data = await response.json().catch(() => null);
 
       if (!response.ok || !data?.success) {
         if (response.status === 429) {
-          setError("auth/too-many-requests");
+          setRetryAfterSeconds(
+            typeof data?.retryAfterSeconds === "number" ? data.retryAfterSeconds : undefined
+          );
+          setError(data?.code || "RATE_LIMIT_EXCEEDED");
         } else if (response.status === 401) {
           setError("auth/invalid-credential");
+        } else if (response.status === 503) {
+          setError(data?.code || "AUTH_SERVICE_UNAVAILABLE");
         } else {
-          setError(data?.error || "sign-in-failed");
+          setError(data?.code || data?.error || "sign-in-failed");
         }
         setIsLoading(false);
         setIsLoggingIn(false);
@@ -263,7 +197,7 @@ export default function MemberLoginForm({
         updateUser({
           uid: authenticatedUser.id,
           email: authenticatedUser.email,
-          name: authenticatedUser.name || sanitizedEmail.split("@")[0],
+          name: authenticatedUser.name || parsed.data.email.split("@")[0],
           image: authenticatedUser.image || null,
           role: role as any,
         });
