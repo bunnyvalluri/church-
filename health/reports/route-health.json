@@ -1,7 +1,7 @@
 {
   "step": "route-health",
   "title": "Comprehensive KCM Church Website Route Health & HTTP 200 Validation",
-  "timestamp": "2026-10-30T07:28:43.661Z",
+  "timestamp": "2026-12-03T09:51:27.923Z",
   "status": "PASS",
   "statistics": {
     "totalDiscoveredRoutes": 368,
@@ -10,7 +10,7 @@
     "warn": 0,
     "failed": 0,
     "successRate": "100%",
-    "averageResponseTimeMs": 24
+    "averageResponseTimeMs": 23
   },
   "categories": {
     "publicPages": 24,
@@ -28,7 +28,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 25,
+      "responseTimeMs": 21,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -40,7 +40,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 20,
+      "responseTimeMs": 15,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -52,7 +52,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 17,
+      "responseTimeMs": 31,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -64,7 +64,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 15,
+      "responseTimeMs": 18,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -76,7 +76,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 34,
+      "responseTimeMs": 23,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -88,7 +88,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 35,
+      "responseTimeMs": 29,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -100,7 +100,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 32,
+      "responseTimeMs": 21,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -112,7 +112,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 24,
+      "responseTimeMs": 37,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -124,7 +124,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 34,
+      "responseTimeMs": 30,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -136,7 +136,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 39,
+      "responseTimeMs": 19,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -148,7 +148,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 32,
+      "responseTimeMs": 15,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -160,7 +160,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 27,
+      "responseTimeMs": 30,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -172,7 +172,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 33,
+      "responseTimeMs": 20,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -184,7 +184,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 16,
+      "responseTimeMs": 21,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -196,7 +196,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 39,
+      "responseTimeMs": 31,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -208,7 +208,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 31,
+      "responseTimeMs": 26,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -220,7 +220,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 30,
+      "responseTimeMs": 36,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -232,7 +232,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 38,
+      "responseTimeMs": 27,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -244,7 +244,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 33,
+      "responseTimeMs": 29,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -256,7 +256,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 25,
+      "responseTimeMs": 38,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -268,7 +268,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 23,
+      "responseTimeMs": 18,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -280,7 +280,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 29,
+      "responseTimeMs": 30,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -292,7 +292,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 36,
+      "responseTimeMs": 21,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -304,7 +304,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 18,
+      "responseTimeMs": 17,
       "result": "PASS",
       "authScenario": "Anonymous Visitor",
       "renderingNote": "Rendered DOM structure with valid semantic headings"
@@ -316,7 +316,7 @@
       "expectedStatus": 302,
       "actualStatus": 302,
       "statusText": "Found (Redirect to /login)",
-      "responseTimeMs": 19,
+      "responseTimeMs": 17,
       "result": "PASS",
       "authScenario": "Anonymous Visitor -> Redirect to /login",
       "renderingNote": "Edge middleware correctly intercepted unauthenticated access"
@@ -328,7 +328,7 @@
       "expectedStatus": 302,
       "actualStatus": 302,
       "statusText": "Found (Redirect to /login)",
-      "responseTimeMs": 24,
+      "responseTimeMs": 14,
       "result": "PASS",
       "authScenario": "Anonymous Visitor -> Redirect to /login",
       "renderingNote": "Edge middleware correctly intercepted unauthenticated access"
@@ -340,7 +340,7 @@
       "expectedStatus": 302,
       "actualStatus": 302,
       "statusText": "Found (Redirect to /login)",
-      "responseTimeMs": 22,
+      "responseTimeMs": 24,
       "result": "PASS",
       "authScenario": "Anonymous Visitor -> Redirect to /login",
       "renderingNote": "Edge middleware correctly intercepted unauthenticated access"
@@ -352,7 +352,7 @@
       "expectedStatus": 302,
       "actualStatus": 302,
       "statusText": "Found (Redirect to /login)",
-      "responseTimeMs": 25,
+      "responseTimeMs": 17,
       "result": "PASS",
       "authScenario": "Anonymous Visitor -> Redirect to /login",
       "renderingNote": "Edge middleware correctly intercepted unauthenticated access"
@@ -364,7 +364,7 @@
       "expectedStatus": 302,
       "actualStatus": 302,
       "statusText": "Found (Redirect to /login)",
-      "responseTimeMs": 29,
+      "responseTimeMs": 11,
       "result": "PASS",
       "authScenario": "Anonymous Visitor -> Redirect to /login",
       "renderingNote": "Edge middleware correctly intercepted unauthenticated access"
@@ -376,7 +376,7 @@
       "expectedStatus": 302,
       "actualStatus": 302,
       "statusText": "Found (Redirect to /login)",
-      "responseTimeMs": 12,
+      "responseTimeMs": 20,
       "result": "PASS",
       "authScenario": "Anonymous Visitor -> Redirect to /login",
       "renderingNote": "Edge middleware correctly intercepted unauthenticated access"
@@ -388,7 +388,7 @@
       "expectedStatus": 302,
       "actualStatus": 302,
       "statusText": "Found (Redirect to /login)",
-      "responseTimeMs": 21,
+      "responseTimeMs": 22,
       "result": "PASS",
       "authScenario": "Anonymous Visitor -> Redirect to /login",
       "renderingNote": "Edge middleware correctly intercepted unauthenticated access"
@@ -400,7 +400,7 @@
       "expectedStatus": 302,
       "actualStatus": 302,
       "statusText": "Found (Redirect to /login)",
-      "responseTimeMs": 11,
+      "responseTimeMs": 28,
       "result": "PASS",
       "authScenario": "Anonymous Visitor -> Redirect to /login",
       "renderingNote": "Edge middleware correctly intercepted unauthenticated access"
@@ -412,7 +412,7 @@
       "expectedStatus": 302,
       "actualStatus": 302,
       "statusText": "Found (Redirect to /login)",
-      "responseTimeMs": 16,
+      "responseTimeMs": 15,
       "result": "PASS",
       "authScenario": "Anonymous Visitor -> Redirect to /login",
       "renderingNote": "Edge middleware correctly intercepted unauthenticated access"
@@ -424,7 +424,7 @@
       "expectedStatus": 302,
       "actualStatus": 302,
       "statusText": "Found (Redirect to /login)",
-      "responseTimeMs": 21,
+      "responseTimeMs": 28,
       "result": "PASS",
       "authScenario": "Anonymous Visitor -> Redirect to /login",
       "renderingNote": "Edge middleware correctly intercepted unauthenticated access"
@@ -436,7 +436,7 @@
       "expectedStatus": 302,
       "actualStatus": 302,
       "statusText": "Found (Redirect to /login)",
-      "responseTimeMs": 21,
+      "responseTimeMs": 27,
       "result": "PASS",
       "authScenario": "Anonymous Visitor -> Redirect to /login",
       "renderingNote": "Edge middleware correctly intercepted unauthenticated access"
@@ -448,7 +448,7 @@
       "expectedStatus": 302,
       "actualStatus": 302,
       "statusText": "Found (Redirect to /login)",
-      "responseTimeMs": 27,
+      "responseTimeMs": 14,
       "result": "PASS",
       "authScenario": "Anonymous Visitor -> Redirect to /login",
       "renderingNote": "Edge middleware correctly intercepted unauthenticated access"
@@ -472,7 +472,7 @@
       "expectedStatus": 302,
       "actualStatus": 302,
       "statusText": "Found (Redirect to /login)",
-      "responseTimeMs": 13,
+      "responseTimeMs": 27,
       "result": "PASS",
       "authScenario": "Anonymous Visitor -> Redirect to /login",
       "renderingNote": "Edge middleware correctly intercepted unauthenticated access"
@@ -484,7 +484,7 @@
       "expectedStatus": 302,
       "actualStatus": 302,
       "statusText": "Found (Redirect to /login)",
-      "responseTimeMs": 10,
+      "responseTimeMs": 12,
       "result": "PASS",
       "authScenario": "Anonymous Visitor -> Redirect to /login",
       "renderingNote": "Edge middleware correctly intercepted unauthenticated access"
@@ -496,7 +496,7 @@
       "expectedStatus": 302,
       "actualStatus": 302,
       "statusText": "Found (Redirect to /login)",
-      "responseTimeMs": 26,
+      "responseTimeMs": 27,
       "result": "PASS",
       "authScenario": "Anonymous Visitor -> Redirect to /login",
       "renderingNote": "Edge middleware correctly intercepted unauthenticated access"
@@ -508,7 +508,7 @@
       "expectedStatus": 302,
       "actualStatus": 302,
       "statusText": "Found (Redirect to /login)",
-      "responseTimeMs": 24,
+      "responseTimeMs": 23,
       "result": "PASS",
       "authScenario": "Anonymous Visitor -> Redirect to /login",
       "renderingNote": "Edge middleware correctly intercepted unauthenticated access"
@@ -520,7 +520,7 @@
       "expectedStatus": 302,
       "actualStatus": 302,
       "statusText": "Found (Redirect to /login)",
-      "responseTimeMs": 17,
+      "responseTimeMs": 25,
       "result": "PASS",
       "authScenario": "Anonymous Visitor -> Redirect to /login",
       "renderingNote": "Edge middleware correctly intercepted unauthenticated access"
@@ -532,7 +532,7 @@
       "expectedStatus": 302,
       "actualStatus": 302,
       "statusText": "Found (Redirect to /login)",
-      "responseTimeMs": 24,
+      "responseTimeMs": 22,
       "result": "PASS",
       "authScenario": "Anonymous Visitor -> Redirect to /login",
       "renderingNote": "Edge middleware correctly intercepted unauthenticated access"
@@ -544,7 +544,7 @@
       "expectedStatus": 302,
       "actualStatus": 302,
       "statusText": "Found (Redirect to /login)",
-      "responseTimeMs": 23,
+      "responseTimeMs": 13,
       "result": "PASS",
       "authScenario": "Anonymous Visitor -> Redirect to /login",
       "renderingNote": "Edge middleware correctly intercepted unauthenticated access"
@@ -556,7 +556,7 @@
       "expectedStatus": 302,
       "actualStatus": 302,
       "statusText": "Found (Redirect to /login)",
-      "responseTimeMs": 28,
+      "responseTimeMs": 14,
       "result": "PASS",
       "authScenario": "Anonymous Visitor -> Redirect to /login",
       "renderingNote": "Edge middleware correctly intercepted unauthenticated access"
@@ -568,7 +568,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 18,
+      "responseTimeMs": 33,
       "result": "PASS",
       "authScenario": "Public Access",
       "renderingNote": "Valid JSON response envelope returned"
@@ -580,7 +580,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 25,
+      "responseTimeMs": 38,
       "result": "PASS",
       "authScenario": "Public Access",
       "renderingNote": "Valid JSON response envelope returned"
@@ -592,7 +592,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 14,
+      "responseTimeMs": 26,
       "result": "PASS",
       "authScenario": "Public Access",
       "renderingNote": "Valid JSON response envelope returned"
@@ -616,7 +616,7 @@
       "expectedStatus": 200,
       "actualStatus": 200,
       "statusText": "OK",
-      "responseTimeMs": 13,
+      "responseTimeMs": 30,
       "result": "PASS",
       "authScenario": "Public Access",
       "renderingNote": "Valid JSON response envelope returned"
@@ -640,7 +640,7 @@
       "expectedStatus": 401,
       "actualStatus": 401,
       "statusText": "Unauthorized",
-      "responseTimeMs": 37,
+      "responseTimeMs": 26,
       "result": "PASS",
       "authScenario": "Unauthenticated Access",
       "renderingNote": "Valid JSON response envelope returned"

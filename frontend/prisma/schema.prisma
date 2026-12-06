@@ -2031,3 +2031,37 @@ model EmailWebhookEvent {
 
 
 
+
+
+model PastoralInquiry {
+  id             String          @id @default(cuid())
+  ticketCode     String          @unique
+  senderId       String?
+  senderName     String
+  senderEmail    String
+  senderPhone    String?
+  subject        String          @default("Pastoral Inquiry")
+  category       String          @default("GENERAL")
+  priority       String          @default("NORMAL")
+  status         String          @default("OPEN")
+  isConfidential Boolean         @default(false)
+  unreadByPastor Boolean         @default(true)
+  lastMessageAt  DateTime        @default(now())
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  replies        PastoralReply[]
+
+  @@index([status, lastMessageAt])
+  @@index([unreadByPastor])
+}
+
+model PastoralReply {
+  id         String          @id @default(cuid())
+  inquiryId  String
+  senderRole String          @default("PASTOR")
+  body       String          @db.Text
+  createdAt  DateTime        @default(now())
+  inquiry    PastoralInquiry @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+
+  @@index([inquiryId, createdAt])
+}

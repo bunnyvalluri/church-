@@ -1,13 +1,28 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import sanitizeHtml from 'sanitize-html';
+import crypto from 'crypto';
 import { prisma } from '@/lib/prisma';
-import { requireAdminOrDev } from '@/lib/authMiddleware';
+import { requirePastorSession } from '@/lib/pastorAuth';
+
+const createDonationSchema = z.object({
+  amount: z.number().positive().max(10_000_000),
+  donorName: z.string().min(1).max(150),
+  donorEmail: z.string().email().optional().or(z.literal('')),
+  purpose: z.string().min(1).max(100),
+  paymentMethod: z.enum(['UPI', 'CASH', 'BANK_TRANSFER', 'RAZORPAY']),
+  utr: z.string().max(100).optional(),
+});
+
+const stripHtml = (input: string) =>
+  sanitizeHtml(input, { allowedTags: [], allowedAttributes: {} }).trim();
 
 // Force dynamic server rendering
 export const dynamic = 'force-dynamic';
 
 // ─── GET: List all donations with filters + summary stats ─────────────────────
 export async function GET(req: Request) {
-  const auth = await requireAdminOrDev(req);
+  const auth = await requirePastorSession(req);
   if (auth instanceof NextResponse) return auth;
 
   try {
@@ -59,6 +74,8 @@ export async function GET(req: Request) {
       failedCount: 0,
       upiCount: 0,
       razorpayCount: 0,
+      titheTotal: 0,
+      buildingFundTotal: 0,
     };
     for (const s of stats) {
       const amt = s._sum.amount ?? 0;
@@ -92,7 +109,7 @@ export async function GET(req: Request) {
 
 // ─── POST: Manually log a cash/offline donation ───────────────────────────────
 export async function POST(req: Request) {
-  const auth = await requireAdminOrDev(req);
+  const auth = await requirePastorSession(req);
   if (auth instanceof NextResponse) return auth;
 
   try {
@@ -125,7 +142,7 @@ export async function POST(req: Request) {
 
 // ─── PATCH: Manually verify a UPI donation (approve pending UTR) ──────────────
 export async function PATCH(req: Request) {
-  const auth = await requireAdminOrDev(req);
+  const auth = await requirePastorSession(req);
   if (auth instanceof NextResponse) return auth;
 
   try {
@@ -172,7 +189,7 @@ export async function PATCH(req: Request) {
 
 // ─── DELETE: Remove a donation record or purge all fake/test transactions ─────
 export async function DELETE(req: Request) {
-  const auth = await requireAdminOrDev(req);
+  const auth = await requirePastorSession(req);
   if (auth instanceof NextResponse) return auth;
 
   try {
