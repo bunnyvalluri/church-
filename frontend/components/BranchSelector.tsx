@@ -14,7 +14,7 @@ const mapBranchNameToKey = (name: string): "shapur" | "subhash" | "bahadur" | nu
   return null;
 };
 
-export default function BranchSelector() {
+export default function BranchSelector({ showFullName = false }: { showFullName?: boolean }) {
   const { selectedBranchId, setSelectedBranchId, branches } = useBranch();
   const { t } = useLanguage();
   const [mounted, setMounted] = useState(false);
@@ -102,7 +102,11 @@ export default function BranchSelector() {
       >
         <MapPin className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400 shrink-0 transition-colors" />
         <span
-          className="whitespace-nowrap font-extrabold tracking-tight max-w-[70px] min-[360px]:max-w-[80px] sm:max-w-[90px] md:max-w-[95px] lg:max-w-[110px] xl:max-w-[130px] truncate"
+          className={`whitespace-nowrap font-extrabold tracking-tight ${
+            showFullName
+              ? ""
+              : "max-w-[70px] min-[360px]:max-w-[80px] sm:max-w-[90px] md:max-w-[95px] lg:max-w-[110px] xl:max-w-[130px] truncate"
+          }`}
           suppressHydrationWarning
         >
           {activeBranchName}

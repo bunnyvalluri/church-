@@ -1007,6 +1007,18 @@ export default function ChurchGalleryPage() {
   // Lightbox navigation
   const currentLightboxItem = lightboxIndex !== null ? filteredItems[lightboxIndex] : null;
 
+  // Lock background scrolling when lightbox is open
+  useEffect(() => {
+    if (lightboxIndex !== null) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [lightboxIndex]);
+
   const nextPhoto = useCallback(() => {
     if (lightboxIndex === null || filteredItems.length === 0) return;
     setZoomLevel(1);
@@ -1359,7 +1371,7 @@ export default function ChurchGalleryPage() {
               {/* Controls Group: Full-width on mobile for 100% visible text, row on tablet/desktop */}
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
                 {/* Branch Dropdown */}
-                <div className="relative flex items-center bg-slate-50 dark:bg-white/[0.04] border border-slate-200/90 dark:border-white/10 rounded-xl px-3 py-2.5 sm:py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 w-full sm:w-auto">
+                <div className="relative flex items-center bg-slate-50 dark:bg-white/[0.04] border border-slate-200/90 dark:border-white/10 rounded-xl px-3 py-2.5 sm:py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 w-full sm:w-auto sm:shrink-0">
                   <MapPin className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0 mr-2" />
                   <select
                     value={normalizedSelectValue}
@@ -1384,7 +1396,7 @@ export default function ChurchGalleryPage() {
                 </div>
 
                 {/* Sort Dropdown */}
-                <div className="relative flex items-center bg-slate-50 dark:bg-white/[0.04] border border-slate-200/90 dark:border-white/10 rounded-xl px-3 py-2.5 sm:py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 w-full sm:w-auto">
+                <div className="relative flex items-center bg-slate-50 dark:bg-white/[0.04] border border-slate-200/90 dark:border-white/10 rounded-xl px-3 py-2.5 sm:py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 w-full sm:w-auto sm:shrink-0">
                   <ArrowUpDown className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mr-2" />
                   <select
                     value={sortOrder}
@@ -1714,19 +1726,19 @@ export default function ChurchGalleryPage() {
                         />
 
                         {/* Top Badges */}
-                        <div className="absolute top-0 inset-x-0 bg-gradient-to-b from-black/80 via-black/30 to-transparent p-3 flex items-center justify-between pointer-events-none z-20">
-                          <span className="px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-white text-[10px] font-extrabold tracking-wider border border-white/20 shadow-sm">
+                        <div className="absolute top-0 inset-x-0 bg-gradient-to-b from-black/55 via-black/15 to-transparent p-2.5 flex items-center justify-between pointer-events-none z-20">
+                          <span className="px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-white text-[9px] sm:text-[10px] font-bold tracking-wider border border-white/15 shadow-sm">
                             #{actualLightboxIndex + 1}
                           </span>
-                          <span className="px-2.5 py-0.5 rounded-full bg-purple-600/90 backdrop-blur-md text-white text-[10px] font-extrabold tracking-wider border border-purple-400/40 shadow-sm">
+                          <span className="px-2 py-0.5 rounded-full bg-purple-600/80 backdrop-blur-md text-white text-[9px] sm:text-[10px] font-bold tracking-wider border border-purple-400/30 shadow-sm">
                             {localizedItem.category.toUpperCase()}
                           </span>
                         </div>
 
                         {/* Bottom Gradient Overlay on Photos (for Immersive Mode) */}
                         {cardDisplayMode === "immersive" && viewMode !== "compact" && (
-                          <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-3.5 pt-8 z-20 pointer-events-none">
-                            <p className="text-white text-xs sm:text-sm font-bold line-clamp-1 drop-shadow-md">
+                          <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3 pt-8 z-20 pointer-events-none">
+                            <p className="text-white text-xs sm:text-sm font-bold leading-snug line-clamp-2 drop-shadow-md">
                               {localizedItem.title}
                             </p>
                             <p className="text-slate-300 text-[10px] font-medium flex items-center gap-1 mt-0.5">

@@ -223,7 +223,7 @@ const MobileDrawer = memo(function MobileDrawer({
             <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 font-outfit">
               Branch Campus
             </span>
-            <BranchSelector />
+            <BranchSelector showFullName />
           </div>
 
           {/* ── C. PRIMARY NAVIGATION (COMPACT, TOUCH-OPTIMIZED, NO WASTED VERTICAL PADDING) ── */}
