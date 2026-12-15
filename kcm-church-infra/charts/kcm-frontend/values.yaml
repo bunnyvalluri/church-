@@ -3,7 +3,7 @@ replicaCount: 2
 image:
   repository: ghcr.io/bunnyvalluri/kcm-frontend
   pullPolicy: IfNotPresent
-  tag: "e403c79f7d48e4f6e64716a286a086dd7d19df04"
+  tag: "c1649296475250621dc94e599245a0fe5139afb7"
 
 imagePullSecrets:
   - name: ghcr-secret
