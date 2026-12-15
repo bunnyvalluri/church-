@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef, useCallback, useTransition } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -1007,17 +1008,40 @@ export default function ChurchGalleryPage() {
   // Lightbox navigation
   const currentLightboxItem = lightboxIndex !== null ? filteredItems[lightboxIndex] : null;
 
-  // Lock background scrolling when lightbox is open
+  // Bulletproof cross-browser scroll lock (html + body + mobile touch chaining)
   useEffect(() => {
-    if (lightboxIndex !== null) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
+    if (lightboxIndex !== null || videoModalActive) {
+      const scrollY = window.scrollY;
+      const html = document.documentElement;
+      const body = document.body;
+
+      html.style.overflow = "hidden";
+      html.style.overscrollBehavior = "none";
+      html.setAttribute("data-gallery-lightbox-open", "true");
+
+      body.style.position = "fixed";
+      body.style.top = `-${scrollY}px`;
+      body.style.left = "0";
+      body.style.right = "0";
+      body.style.width = "100%";
+      body.style.overflow = "hidden";
+
+      return () => {
+        html.style.overflow = "";
+        html.style.overscrollBehavior = "";
+        html.removeAttribute("data-gallery-lightbox-open");
+
+        body.style.position = "";
+        body.style.top = "";
+        body.style.left = "";
+        body.style.right = "";
+        body.style.width = "";
+        body.style.overflow = "";
+
+        window.scrollTo(0, scrollY);
+      };
     }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [lightboxIndex]);
+  }, [lightboxIndex, videoModalActive]);
 
   const nextPhoto = useCallback(() => {
     if (lightboxIndex === null || filteredItems.length === 0) return;
@@ -1097,18 +1121,7 @@ export default function ChurchGalleryPage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [lightboxIndex, nextPhoto, prevPhoto]);
 
-  // Body scroll locking and floating widget suppression when lightbox or video modal is open
-  useEffect(() => {
-    if (lightboxIndex !== null || videoModalActive) {
-      const originalOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      document.documentElement.setAttribute("data-gallery-lightbox-open", "true");
-      return () => {
-        document.body.style.overflow = originalOverflow;
-        document.documentElement.removeAttribute("data-gallery-lightbox-open");
-      };
-    }
-  }, [lightboxIndex, videoModalActive]);
+  // Floating widget suppression handled in unified scroll-lock effect above
 
   // Next / Previous image preloading for instantaneous zero-latency lightbox transitions
   useEffect(() => {
@@ -2604,15 +2617,17 @@ export default function ChurchGalleryPage() {
       </AnimatePresence>
 
       {/* ══════════ FULLSCREEN PHOTO LIGHTBOX & SLIDESHOW ══════════ */}
-      <AnimatePresence>
-        {lightboxIndex !== null && currentLightboxItem && (
-          <motion.div
-            key="photo-lightbox"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            data-lightbox-modal="true"
-            className="fixed inset-0 z-[99999] flex flex-col bg-black/98 backdrop-blur-3xl select-none"
+      {typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {lightboxIndex !== null && currentLightboxItem && (
+              <motion.div
+                key="photo-lightbox"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                data-lightbox-modal="true"
+                className="fixed inset-0 z-[9999] flex flex-col bg-black/98 overflow-hidden overscroll-none select-none"
             onTouchStart={(e) => {
               touchStartX.current = e.touches[0].clientX;
               touchStartY.current = e.touches[0].clientY;
@@ -2794,7 +2809,7 @@ export default function ChurchGalleryPage() {
             )}
 
             {/* Main Lightbox Display Area */}
-            <div className="relative flex-1 flex items-center justify-center p-1 sm:p-4 overflow-hidden">
+            <div className="relative flex-1 flex items-center justify-center p-1 sm:p-4 overflow-hidden touch-pan-x">
               {/* Mobile Floating Category & Title Pill — Positioned with breathing room below top bar */}
               <div className="sm:hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-20 pointer-events-none max-w-[85vw]">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/85 backdrop-blur-md border border-white/15 text-center truncate shadow-lg">
@@ -2898,7 +2913,7 @@ export default function ChurchGalleryPage() {
             <div className="relative z-30 px-3 sm:px-4 py-2 sm:py-2.5 bg-slate-950 border-t border-white/10 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex-shrink-0">
               <div
                 ref={thumbnailContainerRef}
-                className="flex items-center justify-start sm:justify-center gap-1.5 sm:gap-2 overflow-x-auto py-1 scrollbar-thin scrollbar-thumb-purple-600/50 scrollbar-track-transparent scroll-smooth max-w-full no-scrollbar select-none"
+                className="flex items-center justify-start sm:justify-center gap-1.5 sm:gap-2 overflow-x-auto overscroll-contain py-1 scrollbar-thin scrollbar-thumb-purple-600/50 scrollbar-track-transparent scroll-smooth max-w-full no-scrollbar select-none"
               >
                 {(() => {
                   const THUMBNAIL_WINDOW = 12; // Windowed ±12 thumbnails
@@ -2979,7 +2994,9 @@ export default function ChurchGalleryPage() {
             </div>
           </motion.div>
         )}
-      </AnimatePresence>
+          </AnimatePresence>,
+          document.body
+        )}
 
       <Footer />
     </div>

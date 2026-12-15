@@ -946,9 +946,9 @@ export default function MemberReportPage() {
                 <Bug className="w-5 h-5 sm:w-7 sm:h-7" />
               </div>
               <div className="min-w-0 flex-1 space-y-1 sm:space-y-1.5">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200/80 dark:border-purple-800/80 mb-0.5">
+                <div className="inline-flex max-w-full items-center gap-1.5 px-2.5 py-1 sm:py-0.5 rounded-2xl sm:rounded-full text-[10px] sm:text-[11px] font-bold bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200/80 dark:border-purple-800/80 mb-0.5">
                   <Sparkles className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
-                  <span className="truncate sm:whitespace-normal">KCM Resolution & Technical Concierge • 24/7 Monitored</span>
+                  <span className="whitespace-normal leading-snug">KCM Resolution & Technical Concierge • 24/7 Monitored</span>
                 </div>
                 <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-tight" aria-label="Report a Problem">
                   {rt.reportProblemTitle}
@@ -1162,8 +1162,8 @@ export default function MemberReportPage() {
               
               {/* SECTION 1: Issue Classification */}
               <div id="step-classification" className="space-y-4 scroll-mt-24">
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="space-y-0.5 min-w-0">
                     <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300">
                       {rt.step1Tag}
                     </div>
@@ -1171,10 +1171,10 @@ export default function MemberReportPage() {
                       {rt.step1Title} <span className="text-rose-500">*</span>
                     </h2>
                   </div>
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">{rt.selectOne}</span>
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 shrink-0 whitespace-nowrap self-start sm:self-auto">{rt.selectOne}</span>
                 </div>
 
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
                   {BASE_ISSUE_CATEGORIES.map((cat) => {
                     const Icon = cat.icon;
                     const isSelected = category === cat.id;
@@ -1197,7 +1197,7 @@ export default function MemberReportPage() {
                         <div className={`p-2 sm:p-2.5 rounded-xl border shrink-0 transition-transform group-hover:scale-110 shadow-xs ${cat.iconBg}`}>
                           <Icon className={`w-3.5 h-3.5 sm:w-5 sm:h-5 ${cat.iconColor}`} />
                         </div>
-                        <div className="min-w-0 flex-1 pr-5 sm:pr-2">
+                        <div className="min-w-0 flex-1 pr-7 sm:pr-6">
                           <div className={`text-xs sm:text-sm font-extrabold leading-tight ${isSelected ? "text-purple-950 dark:text-purple-200" : "text-slate-900 dark:text-slate-100"}`}>
                             {label}
                           </div>
@@ -1218,8 +1218,8 @@ export default function MemberReportPage() {
 
               {/* SECTION 2: Impact / Severity Rating */}
               <div id="step-urgency" className="space-y-4 pt-6 border-t border-slate-100 dark:border-slate-800 scroll-mt-24">
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="space-y-0.5 min-w-0">
                     <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300">
                       {rt.step2Tag}
                     </div>
@@ -1227,7 +1227,7 @@ export default function MemberReportPage() {
                       {rt.step2Title} <span className="text-rose-500">*</span>
                     </h2>
                   </div>
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">{rt.chooseImpact}</span>
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 shrink-0 whitespace-nowrap self-start sm:self-auto">{rt.chooseImpact}</span>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
@@ -1431,7 +1431,7 @@ export default function MemberReportPage() {
 
                 {/* Real-time Diagnostics Transparency Box */}
                 <div className="p-4 sm:p-5 rounded-2xl bg-slate-100/70 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <div className="flex items-center gap-2 min-w-0">
                       <div className="p-1.5 rounded-lg bg-purple-100 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 shrink-0">
                         <Laptop className="w-4 h-4" />
@@ -1444,7 +1444,7 @@ export default function MemberReportPage() {
                       type="button"
                       onClick={() => setShowDiagnosticsDetail(!showDiagnosticsDetail)}
                       aria-label="View Captured Data"
-                      className="text-xs text-purple-600 dark:text-purple-400 font-extrabold hover:underline shrink-0 px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-950/40 border border-purple-200/60 dark:border-purple-800/40"
+                      className="text-xs text-purple-600 dark:text-purple-400 font-extrabold hover:underline shrink-0 self-start sm:self-auto px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-950/40 border border-purple-200/60 dark:border-purple-800/40"
                     >
                       {showDiagnosticsDetail ? rt.hideCapturedData : rt.viewCapturedData}
                     </button>

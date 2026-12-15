@@ -325,22 +325,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     <AuthContext.Provider value={{ user, loading, mounted, status, logout, refreshUser, updateUser, getIdToken }}>
       {children}
       {showLogoutAlert && (
-        <div 
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/75 p-4 transition-opacity duration-300"
-          style={{ WebkitBackdropFilter: "blur(4px)", backdropFilter: "blur(4px)" }}
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="logout-dialog-title"
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4 transition-opacity duration-200"
+          style={{ WebkitBackdropFilter: "blur(6px)", backdropFilter: "blur(6px)" }}
         >
-          <div className="bg-[#201a18] border border-[#362b28] rounded-[24px] w-full max-w-[340px] p-6 shadow-[0_24px_64px_rgba(0,0,0,0.7)] text-left transform scale-100 transition-all duration-300">
-            <h3 className="text-white font-bold text-[15px] tracking-wide mb-1.5">
-              www.kcmchurch.in says
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-[360px] p-6 shadow-2xl text-left">
+            <h3
+              id="logout-dialog-title"
+              className="text-slate-900 dark:text-white font-bold text-base tracking-tight mb-1.5"
+            >
+              Sign out of KCM Portal?
             </h3>
-            <p className="text-stone-300 text-[13px] mb-6 leading-normal font-normal">
-              Logging out...
+            <p className="text-slate-600 dark:text-slate-400 text-sm mb-6 leading-relaxed">
+              You will need to sign in again to access your account and saved preferences.
             </p>
-            <div className="flex justify-end gap-3">
+            <div className="flex justify-end gap-2.5">
               <button
                 type="button"
                 onClick={handleCancelLogoutAlert}
-                className="px-6 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-[13px] border border-white/20 hover:border-white/40 active:scale-95 transition-all"
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm active:scale-95 transition-all cursor-pointer"
               >
                 Cancel
               </button>
@@ -348,9 +354,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 type="button"
                 autoFocus
                 onClick={handleConfirmLogoutAlert}
-                className="px-6 py-1.5 rounded-full bg-[#fca595] hover:bg-[#fdbeb2] text-black font-semibold text-[13px] border-[1.5px] border-black outline outline-[1.5px] outline-[#fca595] outline-offset-[1.5px] hover:outline-[#fdbeb2] active:scale-95 transition-all shadow-sm focus:ring-2 focus:ring-[#fca595]"
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm active:scale-95 transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 cursor-pointer"
               >
-                OK
+                Sign Out
               </button>
             </div>
           </div>

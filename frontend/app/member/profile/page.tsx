@@ -890,7 +890,7 @@ export default function MemberProfile() {
                       <select
                         value={campus}
                         onChange={(e) => setCampus(e.target.value)}
-                        className="w-full py-2.5 sm:py-3 px-4 pl-10 rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent focus:outline-none transition-all text-xs sm:text-sm font-medium appearance-none cursor-pointer"
+                        className="w-full py-2.5 sm:py-3 pl-10 pr-10 rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent focus:outline-none transition-all text-xs sm:text-sm font-medium appearance-none cursor-pointer truncate"
                       >
                         <option value="Subhash Nagar">{pt.fellowship.mainSanctuary}</option>
                         <option value="Shapur Nagar">{pt.fellowship.shapurBranch}</option>
@@ -928,8 +928,9 @@ export default function MemberProfile() {
                       <input
                         type="email"
                         value={user?.email || ""}
+                        title={user?.email || ""}
                         disabled
-                        className="w-full py-2.5 sm:py-3 px-4 pl-10 rounded-2xl border border-gray-200/80 dark:border-gray-800 bg-gray-100/70 dark:bg-gray-800/40 text-gray-500 dark:text-gray-400 cursor-not-allowed text-xs sm:text-sm font-medium truncate"
+                        className="w-full py-2.5 sm:py-3 pl-10 pr-4 rounded-2xl border border-gray-200/80 dark:border-gray-800 bg-gray-100/70 dark:bg-gray-800/40 text-gray-500 dark:text-gray-400 cursor-not-allowed text-xs sm:text-sm font-medium"
                       />
                       <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                     </div>
