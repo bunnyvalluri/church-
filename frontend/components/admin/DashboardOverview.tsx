@@ -3,9 +3,12 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { 
   Users, 
-  DollarSign, 
-  UserCheck, 
-  Calendar, 
+  IndianRupee, 
+  CalendarCheck, 
+  CalendarDays, 
+  DollarSign,
+  UserCheck,
+  Calendar,
   UserPlus, 
   Plus, 
   Eye, 
@@ -39,6 +42,17 @@ interface DashboardOverviewProps {
   events: any[];
   announcements: any[];
   attendanceRecords?: any[];
+  metrics?: {
+    totalMembers?: number;
+    newMembersThisWeek?: number;
+    membersDeltaPct?: number;
+    totalDonations?: number;
+    donationsThisMonth?: number;
+    donationsDeltaPct?: number;
+    attendanceThisWeek?: number;
+    attendanceDeltaPct?: number;
+    activeEventsCount?: number;
+  };
   startDate?: string;
   endDate?: string;
   onAddMember: (member: any) => void;
@@ -62,6 +76,7 @@ export default function DashboardOverview({
   events,
   announcements,
   attendanceRecords = [],
+  metrics,
   startDate,
   endDate,
   onAddMember,
@@ -152,9 +167,9 @@ export default function DashboardOverview({
   const { chartData: donationChartData, isLoading: chartLoading } = useDonationChart('monthly', startDate, endDate);
   const { chartData: attendanceChartResult, isLoading: attChartLoading } = useAttendanceChart('weekly', startDate, endDate);
 
-  // ── Derived KPI values (prefer SWR, fall back to props) ────────────────────
-  const totalMembers = stats?.members.total ?? users.length;
-  const newUsersCount = stats?.members.thisWeek ?? users.filter(u => {
+  // ── Derived KPI values (prefer server metrics, then SWR, then props) ────────
+  const totalMembers = metrics?.totalMembers ?? stats?.members.total ?? users.length;
+  const newUsersCount = metrics?.newMembersThisWeek ?? stats?.members.thisWeek ?? users.filter(u => {
     const oneWeekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
     return new Date(u.createdAt) > oneWeekAgo;
   }).length;

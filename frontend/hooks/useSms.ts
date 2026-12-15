@@ -42,6 +42,8 @@ export interface SmsStats {
   cancelled: number;
   deliveryRate: number;
   failureRate: number;
+  workerStatus?: 'ONLINE' | 'STALE';
+  lastHeartbeatAt?: string;
 }
 
 export interface SmsSettings {
@@ -128,7 +130,14 @@ export function useSmsStats() {
       if (!res.ok) throw new Error('Failed to fetch SMS stats');
       return res.json();
     },
-    refetchInterval: 10000,
+    refetchInterval: (query) => {
+      const s = query.state.data?.stats;
+      if (s && (s.queued > 0 || s.processing > 0 || s.retrying > 0)) {
+        return 5000;
+      }
+      return 20000;
+    },
+    refetchIntervalInBackground: false,
   });
 }
 

@@ -24,12 +24,23 @@ export async function GET(req: Request) {
   if (auth instanceof NextResponse) return auth;
 
   try {
-    const dbUsers = await prisma.user.findMany({
-      orderBy: { createdAt: 'desc' },
-      select: USER_SELECT,
-    });
+    const [dbUsers, groupedRoles] = await Promise.all([
+      prisma.user.findMany({
+        orderBy: { createdAt: 'desc' },
+        select: USER_SELECT,
+      }),
+      prisma.user.groupBy({
+        by: ['role'],
+        _count: true,
+      }),
+    ]);
 
-    return NextResponse.json({ success: true, users: dbUsers });
+    const roleCounts = groupedRoles.reduce<Record<string, number>>((acc, item) => {
+      acc[item.role] = item._count;
+      return acc;
+    }, {});
+
+    return NextResponse.json({ success: true, users: dbUsers, roleCounts });
   } catch (err: any) {
     console.error('[ADMIN/USERS/GET] Error:', err);
     return NextResponse.json(

@@ -6,22 +6,14 @@ import FinanceManagement from "@/components/admin/FinanceManagement";
 import { Receipt } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 
-const CACHE_KEY = "kcm_finance_cache";
-
 export default function PledgesPage() {
   const { getIdToken } = useAuth();
-  const [data, setData] = useState<any>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const cached = localStorage.getItem(CACHE_KEY);
-        if (cached) return JSON.parse(cached);
-      } catch (e) {}
-    }
-    return null;
-  });
-  const [loading, setLoading] = useState(() => !data);
+  const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const dataRef = useRef(data);
   dataRef.current = data;
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const getAuthHeader = useCallback(async (): Promise<Record<string, string>> => {
     try {
@@ -35,21 +27,37 @@ export default function PledgesPage() {
   }, [getIdToken]);
 
   const loadData = useCallback(async (isUserInitiated = false) => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     if (isUserInitiated || !dataRef.current) {
       setLoading(true);
     }
     try {
       const authHeader = await getAuthHeader();
-      const res = await fetch("/api/admin/finance", { headers: authHeader });
+      const res = await fetch("/api/admin/finance", {
+        headers: authHeader,
+        signal: controller.signal,
+      });
       const result = await res.json();
       if (res.ok && result.success) {
         setData(result);
-        try {
-          localStorage.setItem(CACHE_KEY, JSON.stringify(result));
-        } catch (e) {}
+        setLastSyncedAt(
+          new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false,
+          })
+        );
       }
-    } catch (err) {
-      console.error("[PledgesPage] Failed to fetch financial records:", err);
+    } catch (err: any) {
+      if (err?.name !== "AbortError") {
+        console.error("[PledgesPage] Failed to fetch financial records:", err);
+      }
     } finally {
       setLoading(false);
     }
@@ -78,9 +86,6 @@ export default function PledgesPage() {
         ...prev,
         pledges: [optimisticPledge, ...(prev.pledges || [])],
       };
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify(updated));
-      } catch (e) {}
       return updated;
     });
 
@@ -100,9 +105,6 @@ export default function PledgesPage() {
               ...prev,
               pledges: (prev.pledges || []).map((p: any) => p.id === tempId ? result.pledge : p),
             };
-            try {
-              localStorage.setItem(CACHE_KEY, JSON.stringify(updated));
-            } catch (e) {}
             return updated;
           });
         }
@@ -121,9 +123,6 @@ export default function PledgesPage() {
         ...prev,
         pledges: (prev.pledges || []).filter((p: any) => p.id !== id),
       };
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify(updated));
-      } catch (e) {}
       return updated;
     });
 
@@ -154,9 +153,6 @@ export default function PledgesPage() {
         ...prev,
         donations: [optimisticDonation, ...(prev.donations || [])],
       };
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify(updated));
-      } catch (e) {}
       return updated;
     });
 
@@ -176,9 +172,6 @@ export default function PledgesPage() {
               ...prev,
               donations: (prev.donations || []).map((d: any) => d.id === tempId ? result.donation : d),
             };
-            try {
-              localStorage.setItem(CACHE_KEY, JSON.stringify(updated));
-            } catch (e) {}
             return updated;
           });
         }
@@ -197,9 +190,6 @@ export default function PledgesPage() {
         ...prev,
         donations: (prev.donations || []).filter((d: any) => d.id !== id),
       };
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify(updated));
-      } catch (e) {}
       return updated;
     });
 
@@ -230,9 +220,6 @@ export default function PledgesPage() {
         ...prev,
         transactions: [optimisticTx, ...(prev.transactions || [])],
       };
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify(updated));
-      } catch (e) {}
       return updated;
     });
 
@@ -252,9 +239,6 @@ export default function PledgesPage() {
               ...prev,
               transactions: (prev.transactions || []).map((t: any) => t.id === tempId ? result.transaction : t),
             };
-            try {
-              localStorage.setItem(CACHE_KEY, JSON.stringify(updated));
-            } catch (e) {}
             return updated;
           });
         }
@@ -273,9 +257,6 @@ export default function PledgesPage() {
         ...prev,
         transactions: (prev.transactions || []).filter((t: any) => t.id !== id),
       };
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify(updated));
-      } catch (e) {}
       return updated;
     });
 

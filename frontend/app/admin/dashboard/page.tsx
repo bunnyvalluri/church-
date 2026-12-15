@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import AdminPageTemplate from "@/components/admin/layout/AdminPageTemplate";
 import DashboardOverview from "@/components/admin/DashboardOverview";
@@ -9,33 +9,75 @@ import { useAuth } from "@/components/providers/AuthProvider";
 
 export default function ExecutiveDashboardPage() {
   const router = useRouter();
-  const { getIdToken } = useAuth();
+  const { getIdToken, user: currentUser } = useAuth();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
-  const loadData = async () => {
-    setLoading(true);
+  const loadData = useCallback(async (silent = false) => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    if (!silent) setLoading(true);
     try {
       const token = await Promise.race([
         getIdToken(),
         new Promise<null>((resolve) => setTimeout(() => resolve(null), 50))
       ]);
       const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
-      const res = await fetch("/api/admin/dashboard-data", { headers });
+      const res = await fetch("/api/admin/dashboard-data", {
+        headers,
+        signal: controller.signal,
+      });
       const result = await res.json();
       if (res.ok && result.success) {
         setData(result);
+        setLastSyncedAt(
+          new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false,
+          })
+        );
       }
-    } catch (err) {
-      console.error("Failed to load dashboard metrics:", err);
+    } catch (err: any) {
+      if (err?.name !== "AbortError") {
+        console.error("Failed to load dashboard metrics:", err);
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
-  };
+  }, [getIdToken]);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    loadData(false);
+
+    const interval = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        loadData(true);
+      }
+    }, 15000);
+
+    const handleFocus = () => {
+      if (document.visibilityState === "visible") {
+        loadData(true);
+      }
+    };
+
+    window.addEventListener("focus", handleFocus);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("focus", handleFocus);
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+    };
+  }, [loadData]);
 
   const handleNavigate = (view: string) => {
     switch (view) {
@@ -81,6 +123,10 @@ export default function ExecutiveDashboardPage() {
   };
 
   const handleDeleteMember = async (id: string | number) => {
+    if (currentUser?.uid && String(id) === String(currentUser.uid)) {
+      window.alert("You cannot delete your own active admin account.");
+      return;
+    }
     if (!window.confirm("Are you sure you want to remove this member?")) return;
     try {
       const token = await getIdToken();
@@ -129,10 +175,11 @@ export default function ExecutiveDashboardPage() {
       title="Executive Analytics Dashboard"
       description="Real-time operational summary across congregation, financial ledgers, and ministry activities."
       icon={LayoutDashboard}
-      onRefresh={loadData}
+      onRefresh={() => loadData(false)}
       isLoading={loading}
-      searchPlaceholder="Search members, sermons, records..."
-      searchPlaceholderMobile="Search members, sermons..."
+      lastSyncedAt={lastSyncedAt}
+      searchPlaceholder="Filter dashboard members, sermons, events..."
+      searchPlaceholderMobile="Filter members, sermons..."
       searchValue={searchTerm}
       onSearchChange={setSearchTerm}
     >
@@ -143,6 +190,7 @@ export default function ExecutiveDashboardPage() {
         events={data?.events || []}
         announcements={data?.announcements || []}
         attendanceRecords={data?.records || []}
+        metrics={data?.metrics}
         searchTerm={searchTerm}
         onNavigate={handleNavigate}
         onAddMember={() => router.push("/admin/members?action=add")}

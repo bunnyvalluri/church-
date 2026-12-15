@@ -18,6 +18,8 @@ interface AdminPageTemplateProps {
   onSearchChange?: (val: string) => void;
   onRefresh?: () => void;
   isLoading?: boolean;
+  lastSyncedAt?: string | null;
+  resultCount?: number;
   children: React.ReactNode;
 }
 
@@ -33,6 +35,8 @@ export default function AdminPageTemplate({
   onSearchChange,
   onRefresh,
   isLoading = false,
+  lastSyncedAt,
+  resultCount,
   children,
 }: AdminPageTemplateProps) {
   const { language } = useLanguage();
@@ -61,15 +65,23 @@ export default function AdminPageTemplate({
       <div className="flex items-center justify-between gap-4">
         <AdminBreadcrumb />
         {onRefresh && (
-          <button
-            type="button"
-            onClick={onRefresh}
-            disabled={isLoading}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/10 active:scale-95 transition-all disabled:opacity-50 shadow-sm"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-indigo-600 dark:text-indigo-400" : ""}`} />
-            <span className="hidden sm:inline">{refreshLabel}</span>
-          </button>
+          <div className="flex items-center gap-2.5">
+            {lastSyncedAt && (
+              <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Last synced {lastSyncedAt}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={isLoading}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/10 active:scale-95 transition-all disabled:opacity-50 shadow-sm"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-indigo-600 dark:text-indigo-400" : ""}`} />
+              <span className="hidden sm:inline">{refreshLabel}</span>
+            </button>
+          </div>
         )}
       </div>
 
@@ -116,14 +128,21 @@ export default function AdminPageTemplate({
                 className="w-full pl-9 sm:pl-10 pr-8 sm:pr-9 py-2 rounded-xl text-xs bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 placeholder:text-[11px] sm:placeholder:text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all font-medium"
               />
               {searchValue && (
-                <button
-                  type="button"
-                  onClick={() => onSearchChange("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-full transition-colors"
-                  aria-label="Clear search"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
+                <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+                  {typeof resultCount === "number" && (
+                    <span className="px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[10px] font-bold">
+                      {resultCount}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onSearchChange("")}
+                    className="p-0.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-full transition-colors"
+                    aria-label="Clear search"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               )}
             </div>
           )}

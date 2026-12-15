@@ -50,7 +50,19 @@ export default function MemberManagement({
 
   const [roleFilter, setRoleFilter] = useState("ALL");
   const [search, setSearch] = useState("");
-  const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
+  const [viewMode, setViewModeState] = useState<"grid" | "table">(() => {
+    if (typeof window !== "undefined") {
+      const saved = window.localStorage.getItem("kcm_members_view_mode");
+      if (saved === "grid" || saved === "table") return saved;
+    }
+    return "grid";
+  });
+  const setViewMode = (mode: "grid" | "table") => {
+    setViewModeState(mode);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("kcm_members_view_mode", mode);
+    }
+  };
   const [roleUpdatingId, setRoleUpdatingId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);

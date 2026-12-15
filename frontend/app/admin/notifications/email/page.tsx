@@ -83,6 +83,20 @@ const TEMPLATE_LIST = [
   { id: "SECURITY_ALERT", label: "T. Account Security Alert", group: "Security" },
 ];
 
+function formatEmailTimestamp(log: any): string {
+  const rawDate = log?.sentAt ?? log?.sent_at ?? log?.createdAt;
+  if (!rawDate) return "Not sent yet";
+  const parsed = Date.parse(rawDate);
+  if (Number.isNaN(parsed)) return "Not sent yet";
+  return new Date(parsed).toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export default function AdminEmailDeliveryPage() {
   const [stats, setStats] = useState<StatsData>({
     total: 0,
@@ -416,7 +430,7 @@ export default function AdminEmailDeliveryPage() {
         </div>
 
         {/* Active Transport Provider */}
-        <div className="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-1">
+        <div className="min-w-0 bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-1">
           <div className="flex items-center justify-between">
             <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400">Transport Provider</span>
             <div className="p-1.5 sm:p-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600">
@@ -628,12 +642,7 @@ export default function AdminEmailDeliveryPage() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">{getStatusBadge(log.status)}</td>
                       <td className="px-6 py-4 text-xs text-slate-500 whitespace-nowrap">
-                        {new Date(log.sent_at).toLocaleString("en-IN", {
-                          day: "numeric",
-                          month: "short",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                        {formatEmailTimestamp(log)}
                       </td>
                       <td className="px-6 py-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-2">
@@ -927,7 +936,7 @@ export default function AdminEmailDeliveryPage() {
               <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
                 <span className="text-slate-400">Sent Timestamp:</span>
                 <span className="text-slate-700 dark:text-slate-300">
-                  {new Date(selectedLog.sent_at).toLocaleString("en-IN")}
+                  {formatEmailTimestamp(selectedLog)}
                 </span>
               </div>
 

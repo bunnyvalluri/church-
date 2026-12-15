@@ -71,7 +71,7 @@ export default function AdminPortalLayout({ children }: { children: React.ReactN
           />
 
           {/* Main Content Area */}
-          <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1920px] w-full mx-auto bg-slate-100/80 dark:bg-[#080914] transition-colors">
+          <main className="flex-1 p-3 sm:p-6 lg:p-8 pb-28 md:pb-8 max-w-[1920px] w-full mx-auto bg-slate-100/80 dark:bg-[#080914] transition-colors">
             {children}
           </main>
 
@@ -82,7 +82,7 @@ export default function AdminPortalLayout({ children }: { children: React.ReactN
 
       {/* Mobile Ultra-Premium Floating Glassmorphic Bottom Dock for Admin (Strictly mobile view only) */}
       {!isMobileSidebarOpen && (
-        <div className="md:hidden fixed bottom-2.5 inset-x-2.5 z-40 pointer-events-auto select-none">
+        <div className="md:hidden fixed bottom-3 left-3 right-3 z-50 pointer-events-auto select-none">
           <nav className="bg-white/95 dark:bg-[#0c0e1a]/95 backdrop-blur-2xl border border-slate-200/90 dark:border-white/[0.12] rounded-2xl p-1 shadow-[0_10px_30px_-5px_rgba(0,0,0,0.12),0_0_0_1px_rgba(0,0,0,0.04)] dark:shadow-[0_12px_36px_-6px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.06)] flex items-center justify-around gap-1 transition-all duration-200">
             {[
               { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard, color: "text-indigo-600 dark:text-indigo-400" },

@@ -802,6 +802,9 @@ export default function PrayerRequests({ users = [], externalSearchQuery }: Pray
                     onClick={() => {
                       setSelectedPrayer(p);
                       setMobileTab("detail");
+                      if (typeof window !== "undefined" && window.innerWidth < 1024) {
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }
                     }}
                     className={`p-4 rounded-2xl cursor-pointer transition-all relative overflow-hidden group border ${
                       isSelected 

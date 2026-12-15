@@ -595,7 +595,7 @@ export default function AdminSidebar({
                         </div>
 
                         {!isCollapsed && (
-                          <span className="truncate flex-1">{item.name}</span>
+                          <span className="leading-tight line-clamp-2 flex-1" title={item.name}>{item.name}</span>
                         )}
                         {!isCollapsed && item.badge && (
                           <span className="px-1.5 py-0.5 text-[9px] font-bold bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 rounded-md">
@@ -659,7 +659,7 @@ export default function AdminSidebar({
       {/* Desktop Sidebar (Sticky/Fixed) */}
       <aside
         className={`hidden lg:block h-screen sticky top-0 transition-all duration-300 z-30 ${
-          isCollapsed ? "w-20" : "w-64"
+          isCollapsed ? "w-20" : "w-[260px]"
         }`}
       >
         {sidebarContent}

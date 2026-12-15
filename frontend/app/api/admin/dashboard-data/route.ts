@@ -10,37 +10,76 @@ const USER_SELECT = {
   email: true,
   image: true,
   role: true,
-  phone: true,
-  address: true,
   createdAt: true,
-  updatedAt: true,
-  emailVerified: true,
 } as const;
 
+function calcDeltaPercent(current: number, previous: number): number {
+  if (previous === 0) return current > 0 ? 100 : 0;
+  return Math.round(((current - previous) / previous) * 100);
+}
+
 export async function GET(req: Request) {
+  const startTime = Date.now();
   const auth = await requireAdminOrDev(req);
   if (auth instanceof NextResponse) return auth;
 
   try {
+    const now = new Date();
+    const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const fourteenDaysAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
+
+    const startOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+
     const [
+      totalMembers,
+      newMembersThisWeek,
+      newMembersPrevWeek,
+      totalDonationsAgg,
+      donationsThisMonthAgg,
+      donationsPrevMonthAgg,
+      attendanceThisWeekAgg,
+      attendancePrevWeekAgg,
+      activeEventsCount,
       users,
       donations,
       sermons,
       announcements,
       events,
       attendanceRecords,
-      pledges,
-      transactions,
-      accounts,
     ] = await Promise.all([
+      prisma.user.count(),
+      prisma.user.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
+      prisma.user.count({ where: { createdAt: { gte: fourteenDaysAgo, lt: sevenDaysAgo } } }),
+      prisma.donation.aggregate({
+        where: { status: 'COMPLETED' },
+        _sum: { amount: true },
+      }),
+      prisma.donation.aggregate({
+        where: { status: 'COMPLETED', createdAt: { gte: startOfThisMonth } },
+        _sum: { amount: true },
+      }),
+      prisma.donation.aggregate({
+        where: { status: 'COMPLETED', createdAt: { gte: startOfLastMonth, lt: startOfThisMonth } },
+        _sum: { amount: true },
+      }),
+      prisma.attendanceRecord.aggregate({
+        where: { date: { gte: sevenDaysAgo } },
+        _sum: { headcount: true },
+      }),
+      prisma.attendanceRecord.aggregate({
+        where: { date: { gte: fourteenDaysAgo, lt: sevenDaysAgo } },
+        _sum: { headcount: true },
+      }),
+      prisma.event.count({ where: { date: { gte: now } } }),
       prisma.user.findMany({
         orderBy: { createdAt: 'desc' },
-        take: 15,
+        take: 5,
         select: USER_SELECT,
       }),
       prisma.donation.findMany({
         orderBy: { createdAt: 'desc' },
-        take: 15,
+        take: 30,
         select: {
           id: true,
           amount: true,
@@ -55,7 +94,7 @@ export async function GET(req: Request) {
       }),
       prisma.sermon.findMany({
         orderBy: { date: 'desc' },
-        take: 15,
+        take: 5,
         select: {
           id: true,
           title: true,
@@ -68,7 +107,7 @@ export async function GET(req: Request) {
       }),
       prisma.announcement.findMany({
         orderBy: { createdAt: 'desc' },
-        take: 15,
+        take: 5,
         select: {
           id: true,
           title: true,
@@ -79,7 +118,7 @@ export async function GET(req: Request) {
       }),
       prisma.event.findMany({
         orderBy: { date: 'asc' },
-        take: 15,
+        take: 5,
         select: {
           id: true,
           title: true,
@@ -91,7 +130,7 @@ export async function GET(req: Request) {
       }),
       prisma.attendanceRecord.findMany({
         orderBy: { date: 'desc' },
-        take: 15,
+        take: 30,
         select: {
           id: true,
           serviceType: true,
@@ -100,56 +139,46 @@ export async function GET(req: Request) {
           date: true,
         },
       }),
-      prisma.pledge.findMany({
-        orderBy: { createdAt: 'desc' },
-        take: 10,
-        select: {
-          id: true,
-          amount: true,
-          status: true,
-          donorName: true,
-          createdAt: true,
-        },
-      }),
-      prisma.transaction.findMany({
-        orderBy: { date: 'desc' },
-        take: 10,
-        select: {
-          id: true,
-          amount: true,
-          type: true,
-          description: true,
-          date: true,
-        },
-      }),
-      prisma.account.findMany({
-        orderBy: { name: 'asc' },
-        take: 10,
-        select: {
-          id: true,
-          name: true,
-          type: true,
-          balance: true,
-        },
-      }),
     ]);
+
+    const totalDonationAmount = Number(totalDonationsAgg._sum.amount || 0);
+    const donationsThisMonth = Number(donationsThisMonthAgg._sum.amount || 0);
+    const donationsPrevMonth = Number(donationsPrevMonthAgg._sum.amount || 0);
+
+    const attendanceThisWeek = Number(attendanceThisWeekAgg._sum.headcount || 0);
+    const attendancePrevWeek = Number(attendancePrevWeekAgg._sum.headcount || 0);
+
+    const latencyMs = Date.now() - startTime;
 
     return NextResponse.json(
       {
         success: true,
+        health: {
+          status: latencyMs > 2000 ? 'degraded' : 'normal',
+          latencyMs,
+          checkedAt: new Date().toISOString(),
+        },
+        metrics: {
+          totalMembers,
+          newMembersThisWeek,
+          membersDeltaPct: calcDeltaPercent(newMembersThisWeek, newMembersPrevWeek),
+          totalDonations: totalDonationAmount,
+          donationsThisMonth,
+          donationsDeltaPct: calcDeltaPercent(donationsThisMonth, donationsPrevMonth),
+          attendanceThisWeek,
+          attendanceDeltaPct: calcDeltaPercent(attendanceThisWeek, attendancePrevWeek),
+          activeEventsCount,
+        },
         users,
         donations,
         sermons,
         announcements,
         events,
         records: attendanceRecords,
-        pledges,
-        transactions,
-        accounts,
       },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=5, stale-while-revalidate=15',
+          'Cache-Control': 'no-store, max-age=0',
         },
       }
     );

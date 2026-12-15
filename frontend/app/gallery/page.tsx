@@ -2487,7 +2487,7 @@ export default function ChurchGalleryPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[99999] bg-black/98 backdrop-blur-3xl flex flex-col select-none"
+              className="fixed inset-0 z-[99999] bg-black/95 backdrop-blur-3xl flex flex-col select-none"
             >
               {/* Header */}
               <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-3.5 pt-[max(0.75rem,env(safe-area-inset-top))] border-b border-white/10 bg-slate-950/80 backdrop-blur-xl flex-shrink-0">
@@ -2627,7 +2627,7 @@ export default function ChurchGalleryPage() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 data-lightbox-modal="true"
-                className="fixed inset-0 z-[9999] flex flex-col bg-black/98 overflow-hidden overscroll-none select-none"
+                className="fixed inset-0 z-[9999] flex flex-col bg-black/95 overflow-hidden overscroll-none select-none"
             onTouchStart={(e) => {
               touchStartX.current = e.touches[0].clientX;
               touchStartY.current = e.touches[0].clientY;

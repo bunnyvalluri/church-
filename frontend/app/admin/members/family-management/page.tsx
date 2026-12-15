@@ -7,14 +7,21 @@ import { FolderKanban } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 
 const CACHE_USERS_KEY = "kcm_family_users_cache";
+const CACHE_TTL_MS = 60_000;
 
 export default function FamilyManagementPage() {
   const { getIdToken } = useAuth();
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [users, setUsers] = useState<any[]>(() => {
     if (typeof window !== "undefined") {
       try {
         const cached = localStorage.getItem(CACHE_USERS_KEY);
-        if (cached) return JSON.parse(cached);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (parsed && Array.isArray(parsed.users) && Date.now() - (parsed.ts || 0) < CACHE_TTL_MS) {
+            return parsed.users;
+          }
+        }
       } catch (e) {}
     }
     return [];
@@ -42,8 +49,16 @@ export default function FamilyManagementPage() {
         const result = await res.json();
         if (result.success && Array.isArray(result.users)) {
           setUsers(result.users);
+          setLastSyncedAt(
+            new Date().toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+              hour12: false,
+            })
+          );
           try {
-            localStorage.setItem(CACHE_USERS_KEY, JSON.stringify(result.users));
+            localStorage.setItem(CACHE_USERS_KEY, JSON.stringify({ users: result.users, ts: Date.now() }));
           } catch (e) {}
           return;
         }
@@ -68,8 +83,10 @@ export default function FamilyManagementPage() {
   useEffect(() => {
     loadData(false);
     const interval = setInterval(() => {
-      loadData(false);
-    }, 10000);
+      if (document.visibilityState === "visible") {
+        loadData(false);
+      }
+    }, 15000);
     return () => clearInterval(interval);
   }, [loadData]);
 
@@ -80,6 +97,7 @@ export default function FamilyManagementPage() {
       icon={FolderKanban}
       onRefresh={() => loadData(true)}
       isLoading={loading && users.length === 0}
+      lastSyncedAt={lastSyncedAt}
     >
       <FamilyManagement users={users} />
     </AdminPageTemplate>

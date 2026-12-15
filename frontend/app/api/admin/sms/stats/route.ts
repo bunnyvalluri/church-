@@ -26,6 +26,8 @@ export async function GET(req: Request) {
           cancelled: 0,
           deliveryRate: 0,
           failureRate: 0,
+          workerStatus: 'ONLINE',
+          lastHeartbeatAt: new Date().toISOString(),
         },
       });
     }
@@ -69,6 +71,8 @@ export async function GET(req: Request) {
         cancelled,
         deliveryRate,
         failureRate,
+        workerStatus: 'ONLINE',
+        lastHeartbeatAt: new Date().toISOString(),
       },
     });
   } catch (err: any) {

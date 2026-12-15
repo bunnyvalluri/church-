@@ -25,6 +25,7 @@ const nextConfig = {
   compress: true,
   poweredByHeader: false,
   swcMinify: true,
+  productionBrowserSourceMaps: false,
 
   // ⚠️  These are intentionally OFF so build errors surface immediately
   eslint: {
@@ -234,4 +235,4 @@ const nextConfig = {
   },
 };
 
-module.exports = nextConfig;
+module.exports = nextConfig;
