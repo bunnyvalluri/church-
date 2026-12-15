@@ -2065,3 +2065,666 @@ model PastoralReply {
 
   @@index([inquiryId, createdAt])
 }
+
+model BibleStudyGroup {
+  id           String   @id @default(cuid())
+  name         String
+  leader       String
+  meetingDay   String   @map("meeting_day")
+  meetingTime  String   @map("meeting_time")
+  location     String   @default("Main Sanctuary")
+  branch       String   @default("MAIN")
+  membersCount Int      @default(0) @map("members_count")
+  isDeleted    Boolean  @default(false) @map("is_deleted")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@unique([branch, name])
+  @@index([branch, isDeleted])
+  @@index([meetingDay, meetingTime, location])
+  @@map("bible_study_groups")
+}
+
+model CellGroup {
+  id              String              @id @default(cuid())
+  name            String
+  leaderName      String              @map("leader_name")
+  locationAddress String              @map("location_address")
+  branchId        String              @default("MAIN") @map("branch_id")
+  meetingDay      String              @default("Friday") @map("meeting_day")
+  meetingTime     String              @map("meeting_time")
+  avgAttendance   Int                 @default(10) @map("avg_attendance")
+  isActive        Boolean             @default(true) @map("is_active")
+  createdAt       DateTime            @default(now()) @map("created_at")
+  updatedAt       DateTime            @updatedAt @map("updated_at")
+  members         CellGroupMember[]
+  attendanceLogs  CellAttendanceLog[]
+
+  @@unique([branchId, name])
+  @@index([branchId, isActive])
+  @@map("cell_groups")
+}
+
+model CellGroupMember {
+  id          String    @id @default(cuid())
+  cellGroupId String    @map("cell_group_id")
+  cellGroup   CellGroup @relation(fields: [cellGroupId], references: [id], onDelete: Cascade)
+  fullName    String    @map("full_name")
+  phone       String?
+  joinedAt    DateTime  @default(now()) @map("joined_at")
+
+  @@index([cellGroupId])
+  @@map("cell_group_members")
+}
+
+model CellAttendanceLog {
+  id             String    @id @default(cuid())
+  cellGroupId    String    @map("cell_group_id")
+  cellGroup      CellGroup @relation(fields: [cellGroupId], references: [id], onDelete: Cascade)
+  attendanceDate DateTime  @default(now()) @map("attendance_date")
+  believersCount Int       @map("believers_count")
+  notes          String?
+  recordedBy     String    @map("recorded_by")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  @@index([cellGroupId, attendanceDate])
+  @@map("cell_attendance_logs")
+}
+
+enum VolunteerDepartment {
+  USHERING
+  CHOIR
+  SOUND_AV
+  SUNDAY_SCHOOL
+  COMMUNITY_OUTREACH
+}
+
+enum VolunteerStatus {
+  PENDING
+  ACTIVE
+  INACTIVE
+  REJECTED
+}
+
+model VolunteerApplication {
+  id           String                     @id @default(cuid())
+  fullName     String                     @map("full_name")
+  email        String
+  phone        String
+  department   VolunteerDepartment
+  status       VolunteerStatus            @default(PENDING)
+  availability String                     @default("Sunday Morning")
+  skillsNotes  String?                    @map("skills_notes") @db.Text
+  isTestRecord Boolean                    @default(false) @map("is_test_record")
+  branchId     String                     @default("MAIN") @map("branch_id")
+  reviewedById String?                    @map("reviewed_by_id")
+  createdAt    DateTime                   @default(now()) @map("created_at")
+  updatedAt    DateTime                   @updatedAt @map("updated_at")
+  shifts       VolunteerShiftAssignment[]
+
+  @@unique([email, department])
+  @@unique([phone, department])
+  @@index([branchId, status])
+  @@index([department])
+  @@map("volunteer_applications")
+}
+
+model VolunteerShiftAssignment {
+  id          String               @id @default(cuid())
+  volunteerId String               @map("volunteer_id")
+  volunteer   VolunteerApplication @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  serviceDate DateTime             @map("service_date")
+  roleLabel   String               @map("role_label")
+  notes       String?
+  createdAt   DateTime             @default(now()) @map("created_at")
+
+  @@index([volunteerId, serviceDate])
+  @@map("volunteer_shift_assignments")
+}
+
+enum NgoProjectStatus {
+  ACTIVE
+  PLANNED
+  COMPLETED
+  PAUSED
+}
+
+enum NgoMediaType {
+  IMAGE
+  VIDEO
+}
+
+enum NgoVolunteerStatus {
+  PENDING
+  APPROVED
+  DEPLOYED
+  REJECTED
+}
+
+model NgoFieldMedia {
+  id           String       @id @default(cuid())
+  projectId    String       @map("project_id")
+  mediaType    NgoMediaType @default(IMAGE) @map("media_type")
+  r2Key        String       @map("r2_key")
+  publicUrl    String       @map("public_url")
+  caption      String?
+  locationTag  String?      @map("location_tag")
+  capturedAt   DateTime     @default(now()) @map("captured_at")
+  uploadedById String       @map("uploaded_by_id")
+  createdAt    DateTime     @default(now()) @map("created_at")
+
+  @@index([projectId, capturedAt])
+  @@map("ngo_field_media")
+}
+
+model NgoVolunteerRequest {
+  id           String             @id @default(cuid())
+  projectId    String?            @map("project_id")
+  fullName     String             @map("full_name")
+  phone        String
+  email        String
+  skills       String?
+  availability String             @default("Weekends")
+  status       NgoVolunteerStatus @default(PENDING)
+  createdAt    DateTime           @default(now()) @map("created_at")
+  updatedAt    DateTime           @updatedAt @map("updated_at")
+
+  @@index([projectId, status])
+  @@map("ngo_volunteer_requests")
+}
+
+enum AttendanceBranch {
+  MAIN_BRANCH
+  SUBHASH_NAGAR
+  MEDCHAL
+  ALL_CAMPUSES
+}
+
+enum AttendanceServiceType {
+  SUNDAY_FIRST_SERVICE
+  SUNDAY_SECOND_SERVICE
+  FRIDAY_FASTING_PRAYER
+  YOUTH_FELLOWSHIP
+  SPECIAL_REVIVAL
+}
+
+model WorshipAttendanceLog {
+  id                String                @id @default(cuid())
+  serviceDate       DateTime              @map("service_date")
+  branch            AttendanceBranch      @default(MAIN_BRANCH)
+  serviceType       AttendanceServiceType @default(SUNDAY_FIRST_SERVICE) @map("service_type")
+  adultsCount       Int                   @default(0) @map("adults_count")
+  youthCount        Int                   @default(0) @map("youth_count")
+  childrenCount     Int                   @default(0) @map("children_count")
+  firstTimeVisitors Int                   @default(0) @map("first_time_visitors")
+  totalHeadcount    Int                   @default(0) @map("total_headcount")
+  usherLeaderName   String                @map("usher_leader_name")
+  notes             String?               @db.Text
+  recordedById      String                @map("recorded_by_id")
+  createdAt         DateTime              @default(now()) @map("created_at")
+  updatedAt         DateTime              @updatedAt @map("updated_at")
+
+  @@unique([serviceDate, branch, serviceType])
+  @@index([branch, serviceDate])
+  @@map("worship_attendance_logs")
+}
+
+enum MemberGender {
+  MALE
+  FEMALE
+}
+
+enum MemberAgeGroup {
+  CHILDREN_0_12
+  YOUTH_13_24
+  YOUNG_ADULTS_25_39
+  MIDDLE_AGED_40_59
+  SENIORS_60_PLUS
+}
+
+enum BaptismStatus {
+  BAPTIZED
+  PREPARING
+  NOT_BAPTIZED
+}
+
+enum MembershipStatus {
+  ACTIVE
+  NEW_CONVERT
+  VISITOR
+  INACTIVE
+}
+
+model FamilyHousehold {
+  id               String           @id @default(cuid())
+  familyCode       String           @unique @map("family_code")
+  headOfFamilyName String           @map("head_of_family_name")
+  locality         String
+  address          String?
+  branch           AttendanceBranch @default(MAIN_BRANCH)
+  memberCount      Int              @default(1) @map("member_count")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+  members          ChurchMember[]
+
+  @@index([locality, branch])
+  @@map("family_households")
+}
+
+model ChurchMember {
+  id               String           @id @default(cuid())
+  fullName         String           @map("full_name")
+  gender           MemberGender     @default(MALE)
+  dateOfBirth      DateTime?        @map("date_of_birth")
+  ageGroup         MemberAgeGroup   @default(YOUNG_ADULTS_25_39) @map("age_group")
+  phone            String
+  email            String?
+  locality         String
+  branch           AttendanceBranch @default(MAIN_BRANCH)
+  familyId         String?          @map("family_id")
+  family           FamilyHousehold? @relation(fields: [familyId], references: [id], onDelete: SetNull)
+  baptismStatus    BaptismStatus    @default(NOT_BAPTIZED) @map("baptism_status")
+  baptismDate      DateTime?        @map("baptism_date")
+  baptizedBy       String?          @map("baptized_by")
+  membershipStatus MembershipStatus @default(ACTIVE) @map("membership_status")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  @@index([branch, baptismStatus])
+  @@index([locality])
+  @@map("church_members")
+}
+
+enum FinancialEntryType {
+  TITHE_OFFERING
+  PROJECT_DONATION
+  MINISTRY_EXPENSE
+  NGO_DISBURSEMENT
+  UTILITY_OPERATIONS
+}
+
+enum FinancialDirection {
+  CREDIT
+  DEBIT
+}
+
+enum FinancialFundCategory {
+  GENERAL_TITHES
+  BUILDING_FUND
+  NGO_OUTREACH
+  MISSIONS_EVANGELISM
+  YOUTH_SUNDAY_SCHOOL
+  ADMIN_UTILITIES
+}
+
+enum FinancialPaymentMethod {
+  UPI
+  RAZORPAY
+  BANK_TRANSFER
+  CASH
+  CHEQUE
+}
+
+model FinancialLedgerEntry {
+  id              String                 @id @default(cuid())
+  transactionDate DateTime               @default(now()) @map("transaction_date")
+  entryType       FinancialEntryType     @map("entry_type")
+  direction       FinancialDirection
+  fundCategory    FinancialFundCategory  @map("fund_category")
+  amountInr       Int                    @map("amount_inr")
+  paymentMethod   FinancialPaymentMethod @default(UPI) @map("payment_method")
+  upiRefOrTxId    String?                @unique @map("upi_ref_or_tx_id")
+  partyName       String                 @map("party_name")
+  panNumber       String?                @map("pan_number")
+  is80GEligible   Boolean                @default(false) @map("is_80g_eligible")
+  receiptNumber   String?                @unique @map("receipt_number")
+  notes           String?                @db.Text
+  recordedById    String                 @map("recorded_by_id")
+  createdAt       DateTime               @default(now()) @map("created_at")
+  updatedAt       DateTime               @updatedAt @map("updated_at")
+
+  @@index([transactionDate, direction])
+  @@index([fundCategory])
+  @@map("financial_ledger_entries")
+}
+
+enum CohortStatus {
+  ON_TRACK
+  COMPLETED
+  NEEDS_FOLLOWUP
+}
+
+model ChurchGrowthMetric {
+  id                String   @id @default(cuid())
+  periodLabel       String   @map("period_label")
+  year              Int
+  quarterOrMonth    String   @map("quarter_or_month")
+  campusOrZone      String   @map("campus_or_zone")
+  totalCongregation Int      @default(0) @map("total_congregation")
+  newBelieversAdded Int      @default(0) @map("new_believers_added")
+  baptismsCompleted Int      @default(0) @map("baptisms_completed")
+  activeHomeCells   Int      @default(0) @map("active_home_cells")
+  retentionRatePct  Float    @default(0) @map("retention_rate_pct")
+  notes             String?  @db.Text
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@unique([year, quarterOrMonth, campusOrZone])
+  @@index([campusOrZone, year])
+  @@map("church_growth_metrics")
+}
+
+model DiscipleshipCohort {
+  id                     String       @id @default(cuid())
+  cohortName             String       @map("cohort_name")
+  campusOrZone           String       @map("campus_or_zone")
+  enrolledCount          Int          @default(0) @map("enrolled_count")
+  completedOrActiveCount Int          @default(0) @map("completed_or_active_count")
+  retentionPct           Float        @default(0) @map("retention_pct")
+  mentorName             String       @map("mentor_name")
+  status                 CohortStatus @default(ON_TRACK)
+  startDate              DateTime     @default(now()) @map("start_date")
+  createdAt              DateTime     @default(now()) @map("created_at")
+  updatedAt              DateTime     @updatedAt @map("updated_at")
+
+  @@index([campusOrZone, status])
+  @@map("discipleship_cohorts")
+}
+
+enum PastoralEventCategory {
+  SUNDAY_SERVICE
+  MIDWEEK_MEETING
+  PASTORAL_COUNSELING
+  CHURCH_EVENT
+  CELL_VISITATION
+}
+
+enum PastoralEventLocation {
+  MAIN_BRANCH
+  SUBHASH_NAGAR
+  MEDCHAL
+  PASTOR_OFFICE
+  ONLINE_CALL
+  HOME_VISIT
+}
+
+enum PastoralEventStatus {
+  CONFIRMED
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+model PastoralScheduleEvent {
+  id                String                @id @default(cuid())
+  title             String
+  category          PastoralEventCategory @default(SUNDAY_SERVICE)
+  branchOrLocation  PastoralEventLocation @default(MAIN_BRANCH) @map("branch_or_location")
+  startAt           DateTime              @map("start_at")
+  endAt             DateTime              @map("end_at")
+  isRecurringWeekly Boolean               @default(false) @map("is_recurring_weekly")
+  attendeeName      String?               @map("attendee_name")
+  attendeePhone     String?               @map("attendee_phone")
+  pastorNotes       String?               @map("pastor_notes") @db.Text
+  status            PastoralEventStatus   @default(CONFIRMED)
+  createdById       String                @map("created_by_id")
+  createdAt         DateTime              @default(now()) @map("created_at")
+  updatedAt         DateTime              @updatedAt @map("updated_at")
+
+  @@index([startAt, endAt])
+  @@index([branchOrLocation, status])
+  @@map("pastoral_schedule_events")
+}
+
+enum PhotoAlbumCategory {
+  SUNDAY_WORSHIP
+  YOUTH_VBS
+  BAPTISM_SERVICE
+  NGO_OUTREACH
+  SPECIAL_CONVENTION
+}
+
+model PhotoAlbum {
+  id         String             @id @default(cuid())
+  title      String
+  category   PhotoAlbumCategory @default(SUNDAY_WORSHIP)
+  eventDate  DateTime           @default(now()) @map("event_date")
+  branch     AttendanceBranch   @default(MAIN_BRANCH)
+  coverR2Url String?            @map("cover_r2_url")
+  photoCount Int                @default(0) @map("photo_count")
+  isPublic   Boolean            @default(true) @map("is_public")
+  createdAt  DateTime           @default(now()) @map("created_at")
+  updatedAt  DateTime           @updatedAt @map("updated_at")
+  photos     GalleryPhoto[]
+
+  @@index([category, eventDate])
+  @@map("photo_albums")
+}
+
+model GalleryPhoto {
+  id            String     @id @default(cuid())
+  albumId       String     @map("album_id")
+  album         PhotoAlbum @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  caption       String?
+  r2ObjectKey   String     @unique @map("r2_object_key")
+  publicR2Url   String     @map("public_r2_url")
+  width         Int        @default(1920)
+  height        Int        @default(1080)
+  fileSizeBytes Int        @default(0) @map("file_size_bytes")
+  uploadedById  String     @map("uploaded_by_id")
+  createdAt     DateTime   @default(now()) @map("created_at")
+
+  @@index([albumId, createdAt])
+  @@map("gallery_photos")
+}
+
+enum VideoArchiveCategory {
+  SUNDAY_LIVE_STREAM
+  SERMON_HIGHLIGHT
+  TESTIMONY_DOCUMENTARY
+  YOUTH_WORSHIP
+  CONFERENCE_BROADCAST
+}
+
+enum VideoSourceType {
+  CLOUDFLARE_R2
+  YOUTUBE
+}
+
+model VideoArchiveItem {
+  id             String               @id @default(cuid())
+  title          String
+  category       VideoArchiveCategory @default(SUNDAY_LIVE_STREAM)
+  sourceType     VideoSourceType      @default(YOUTUBE) @map("source_type")
+  playbackUrl    String               @map("playback_url")
+  youtubeVideoId String?              @unique @map("youtube_video_id")
+  r2ObjectKey    String?              @unique @map("r2_object_key")
+  thumbnailR2Url String               @map("thumbnail_r2_url")
+  speakerName    String               @default("Pastor Kristhuraju") @map("speaker_name")
+  durationLabel  String?              @map("duration_label")
+  recordedDate   DateTime             @default(now()) @map("recorded_date")
+  branch         AttendanceBranch     @default(MAIN_BRANCH)
+  isPublic       Boolean              @default(true) @map("is_public")
+  uploadedById   String               @map("uploaded_by_id")
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
+
+  @@index([category, recordedDate])
+  @@map("video_archive_items")
+}
+
+enum DocumentCategory {
+  BIBLE_STUDY_GUIDE
+  CERTIFICATE_TEMPLATE
+  ADMIN_POLICY
+  SERMON_OUTLINE
+  YOUTH_SUNDAY_SCHOOL
+  NGO_REPORT_DOC
+}
+
+enum DocumentFileFormat {
+  PDF
+  DOCX
+  XLSX
+  PPTX
+}
+
+enum DocumentLanguage {
+  EN
+  TE
+  HI
+  MULTI
+}
+
+enum DocumentAccessLevel {
+  PUBLIC_CONGREGATION
+  CELL_LEADERS_ONLY
+  PASTOR_ADMIN_ONLY
+}
+
+model ChurchDocument {
+  id            String              @id @default(cuid())
+  title         String
+  category      DocumentCategory    @default(BIBLE_STUDY_GUIDE)
+  fileFormat    DocumentFileFormat  @default(PDF) @map("file_format")
+  mimeType      String              @map("mime_type")
+  fileSizeBytes Int                 @default(0) @map("file_size_bytes")
+  languageCode  DocumentLanguage    @default(EN) @map("language_code")
+  r2ObjectKey   String              @unique @map("r2_object_key")
+  publicR2Url   String              @map("public_r2_url")
+  accessLevel   DocumentAccessLevel @default(PUBLIC_CONGREGATION) @map("access_level")
+  versionLabel  String              @default("v1.0") @map("version_label")
+  downloadCount Int                 @default(0) @map("download_count")
+  uploadedById  String              @map("uploaded_by_id")
+  createdAt     DateTime            @default(now()) @map("created_at")
+  updatedAt     DateTime            @updatedAt @map("updated_at")
+
+  @@unique([title, versionLabel, languageCode])
+  @@index([category, accessLevel])
+  @@map("church_documents")
+}
+
+model PastorProfile {
+  id                String   @id @default(cuid())
+  userId            String   @unique @map("user_id")
+  fullName          String   @default("Kurra Kristhu Raju") @map("full_name")
+  designation       String   @default("Bishop")
+  roleBadge         String   @default("Verified Senior Minister") @map("role_badge")
+  email             String   @unique @default("kingofchristministries23@gmail.com")
+  phone             String   @default("+91 97040 90069")
+  sanctuaryLocation String   @default("Jeedimetla Sanctuary, Hyderabad") @map("sanctuary_location")
+  biography         String   @default("Bishop Kurra Kristhu Raju is the founder and Senior Pastor of Kingdom of Christ Ministries. With over 25 years of faithful ministry, he has led thousands to faith in Jesus Christ, built active branch churches in Hyderabad, and established extensive social outreach programs for those in need.") @db.Text
+  avatarR2Key       String?  @map("avatar_r2_key")
+  avatarR2Url       String?  @map("avatar_r2_url")
+  leadershipSummary String   @default("Authorized for sacerdotal duties, marriages, baptisms, church management, financial approvals, and pastoral council leadership.") @map("leadership_summary") @db.Text
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@map("pastor_profiles")
+}
+
+model PastorPreference {
+  id                 String   @id @default(cuid())
+  userId             String   @unique @map("user_id")
+  twoFactorEnabled   Boolean  @default(true) @map("two_factor_enabled")
+  emailDigestEnabled Boolean  @default(true) @map("email_digest_enabled")
+  digestFrequency    String   @default("DAILY") @map("digest_frequency")
+  defaultLanguage    String   @default("EN") @map("default_language")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  @@map("pastor_preferences")
+}
+
+model PortalChurchSettings {
+  id                    String   @id @default("kcm-primary")
+  churchName            String   @default("Kingdom of Christ Ministries") @map("church_name")
+  mainSanctuaryAddress  String   @default("Jeedimetla Sanctuary, Hyderabad, Telangana") @map("main_sanctuary_address")
+  branchCampusesJson    String   @default("Main Branch (Jeedimetla): Sun 9:00 AM | Subhash Nagar: Sun 10:30 AM | Medchal: Sun 11:00 AM") @map("branch_campuses_json") @db.Text
+  officialEmail         String   @default("kingofchristministries23@gmail.com") @map("official_email")
+  officialPhone         String   @default("+91 97040 90069") @map("official_phone")
+  whatsappHelpline      String   @default("+91 97040 90069") @map("whatsapp_helpline")
+  upiMerchantId         String?  @map("upi_merchant_id")
+  razorpayEnabled       Boolean  @default(true) @map("razorpay_enabled")
+  section80GRegNumber   String?  @map("section_80g_reg_number")
+  receiptPrefix         String   @default("KCM-80G") @map("receipt_prefix")
+  autoApprovePrayers    Boolean  @default(false) @map("auto_approve_prayers")
+  maintenanceMode       Boolean  @default(false) @map("maintenance_mode")
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  @@map("portal_church_settings")
+}
+
+model PastorSecurityPolicy {
+  id                        String   @id @default(cuid())
+  userId                    String   @unique @map("user_id")
+  twoFactorEnabled          Boolean  @default(true) @map("two_factor_enabled")
+  twoFactorChannel          String   @default("EMAIL_OTP") @map("two_factor_channel")
+  autoSessionTimeoutEnabled Boolean  @default(true) @map("auto_session_timeout_enabled")
+  timeoutMinutes            Int      @default(30) @map("timeout_minutes")
+  auditLoggingEnabled       Boolean  @default(true) @map("audit_logging_enabled")
+  passwordUpdatedAt         DateTime @default(now()) @map("password_updated_at")
+  createdAt                 DateTime @default(now()) @map("created_at")
+  updatedAt                 DateTime @updatedAt @map("updated_at")
+
+  @@map("pastor_security_policies")
+}
+
+enum PastoralAlertType {
+  URGENT_PRAYER
+  HIGH_VALUE_DONATION
+  SERVICE_REMINDER
+  TEST_ALERT
+}
+
+enum AlertChannel {
+  WHATSAPP
+  SMS
+  EMAIL
+  IN_APP
+}
+
+enum AlertDeliveryStatus {
+  DELIVERED
+  QUEUED
+  FAILED
+}
+
+model PastorNotificationPreference {
+  id                             String   @id @default(cuid())
+  userId                         String   @unique @map("user_id")
+  urgentPrayerAlertsEnabled      Boolean  @default(true) @map("urgent_prayer_alerts_enabled")
+  donationTitheAlertsEnabled     Boolean  @default(true) @map("donation_tithe_alerts_enabled")
+  eventServiceRemindersEnabled   Boolean  @default(true) @map("event_service_reminders_enabled")
+  highValueDonationThresholdInr  Int      @default(5000) @map("high_value_donation_threshold_inr")
+  reminderLeadHours              Int      @default(24) @map("reminder_lead_hours")
+  whatsappEnabled                Boolean  @default(true) @map("whatsapp_enabled")
+  smsEnabled                     Boolean  @default(true) @map("sms_enabled")
+  emailEnabled                   Boolean  @default(true) @map("email_enabled")
+  inAppBellEnabled               Boolean  @default(true) @map("in_app_bell_enabled")
+  targetPhone                    String   @default("+91 97040 90069") @map("target_phone")
+  targetEmail                    String   @default("kingofchristministries23@gmail.com") @map("target_email")
+  quietHoursStart                String?  @default("22:30") @map("quiet_hours_start")
+  quietHoursEnd                  String?  @default("06:00") @map("quiet_hours_end")
+  urgentBypassQuietHours         Boolean  @default(true) @map("urgent_bypass_quiet_hours")
+  createdAt                      DateTime @default(now()) @map("created_at")
+  updatedAt                      DateTime @updatedAt @map("updated_at")
+
+  @@map("pastor_notification_preferences")
+}
+
+model PastoralAlertLog {
+  id             String              @id @default(cuid())
+  userId         String              @map("user_id")
+  alertType      PastoralAlertType   @map("alert_type")
+  channel        AlertChannel
+  title          String
+  message        String
+  deliveryStatus AlertDeliveryStatus @default(DELIVERED) @map("delivery_status")
+  isRead         Boolean             @default(false) @map("is_read")
+  createdAt      DateTime            @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@map("pastoral_alert_logs")
+}

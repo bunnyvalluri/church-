@@ -1,763 +1,798 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
-import { createPortal } from "react-dom";
-import PastorPageHeader from "@/components/pastor/layout/PastorPageHeader";
-import { useLanguage } from "@/components/providers/LanguageProvider";
-import { getPastorTranslation } from "@/lib/pastorTranslations";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  UserCheck,
   Users,
-  Search,
+  UserCheck,
+  Sparkles,
+  RefreshCw,
   Plus,
-  Trash2,
+  Search,
+  Phone,
+  Mail,
+  MessageCircle,
   CheckCircle2,
   XCircle,
-  Mail,
-  Phone,
-  Calendar,
-  Filter,
-  Loader2,
-  Sparkles,
+  Trash2,
   X,
-  Check,
+  Loader2,
   AlertCircle,
-  RefreshCw,
-  Music,
-  Tv,
-  BookOpen,
-  HeartHandshake,
-  Shield,
-  Layers,
+  Calendar,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 
-interface VolunteerItem {
+type Department =
+  | "USHERING"
+  | "CHOIR"
+  | "SOUND_AV"
+  | "SUNDAY_SCHOOL"
+  | "COMMUNITY_OUTREACH";
+
+type VolunteerStatus = "PENDING" | "ACTIVE" | "INACTIVE" | "REJECTED";
+
+interface VolunteerShift {
   id: string;
-  name: string;
-  email: string;
-  phone: string | null;
-  ministry: string;
-  status: "Pending" | "Approved" | "Active" | "Rejected";
-  appliedAt: string;
-  createdAt?: string;
+  serviceDate: string;
+  roleLabel: string;
+  notes?: string | null;
 }
 
-const MINISTRY_OPTIONS = [
-  "Choir & Worship",
-  "Ushering & Hospitality",
-  "Media, Sound & AV",
-  "Sunday School & Children",
-  "Community Outreach & Missions",
-  "Men's Ministry",
-  "Women's Ministry",
-  "Youth Ministry",
-  "Prayer Intercession",
-];
+interface VolunteerApplication {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  department: Department;
+  status: VolunteerStatus;
+  availability: string;
+  skillsNotes?: string | null;
+  isTestRecord: boolean;
+  updatedAt: string;
+  shifts?: VolunteerShift[];
+}
 
-const MINISTRY_ICON = (ministry: string) => {
-  const m = (ministry || "").toLowerCase();
-  if (m.includes("choir") || m.includes("worship")) return <Music className="w-3.5 h-3.5 text-violet-500 shrink-0" />;
-  if (m.includes("media") || m.includes("sound") || m.includes("av")) return <Tv className="w-3.5 h-3.5 text-sky-500 shrink-0" />;
-  if (m.includes("sunday") || m.includes("children")) return <BookOpen className="w-3.5 h-3.5 text-amber-500 shrink-0" />;
-  if (m.includes("outreach") || m.includes("missions")) return <HeartHandshake className="w-3.5 h-3.5 text-emerald-500 shrink-0" />;
-  if (m.includes("usher")) return <Shield className="w-3.5 h-3.5 text-indigo-500 shrink-0" />;
-  return <Users className="w-3.5 h-3.5 text-blue-500 shrink-0" />;
+interface KpiCounts {
+  totalApplications: number;
+  activeServing: number;
+  pendingReview: number;
+}
+
+const DEPARTMENT_LABELS: Record<Department, string> = {
+  USHERING: "Ushering",
+  CHOIR: "Choir",
+  SOUND_AV: "Sound & AV",
+  SUNDAY_SCHOOL: "Sunday School",
+  COMMUNITY_OUTREACH: "Community Outreach",
+};
+
+const STATUS_LABELS: Record<VolunteerStatus, string> = {
+  PENDING: "Pending Review",
+  ACTIVE: "Active Serving",
+  INACTIVE: "Inactive",
+  REJECTED: "Rejected",
 };
 
 export default function PastorVolunteersPage() {
-  const { language } = useLanguage();
-  const t = getPastorTranslation(language);
-
-  const [volunteers, setVolunteers] = useState<VolunteerItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedMinistry, setSelectedMinistry] = useState("ALL");
-  const [selectedStatus, setSelectedStatus] = useState("ALL");
-  const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
-
-  // Modal State
-  const [mounted, setMounted] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [newVolunteer, setNewVolunteer] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    ministry: "Choir & Worship",
-    status: "Pending" as "Pending" | "Approved" | "Active",
+  const [volunteers, setVolunteers] = useState<VolunteerApplication[]>([]);
+  const [kpis, setKpis] = useState<KpiCounts>({
+    totalApplications: 0,
+    activeServing: 0,
+    pendingReview: 0,
   });
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
+  // Filters
+  const [searchQuery, setSearchQuery] = useState("");
+  const [departmentFilter, setDepartmentFilter] = useState<string>("ALL");
+  const [statusFilter, setStatusFilter] = useState<string>("ALL");
+
+  // Modals & Drawer
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [selectedVolunteer, setSelectedVolunteer] = useState<VolunteerApplication | null>(null);
+  const [confirmAction, setConfirmAction] = useState<{
+    type: "DELETE_ONE" | "PURGE_TEST";
+    target?: VolunteerApplication;
+  } | null>(null);
+  const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
+
+  // Add/Edit form state
+  const [formFullName, setFormFullName] = useState("");
+  const [formEmail, setFormEmail] = useState("");
+  const [formPhone, setFormPhone] = useState("");
+  const [formDepartment, setFormDepartment] = useState<Department>("USHERING");
+  const [formStatus, setFormStatus] = useState<VolunteerStatus>("PENDING");
+  const [formAvailability, setFormAvailability] = useState("Sunday Morning");
+  const [formSkillsNotes, setFormSkillsNotes] = useState("");
+  const [formIsTest, setFormIsTest] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [purging, setPurging] = useState(false);
+
+  const abortRef = useRef<AbortController | null>(null);
+
+  const showToast = useCallback((message: string, type: "success" | "error" = "success") => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // Lock body scroll and close on Escape key when Register Volunteer modal is open
-  useEffect(() => {
-    if (isModalOpen) {
-      const originalOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape") setIsModalOpen(false);
-      };
-      window.addEventListener("keydown", handleKeyDown);
-      return () => {
-        document.body.style.overflow = originalOverflow;
-        window.removeEventListener("keydown", handleKeyDown);
-      };
-    }
-  }, [isModalOpen]);
+  const fetchVolunteers = useCallback(async (isManual = false) => {
+    if (abortRef.current) abortRef.current.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
 
-  const showToast = (msg: string, type: "success" | "error" = "success") => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 4000);
-  };
-
-  // Fetch real volunteers from API
-  const fetchVolunteers = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    else setIsRefreshing(true);
+    if (isManual) setRefreshing(true);
 
     try {
-      const res = await fetch("/api/pastor/volunteers", { cache: "no-store" });
+      const res = await fetch("/api/pastor/volunteers", {
+        cache: "no-store",
+        signal: controller.signal,
+      });
+      if (!res.ok) return;
       const data = await res.json();
-      if (res.ok && data.success) {
+      if (data?.success) {
         setVolunteers(data.volunteers || []);
+        if (data.kpis) setKpis(data.kpis);
       }
-    } catch (err) {
-      console.error("Failed to load volunteers:", err);
+    } catch (err: any) {
+      if (err?.name !== "AbortError") {
+        // Silent background polling error
+      }
     } finally {
       setLoading(false);
-      setIsRefreshing(false);
+      setRefreshing(false);
     }
   }, []);
 
   useEffect(() => {
     fetchVolunteers();
+
+    const intervalId = setInterval(() => {
+      if (document.visibilityState === "visible") fetchVolunteers();
+    }, 10_000);
+
+    const handleFocus = () => fetchVolunteers();
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") fetchVolunteers();
+    };
+
+    window.addEventListener("focus", handleFocus);
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      clearInterval(intervalId);
+      abortRef.current?.abort();
+      window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, [fetchVolunteers]);
 
-  // Handle Approve / Status Change
-  const handleUpdateStatus = async (id: string, newStatus: "Approved" | "Rejected" | "Pending" | "Active") => {
-    try {
-      const res = await fetch("/api/pastor/volunteers", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, status: newStatus }),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setVolunteers((prev) =>
-          prev.map((v) => (v.id === id ? { ...v, status: newStatus } : v))
-        );
-        showToast(
-          newStatus === "Approved"
-            ? (t.volunteerApprovedSuccess || "Volunteer approved successfully!")
-            : `Volunteer status updated to ${newStatus}`,
-          "success"
-        );
-      } else {
-        throw new Error(data.error || "Failed to update volunteer");
-      }
-    } catch (err: any) {
-      showToast(err.message || "Failed to update status", "error");
-    }
-  };
+  // Instant <16ms client-side filtering
+  const filteredVolunteers = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return volunteers.filter((v) => {
+      if (departmentFilter !== "ALL" && v.department !== departmentFilter) return false;
+      if (statusFilter !== "ALL" && v.status !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        v.fullName.toLowerCase().includes(q) ||
+        v.email.toLowerCase().includes(q) ||
+        v.phone.toLowerCase().includes(q)
+      );
+    });
+  }, [volunteers, searchQuery, departmentFilter, statusFilter]);
 
-  // Handle Delete Volunteer
-  const handleDeleteVolunteer = async (id: string) => {
-    if (!confirm("Are you sure you want to remove this volunteer?")) return;
-    try {
-      const res = await fetch(`/api/pastor/volunteers?id=${id}`, {
-        method: "DELETE",
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setVolunteers((prev) => prev.filter((v) => v.id !== id));
-        showToast(t.volunteerDeletedSuccess || "Volunteer removed successfully", "success");
-      } else {
-        throw new Error(data.error || "Failed to delete");
-      }
-    } catch (err: any) {
-      showToast(err.message || "Failed to delete volunteer", "error");
-    }
-  };
-
-  // Handle Purge Fake/Test Records
-  const handlePurgeFake = async () => {
-    if (!confirm("Are you sure you want to remove all test and fake volunteer records?")) return;
-    try {
-      setLoading(true);
-      const res = await fetch("/api/pastor/volunteers?cleanAllFake=true", { method: "DELETE" });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        showToast(data.message || "Fake volunteer records removed successfully!", "success");
-        fetchVolunteers();
-      } else {
-        showToast(data.error || "Failed to remove test records", "error");
-      }
-    } catch (err) {
-      showToast("Error purging test records", "error");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Handle Create Volunteer
   const handleCreateVolunteer = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newVolunteer.name.trim() || !newVolunteer.ministry) return;
+    setFormError(null);
+    setSubmitting(true);
 
-    setIsSubmitting(true);
     try {
       const res = await fetch("/api/pastor/volunteers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: newVolunteer.name.trim(),
-          email: newVolunteer.email.trim(),
-          phone: newVolunteer.phone.trim() || null,
-          ministry: newVolunteer.ministry,
-          status: newVolunteer.status,
-          appliedAt: new Date().toISOString().slice(0, 10),
+          fullName: formFullName,
+          email: formEmail,
+          phone: formPhone,
+          department: formDepartment,
+          status: formStatus,
+          availability: formAvailability,
+          skillsNotes: formSkillsNotes,
+          isTestRecord: formIsTest,
         }),
       });
-
       const data = await res.json();
-      if (res.ok && data.success) {
-        setVolunteers((prev) => [data.volunteer, ...prev]);
-        showToast(t.volunteerRegisteredSuccess || "Volunteer registered successfully!", "success");
-        setIsModalOpen(false);
-        setNewVolunteer({
-          name: "",
-          email: "",
-          phone: "",
-          ministry: "Choir & Worship",
-          status: "Pending",
-        });
-      } else {
-        throw new Error(data.error || "Failed to register volunteer");
+      if (!res.ok || !data?.success) {
+        setFormError(data?.error || "Failed to add volunteer.");
+        return;
       }
-    } catch (err: any) {
-      showToast(err.message || "Error registering volunteer", "error");
+
+      setShowAddModal(false);
+      setFormFullName("");
+      setFormEmail("");
+      setFormPhone("");
+      setFormSkillsNotes("");
+      setFormIsTest(false);
+      showToast("Volunteer added successfully.");
+      await fetchVolunteers();
+    } catch {
+      setFormError("Network error while adding volunteer.");
     } finally {
-      setIsSubmitting(false);
+      setSubmitting(false);
     }
   };
 
-  // Filtered Volunteers
-  const filteredVolunteers = volunteers.filter((v) => {
-    const q = searchQuery.toLowerCase().trim();
-    const matchesSearch =
-      !q ||
-      v.name.toLowerCase().includes(q) ||
-      (v.email || "").toLowerCase().includes(q) ||
-      (v.phone || "").toLowerCase().includes(q) ||
-      v.ministry.toLowerCase().includes(q);
+  const handleStatusChange = async (v: VolunteerApplication, nextStatus: VolunteerStatus) => {
+    try {
+      const res = await fetch(`/api/pastor/volunteers/${v.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nextStatus, updatedAt: v.updatedAt }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        showToast(data?.error || "Failed to update status", "error");
+        return;
+      }
+      showToast(`Updated ${v.fullName} to ${STATUS_LABELS[nextStatus]}.`);
+      await fetchVolunteers();
+    } catch {
+      showToast("Network error updating status", "error");
+    }
+  };
 
-    const matchesMinistry = selectedMinistry === "ALL" || v.ministry === selectedMinistry;
-    const matchesStatus = selectedStatus === "ALL" || v.status.toUpperCase() === selectedStatus.toUpperCase();
+  const handleConfirmAction = async () => {
+    if (!confirmAction) return;
+    setPurging(true);
 
-    return matchesSearch && matchesMinistry && matchesStatus;
-  });
-
-  const activeCount = volunteers.filter((v) => v.status === "Approved" || v.status === "Active").length;
-  const pendingCount = volunteers.filter((v) => v.status === "Pending").length;
+    try {
+      if (confirmAction.type === "PURGE_TEST") {
+        const res = await fetch("/api/pastor/volunteers/test-records", {
+          method: "DELETE",
+        });
+        const data = await res.json();
+        if (res.ok && data?.success) {
+          showToast(`Cleared ${data.deletedCount ?? 0} test record(s).`);
+          await fetchVolunteers();
+        } else {
+          showToast(data?.error || "Failed to clear test records.", "error");
+        }
+      } else if (confirmAction.type === "DELETE_ONE" && confirmAction.target) {
+        const res = await fetch(`/api/pastor/volunteers/${confirmAction.target.id}`, {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ updatedAt: confirmAction.target.updatedAt }),
+        });
+        const data = await res.json();
+        if (res.ok && data?.success) {
+          showToast(`Removed ${confirmAction.target.fullName}.`);
+          if (selectedVolunteer?.id === confirmAction.target.id) {
+            setSelectedVolunteer(null);
+          }
+          await fetchVolunteers();
+        } else {
+          showToast(data?.error || "Failed to delete volunteer.", "error");
+        }
+      }
+    } catch {
+      showToast("Network error.", "error");
+    } finally {
+      setPurging(false);
+      setConfirmAction(null);
+    }
+  };
 
   return (
-    <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-200">
-      {/* Toast Alert */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            initial={{ opacity: 0, y: -20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-2xl shadow-xl border flex items-center gap-2.5 max-w-sm text-xs font-semibold backdrop-blur-md ${
-              toast.type === "success"
-                ? "bg-emerald-500/90 text-white border-emerald-400"
-                : "bg-rose-500/90 text-white border-rose-400"
-            }`}
-          >
-            {toast.type === "success" ? <Check className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
-            <span className="flex-1">{toast.msg}</span>
-            <button onClick={() => setToast(null)} className="opacity-70 hover:opacity-100">
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Page Header */}
-      <PastorPageHeader
-        title={t.volunteersTitle || "Ministry Volunteer Roster & Applications"}
-        subtitle={t.volunteersSubtitle || "Manage volunteer signups for Ushering, Choir, Sound & AV, Sunday School, and Community Outreach"}
-        badge={`${activeCount} ${t.activeBadge || "Active"}`}
-        primaryActionLabel={t.addVolunteerBtn || "Add Volunteer"}
-        onPrimaryAction={() => setIsModalOpen(true)}
-        onRefresh={() => fetchVolunteers(true)}
-      />
-
-      {/* Quick KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4">
-        <div className="bg-white dark:bg-white/[0.03] p-3.5 sm:p-4 rounded-2xl border border-gray-100 dark:border-white/[0.08] shadow-xs">
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <span className="text-[10px] sm:text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-              Total Applications
-            </span>
-            <div className="w-7 h-7 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-              <Users className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <p className="text-lg sm:text-2xl font-black text-gray-900 dark:text-white">{volunteers.length}</p>
-        </div>
-
-        <div className="bg-white dark:bg-white/[0.03] p-3.5 sm:p-4 rounded-2xl border border-gray-100 dark:border-white/[0.08] shadow-xs">
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <span className="text-[10px] sm:text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-              Active Serving
-            </span>
-            <div className="w-7 h-7 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <UserCheck className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <p className="text-lg sm:text-2xl font-black text-emerald-600 dark:text-emerald-400">{activeCount}</p>
-        </div>
-
-        <div className="col-span-2 sm:col-span-1 bg-white dark:bg-white/[0.03] p-3.5 sm:p-4 rounded-2xl border border-gray-100 dark:border-white/[0.08] shadow-xs">
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <span className="text-[10px] sm:text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-              Pending Review
-            </span>
-            <div className="w-7 h-7 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-              <Sparkles className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <p className="text-lg sm:text-2xl font-black text-amber-600 dark:text-amber-400">{pendingCount}</p>
-        </div>
-      </div>
-
-      {/* Filter Toolbar */}
-      <div className="bg-white dark:bg-white/[0.03] p-3.5 sm:p-4 rounded-2xl border border-gray-100 dark:border-white/[0.08] shadow-sm space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          {/* Search Input */}
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-            <input
-              type="text"
-              placeholder="Search volunteer name, email, phone..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30"
-            />
-          </div>
-
-          {/* Ministry Filter */}
-          <div>
-            <select
-              value={selectedMinistry}
-              onChange={(e) => setSelectedMinistry(e.target.value)}
-              className="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/5 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30"
-            >
-              <option value="ALL">All Ministry Departments</option>
-              {MINISTRY_OPTIONS.map((m) => (
-                <option key={m} value={m}>{m}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* Status Filter */}
-          <div className="flex items-center gap-2">
-            <select
-              value={selectedStatus}
-              onChange={(e) => setSelectedStatus(e.target.value)}
-              className="flex-1 px-3 py-2 text-xs rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/5 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30"
-            >
-              <option value="ALL">All Statuses</option>
-              <option value="PENDING">Pending Approval</option>
-              <option value="APPROVED">Approved</option>
-              <option value="ACTIVE">Active</option>
-            </select>
-
-            <button
-              onClick={handlePurgeFake}
-              className="px-3 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/40 rounded-xl hover:bg-rose-100 transition-all shrink-0"
-              title={t.clearFakeVolunteers || "Clear Test Records"}
-            >
-              {t.clearFakeVolunteers || "Clear Test"}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Content Area */}
-      <div className="bg-white dark:bg-white/[0.03] rounded-2xl border border-gray-100 dark:border-white/[0.08] shadow-sm overflow-hidden">
-        {loading ? (
-          <div className="flex flex-col items-center justify-center py-20 space-y-3">
-            <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
-            <p className="text-xs font-semibold text-gray-500 dark:text-gray-400">Loading volunteer applications...</p>
-          </div>
-        ) : filteredVolunteers.length === 0 ? (
-          <div className="text-center py-20 px-4 space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto">
-              <UserCheck className="w-6 h-6" />
-            </div>
-            <div>
-              <p className="text-sm font-bold text-gray-900 dark:text-white">
-                {t.noVolunteersFound || "No volunteer applications found"}
-              </p>
-              <p className="text-xs text-gray-400 max-w-sm mx-auto mt-1">
-                {t.noVolunteersSubtitle || "New signups for choir, ushering, and technical departments will appear here in real time."}
-              </p>
-            </div>
-            <button
-              onClick={() => setIsModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs transition-all active:scale-95 mt-2"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              {t.addVolunteerBtn || "Add Volunteer"}
-            </button>
-          </div>
-        ) : (
-          <>
-            {/* ── MOBILE CARD VIEW (xs / sm screens) ── */}
-            <div className="block md:hidden divide-y divide-gray-100 dark:divide-white/[0.05]">
-              <AnimatePresence>
-                {filteredVolunteers.map((vol, idx) => (
-                  <motion.div
-                    key={vol.id}
-                    initial={{ opacity: 0, y: 4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.02 }}
-                    className="p-4 space-y-3 hover:bg-indigo-50/20 dark:hover:bg-white/[0.02] transition-colors"
-                  >
-                    {/* Header: Name & Status */}
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold text-xs flex items-center justify-center shrink-0">
-                          {vol.name.charAt(0).toUpperCase()}
-                        </div>
-                        <div className="min-w-0">
-                          <h4 className="font-bold text-xs text-gray-900 dark:text-white truncate">{vol.name}</h4>
-                          <span className="text-[10px] text-gray-500 dark:text-gray-400 block">
-                            Applied: {vol.appliedAt}
-                          </span>
-                        </div>
-                      </div>
-
-                      <span
-                        className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0 ${
-                          vol.status === "Approved" || vol.status === "Active"
-                            ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40"
-                            : vol.status === "Rejected"
-                            ? "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/40"
-                            : "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40"
-                        }`}
-                      >
-                        {vol.status}
-                      </span>
-                    </div>
-
-                    {/* Ministry Tag */}
-                    <div className="flex items-center gap-1.5 text-xs text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-white/5 p-2 rounded-xl border border-gray-100 dark:border-white/5">
-                      {MINISTRY_ICON(vol.ministry)}
-                      <span className="font-semibold text-[11px] truncate">{vol.ministry}</span>
-                    </div>
-
-                    {/* Contact Links */}
-                    <div className="flex items-center gap-3 text-[11px] text-gray-600 dark:text-gray-300 flex-wrap">
-                      {vol.email && (
-                        <a
-                          href={`mailto:${vol.email}`}
-                          className="inline-flex items-center gap-1 hover:text-indigo-600 truncate max-w-[180px]"
-                        >
-                          <Mail className="w-3 h-3 text-gray-400 shrink-0" />
-                          <span className="truncate">{vol.email}</span>
-                        </a>
-                      )}
-                      {vol.phone && (
-                        <a
-                          href={`tel:${vol.phone}`}
-                          className="inline-flex items-center gap-1 hover:text-indigo-600 shrink-0"
-                        >
-                          <Phone className="w-3 h-3 text-gray-400 shrink-0" />
-                          <span>{vol.phone}</span>
-                        </a>
-                      )}
-                    </div>
-
-                    {/* Actions */}
-                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100 dark:border-white/5">
-                      {vol.status === "Pending" && (
-                        <button
-                          onClick={() => handleUpdateStatus(vol.id, "Approved")}
-                          className="flex items-center gap-1 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all shadow-xs"
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          {t.approveBtn || "Approve"}
-                        </button>
-                      )}
-                      <button
-                        onClick={() => handleDeleteVolunteer(vol.id)}
-                        className="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all"
-                        title="Remove volunteer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
-
-            {/* ── DESKTOP TABLE VIEW (md screens & above) ── */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-xs text-left">
-                <thead>
-                  <tr className="border-b border-gray-100 dark:border-white/10 bg-gray-50/75 dark:bg-white/[0.02]">
-                    <th className="px-4 py-3 font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider text-[10px]">
-                      {t.volunteerNameHeader || "Volunteer"}
-                    </th>
-                    <th className="px-4 py-3 font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider text-[10px]">
-                      {t.ministryAreaHeader || "Ministry Area"}
-                    </th>
-                    <th className="px-4 py-3 font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider text-[10px]">
-                      {t.appliedDateHeader || "Applied Date"}
-                    </th>
-                    <th className="px-4 py-3 font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider text-[10px]">
-                      {t.statusHeader || "Status"}
-                    </th>
-                    <th className="px-4 py-3 font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider text-[10px] text-right">
-                      {t.actionsHeader || "Actions"}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
-                  <AnimatePresence>
-                    {filteredVolunteers.map((vol, idx) => (
-                      <motion.tr
-                        key={vol.id}
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: idx * 0.02 }}
-                        className="hover:bg-indigo-50/30 dark:hover:bg-white/[0.02] transition-colors"
-                      >
-                        {/* Volunteer Name & Info */}
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-2.5">
-                            <div className="w-7 h-7 rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold text-xs flex items-center justify-center shrink-0">
-                              {vol.name.charAt(0).toUpperCase()}
-                            </div>
-                            <div>
-                              <p className="font-bold text-gray-900 dark:text-white truncate max-w-[160px]">{vol.name}</p>
-                              <p className="text-[10px] text-gray-400 truncate max-w-[160px]">
-                                {vol.email || vol.phone || "No contact info"}
-                              </p>
-                            </div>
-                          </div>
-                        </td>
-
-                        {/* Ministry */}
-                        <td className="px-4 py-3">
-                          <span className="inline-flex items-center gap-1.5 font-semibold text-gray-700 dark:text-gray-300">
-                            {MINISTRY_ICON(vol.ministry)}
-                            {vol.ministry}
-                          </span>
-                        </td>
-
-                        {/* Applied Date */}
-                        <td className="px-4 py-3 text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                          {vol.appliedAt}
-                        </td>
-
-                        {/* Status */}
-                        <td className="px-4 py-3">
-                          <span
-                            className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                              vol.status === "Approved" || vol.status === "Active"
-                                ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40"
-                                : vol.status === "Rejected"
-                                ? "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/40"
-                                : "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40"
-                            }`}
-                          >
-                            {vol.status}
-                          </span>
-                        </td>
-
-                        {/* Actions */}
-                        <td className="px-4 py-3 text-right">
-                          <div className="flex items-center justify-end gap-1.5">
-                            {vol.status === "Pending" && (
-                              <button
-                                onClick={() => handleUpdateStatus(vol.id, "Approved")}
-                                className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[10px] font-bold transition-all shadow-xs"
-                              >
-                                {t.approveBtn || "Approve"}
-                              </button>
-                            )}
-                            <button
-                              onClick={() => handleDeleteVolunteer(vol.id)}
-                              className="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all"
-                              title="Delete"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </td>
-                      </motion.tr>
-                    ))}
-                  </AnimatePresence>
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
-      </div>
-
-      {/* ── Modal: Register New Volunteer (Portaled to document.body) ── */}
-      {isModalOpen && mounted && typeof document !== "undefined" && createPortal(
+    <div className="w-full max-w-7xl mx-auto p-4 md:p-6 space-y-5">
+      {/* Toast Notification */}
+      {toast && (
         <div
-          className="fixed inset-0 z-[99999] bg-slate-950/75 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-200"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setIsModalOpen(false);
-            }
-          }}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="register-volunteer-modal-title"
+          className={`fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-lg text-xs font-semibold text-white ${
+            toast.type === "error" ? "bg-red-600" : "bg-indigo-600"
+          }`}
         >
-          <div
-            className="w-full sm:max-w-md bg-white dark:bg-[#0E0F24] border-t sm:border border-slate-200/90 dark:border-white/10 rounded-t-[28px] sm:rounded-3xl shadow-2xl flex flex-col max-h-[92dvh] sm:max-h-[88vh] overflow-hidden animate-in slide-in-from-bottom-8 sm:zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Sheet Pull Handle for Mobile */}
-            <div className="w-12 h-1.5 bg-slate-300 dark:bg-white/20 rounded-full mx-auto my-2.5 sm:hidden shrink-0" />
+          {toast.message}
+        </div>
+      )}
 
-            {/* Header */}
-            <div className="flex items-center justify-between px-5 py-3.5 sm:py-4 border-b border-slate-100 dark:border-white/[0.08] bg-slate-50/70 dark:bg-white/[0.02] shrink-0">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                  <Sparkles className="w-5 h-5" />
+      {/* Header Card */}
+      <div className="bg-white dark:bg-[#0E0F24] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-sm p-5 md:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-lg md:text-xl font-bold text-slate-900 dark:text-white">
+              Ministry Volunteer Roster &amp; Applications
+            </h1>
+            <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-300 text-[11px] font-bold uppercase tracking-wider">
+              {kpis.activeServing} ACTIVE
+            </span>
+          </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Manage volunteer signups for Ushering, Choir, Sound &amp; AV, Sunday School, and Community Outreach
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => fetchVolunteers(true)}
+            className="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/[0.1] bg-white dark:bg-white/[0.03] hover:bg-slate-50 dark:hover:bg-white/[0.06] text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2"
+          >
+            <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
+            <span className="hidden sm:inline">Refresh</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowAddModal(true)}
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Volunteer</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 3-Card KPI Summary Grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="bg-white dark:bg-[#0E0F24] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-5 shadow-sm flex items-start justify-between">
+          <div>
+            <p className="text-[11px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">
+              Total Applications
+            </p>
+            <p className="text-2xl font-extrabold text-slate-900 dark:text-white mt-2">
+              {kpis.totalApplications}
+            </p>
+          </div>
+          <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <Users className="w-4 h-4" />
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-[#0E0F24] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-5 shadow-sm flex items-start justify-between">
+          <div>
+            <p className="text-[11px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">
+              Active Serving
+            </p>
+            <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-2">
+              {kpis.activeServing}
+            </p>
+          </div>
+          <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <UserCheck className="w-4 h-4" />
+          </div>
+        </div>
+
+        <div className="col-span-2 lg:col-span-1 bg-white dark:bg-[#0E0F24] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-5 shadow-sm flex items-start justify-between">
+          <div>
+            <p className="text-[11px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">
+              Pending Review
+            </p>
+            <p className="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-2">
+              {kpis.pendingReview}
+            </p>
+          </div>
+          <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <Sparkles className="w-4 h-4" />
+          </div>
+        </div>
+      </div>
+
+      {/* Filter & Search Toolbar (375px mobile-safe with min-h-[44px]) */}
+      <div className="bg-white dark:bg-[#0E0F24] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-4 shadow-sm flex flex-col lg:flex-row gap-3">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search volunteer name, email, phone..."
+            className="w-full min-h-[44px] pl-10 pr-3.5 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+          />
+        </div>
+
+        <select
+          value={departmentFilter}
+          onChange={(e) => setDepartmentFilter(e.target.value)}
+          className="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-700 dark:text-slate-200"
+        >
+          <option value="ALL">All Ministry Departments</option>
+          {(Object.keys(DEPARTMENT_LABELS) as Department[]).map((dept) => (
+            <option key={dept} value={dept}>
+              {DEPARTMENT_LABELS[dept]}
+            </option>
+          ))}
+        </select>
+
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="flex-1 sm:flex-initial min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-700 dark:text-slate-200"
+          >
+            <option value="ALL">All Statuses</option>
+            {(Object.keys(STATUS_LABELS) as VolunteerStatus[]).map((st) => (
+              <option key={st} value={st}>
+                {STATUS_LABELS[st]}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={() => setConfirmAction({ type: "PURGE_TEST" })}
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-300 text-xs font-semibold hover:bg-red-100 dark:hover:bg-red-950/50 whitespace-nowrap"
+          >
+            Clear Test Records
+          </button>
+        </div>
+      </div>
+
+      {/* Volunteer List or Empty State */}
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {[1, 2, 3, 4].map((n) => (
+            <div key={n} className="h-36 rounded-2xl bg-slate-100 dark:bg-white/[0.04] animate-pulse" />
+          ))}
+        </div>
+      ) : filteredVolunteers.length === 0 ? (
+        <div className="bg-white dark:bg-[#0E0F24] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-12 text-center shadow-sm">
+          <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto mb-4">
+            <UserCheck className="w-6 h-6" />
+          </div>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+            No volunteer applications found
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+            New signups for choir, ushering, and technical departments will appear here in real time.
+          </p>
+          <button
+            type="button"
+            onClick={() => setShowAddModal(true)}
+            className="mt-5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center gap-1.5"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Volunteer</span>
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {filteredVolunteers.map((v) => (
+            <div
+              key={v.id}
+              onClick={() => setSelectedVolunteer(v)}
+              className="cursor-pointer bg-white dark:bg-[#0E0F24] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] hover:border-indigo-300 dark:hover:border-indigo-500/40 p-5 shadow-sm transition-all space-y-3"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                      {v.fullName}
+                    </h3>
+                    {v.isTestRecord && (
+                      <span className="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 text-[10px] font-bold uppercase">
+                        TEST
+                      </span>
+                    )}
+                  </div>
+                  <span className="inline-block mt-1 px-2.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-300 text-[10px] font-bold uppercase">
+                    {DEPARTMENT_LABELS[v.department]}
+                  </span>
                 </div>
-                <div className="min-w-0">
-                  <h3 id="register-volunteer-modal-title" className="text-sm sm:text-base font-bold text-gray-900 dark:text-white truncate">
-                    {t.registerVolunteerModalTitle || "Register New Ministry Volunteer"}
-                  </h3>
-                  <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 truncate">
-                    {t.registerVolunteerModalSubtitle || "Add a church member to serve in a ministry department"}
-                  </p>
+
+                <span
+                  className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${
+                    v.status === "ACTIVE"
+                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                      : v.status === "PENDING"
+                      ? "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+                      : "bg-slate-100 text-slate-600 dark:bg-white/[0.06] dark:text-slate-300"
+                  }`}
+                >
+                  {STATUS_LABELS[v.status]}
+                </span>
+              </div>
+
+              <div className="text-xs text-slate-500 dark:text-slate-400 space-y-1">
+                <p className="truncate">{v.email}</p>
+                <p>{v.phone} • {v.availability}</p>
+              </div>
+
+              <div
+                className="pt-3 border-t border-slate-100 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center gap-1.5">
+                  <a
+                    href={`tel:${v.phone}`}
+                    className="p-2 rounded-lg bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:text-indigo-600"
+                    title="Call"
+                  >
+                    <Phone className="w-3.5 h-3.5" />
+                  </a>
+                  <a
+                    href={`https://wa.me/${v.phone.replace(/\D/g, "")}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="p-2 rounded-lg bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:text-emerald-600"
+                    title="WhatsApp"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                  </a>
+                  <a
+                    href={`mailto:${v.email}`}
+                    className="p-2 rounded-lg bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:text-indigo-600"
+                    title="Email"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  {v.status !== "ACTIVE" ? (
+                    <button
+                      type="button"
+                      onClick={() => handleStatusChange(v, "ACTIVE")}
+                      className="px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold flex items-center gap-1"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>Approve</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleStatusChange(v, "INACTIVE")}
+                      className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 text-[11px] font-semibold flex items-center gap-1"
+                    >
+                      <XCircle className="w-3.5 h-3.5" />
+                      <span>Set Inactive</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setConfirmAction({ type: "DELETE_ONE", target: v })}
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-red-600"
+                    title="Delete"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="p-2 -mr-1 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 active:scale-95 transition-all shrink-0"
-                aria-label="Close modal"
-              >
-                <X className="w-5 h-5" />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Add Volunteer Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <form
+            onSubmit={handleCreateVolunteer}
+            className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#0E0F24] border border-slate-200 dark:border-white/[0.1] p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                Add Ministry Volunteer
+              </h3>
+              <button type="button" onClick={() => setShowAddModal(false)} className="text-slate-400 hover:text-slate-600">
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Form */}
-            <form onSubmit={handleCreateVolunteer} className="flex-1 flex flex-col min-h-0 overflow-hidden">
-              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6 space-y-4 sm:space-y-4.5 overscroll-contain">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-700 dark:text-gray-300">
-                    {t.volunteerNameLabel || "Volunteer Full Name"} *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. David Solomon"
-                    value={newVolunteer.name}
-                    onChange={(e) => setNewVolunteer({ ...newVolunteer, name: e.target.value })}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-700 dark:text-gray-300">
-                      {t.volunteerEmailLabel || "Email Address"}
-                    </label>
-                    <input
-                      type="email"
-                      placeholder="e.g. david@gmail.com"
-                      value={newVolunteer.email}
-                      onChange={(e) => setNewVolunteer({ ...newVolunteer, email: e.target.value })}
-                      className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-700 dark:text-gray-300">
-                      {t.volunteerPhoneLabel || "Phone Number"}
-                    </label>
-                    <input
-                      type="tel"
-                      placeholder="e.g. 9876543210"
-                      value={newVolunteer.phone}
-                      onChange={(e) => setNewVolunteer({ ...newVolunteer, phone: e.target.value })}
-                      className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-700 dark:text-gray-300">
-                    {t.volunteerMinistryLabel || "Ministry Department"} *
-                  </label>
-                  <select
-                    value={newVolunteer.ministry}
-                    onChange={(e) => setNewVolunteer({ ...newVolunteer, ministry: e.target.value })}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/5 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30"
-                  >
-                    {MINISTRY_OPTIONS.map((m) => (
-                      <option key={m} value={m}>{m}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-700 dark:text-gray-300">
-                    {t.statusHeader || "Initial Status"}
-                  </label>
-                  <select
-                    value={newVolunteer.status}
-                    onChange={(e) => setNewVolunteer({ ...newVolunteer, status: e.target.value as any })}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/5 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30"
-                  >
-                    <option value="Pending">Pending Approval</option>
-                    <option value="Approved">Approved</option>
-                    <option value="Active">Active</option>
-                  </select>
-                </div>
+            {formError && (
+              <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 text-red-700 dark:text-red-300 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{formError}</span>
               </div>
+            )}
 
-              {/* Modal Footer Buttons */}
-              <div className="shrink-0 px-4 py-3 sm:px-6 sm:py-4 border-t border-slate-100 dark:border-white/[0.08] bg-slate-50/90 dark:bg-[#0c0e1a]/95 backdrop-blur-md flex items-center justify-end gap-2.5 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 text-xs sm:text-sm font-bold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 rounded-xl transition-all active:scale-95"
-                >
-                  {t.cancelBtn || "Cancel"}
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="flex items-center justify-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-md active:scale-95"
-                >
-                  {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-                  <span>{t.addVolunteerBtn || "Register Volunteer"}</span>
-                </button>
-              </div>
-            </form>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="text"
+                value={formFullName}
+                onChange={(e) => setFormFullName(e.target.value)}
+                placeholder="Full Name"
+                className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs"
+                required
+              />
+              <input
+                type="tel"
+                value={formPhone}
+                onChange={(e) => setFormPhone(e.target.value)}
+                placeholder="+91 98765 43210"
+                className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs"
+                required
+              />
+            </div>
+
+            <input
+              type="email"
+              value={formEmail}
+              onChange={(e) => setFormEmail(e.target.value)}
+              placeholder="Email Address"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs"
+              required
+            />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <select
+                value={formDepartment}
+                onChange={(e) => setFormDepartment(e.target.value as Department)}
+                className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs"
+              >
+                {(Object.keys(DEPARTMENT_LABELS) as Department[]).map((d) => (
+                  <option key={d} value={d}>
+                    {DEPARTMENT_LABELS[d]}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={formStatus}
+                onChange={(e) => setFormStatus(e.target.value as VolunteerStatus)}
+                className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs"
+              >
+                <option value="PENDING">Pending Review</option>
+                <option value="ACTIVE">Active Serving</option>
+                <option value="INACTIVE">Inactive</option>
+              </select>
+            </div>
+
+            <input
+              type="text"
+              value={formAvailability}
+              onChange={(e) => setFormAvailability(e.target.value)}
+              placeholder="Sunday Service Availability"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs"
+            />
+
+            <textarea
+              value={formSkillsNotes}
+              onChange={(e) => setFormSkillsNotes(e.target.value)}
+              placeholder="Skills or ministry notes..."
+              rows={2}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs"
+            />
+
+            <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+              <input
+                type="checkbox"
+                checked={formIsTest}
+                onChange={(e) => setFormIsTest(e.target.checked)}
+                className="rounded"
+              />
+              <span>Mark as Test Record</span>
+            </label>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white flex items-center gap-1.5"
+              >
+                {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>Save Volunteer</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Glassmorphic Confirmation Modal */}
+      {confirmAction && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#0E0F24] border border-slate-200 dark:border-white/[0.1] p-6 shadow-xl">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              {confirmAction.type === "PURGE_TEST"
+                ? "Clear Test Records?"
+                : "Remove Volunteer?"}
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+              {confirmAction.type === "PURGE_TEST"
+                ? "This will permanently delete all volunteer records flagged as test entries (isTestRecord = true). Real volunteer applications will not be affected."
+                : `Are you sure you want to remove ${confirmAction.target?.fullName}?`}
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmAction(null)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={purging}
+                onClick={handleConfirmAction}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white flex items-center gap-1.5"
+              >
+                {purging && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>Confirm</span>
+              </button>
+            </div>
           </div>
-        </div>,
-        document.body
+        </div>
+      )}
+
+      {/* Slide-over Volunteer Profile & Shift Drawer */}
+      {selectedVolunteer && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-sm">
+          <div className="w-full max-w-md bg-white dark:bg-[#0E0F24] h-full shadow-2xl border-l border-slate-200 dark:border-white/[0.08] p-6 overflow-y-auto space-y-5">
+            <div className="flex items-start justify-between">
+              <div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  {selectedVolunteer.fullName}
+                </h3>
+                <p className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold mt-0.5">
+                  {DEPARTMENT_LABELS[selectedVolunteer.department]} •{" "}
+                  {STATUS_LABELS[selectedVolunteer.status]}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedVolunteer(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.03] space-y-2 text-xs">
+              <p>
+                <span className="text-slate-400">Email:</span>{" "}
+                <span className="font-medium text-slate-800 dark:text-slate-200">
+                  {selectedVolunteer.email}
+                </span>
+              </p>
+              <p>
+                <span className="text-slate-400">Phone:</span>{" "}
+                <span className="font-medium text-slate-800 dark:text-slate-200">
+                  {selectedVolunteer.phone}
+                </span>
+              </p>
+              <p>
+                <span className="text-slate-400">Availability:</span>{" "}
+                <span className="font-medium text-slate-800 dark:text-slate-200">
+                  {selectedVolunteer.availability}
+                </span>
+              </p>
+              {selectedVolunteer.skillsNotes && (
+                <p>
+                  <span className="text-slate-400">Notes:</span>{" "}
+                  <span className="font-medium text-slate-800 dark:text-slate-200">
+                    {selectedVolunteer.skillsNotes}
+                  </span>
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                <Calendar className="w-4 h-4" />
+                <span>Assigned Shifts ({selectedVolunteer.shifts?.length || 0})</span>
+              </div>
+              {(!selectedVolunteer.shifts || selectedVolunteer.shifts.length === 0) ? (
+                <p className="text-xs text-slate-400">No upcoming shifts assigned.</p>
+              ) : (
+                <div className="space-y-2">
+                  {selectedVolunteer.shifts.map((s) => (
+                    <div key={s.id} className="p-3 rounded-xl border border-slate-200/70 dark:border-white/[0.06] text-xs">
+                      <p className="font-bold text-slate-800 dark:text-slate-200">{s.roleLabel}</p>
+                      <p className="text-slate-400 mt-0.5">
+                        {new Date(s.serviceDate).toLocaleDateString()}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

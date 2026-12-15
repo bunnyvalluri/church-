@@ -1,338 +1,435 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import PastorPageHeader from "@/components/pastor/layout/PastorPageHeader";
-import { useLanguage } from "@/components/providers/LanguageProvider";
-import { getPastorTranslation } from "@/lib/pastorTranslations";
-import { useAuth } from "@/components/providers/AuthProvider";
-import Image from "next/image";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  User,
+  Camera,
   Mail,
   Phone,
-  Camera,
-  ShieldCheck,
-  FileText,
-  Save,
-  Check,
-  AlertCircle,
-  X,
-  Sparkles,
   MapPin,
-  Calendar,
   Award,
+  Save,
+  User,
+  Shield,
+  FileText,
+  Sparkles,
   Loader2,
+  AlertCircle,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 
-// Permanently locked official portrait for Bishop Kurra Kristhu Raju
-const PERMANENT_PASTOR_IMAGE = "/pastor.png";
+interface PastorProfileData {
+  id: string;
+  userId: string;
+  fullName: string;
+  designation: string;
+  roleBadge: string;
+  email: string;
+  phone: string;
+  sanctuaryLocation: string;
+  biography: string;
+  avatarR2Url?: string | null;
+  leadershipSummary: string;
+  updatedAt: string;
+}
+
+async function cropAvatar512WebP(file: File): Promise<Blob> {
+  return new Promise((resolve) => {
+    const img = new window.Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const size = Math.min(img.width, img.height);
+      const sx = (img.width - size) / 2;
+      const sy = (img.height - size) / 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext("2d");
+      ctx?.drawImage(img, sx, sy, size, size, 0, 0, 512, 512);
+      canvas.toBlob(
+        (blob) => {
+          URL.revokeObjectURL(url);
+          resolve(blob || file);
+        },
+        "image/webp",
+        0.88
+      );
+    };
+    img.src = url;
+  });
+}
 
 export default function PastorProfilePage() {
-  const { language } = useLanguage();
-  const t = getPastorTranslation(language);
-  const { user } = useAuth();
-
+  const [profile, setProfile] = useState<PastorProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
 
-  const [profile, setProfile] = useState({
-    name: "Bishop Kurra Kristhu Raju",
-    title: "Senior Pastor & Founder",
-    email: "bishop.kraju@kcmchurch.org",
-    phone: "+91 97040 90069",
-    bio: "Bishop Kurra Kristhu Raju is the founder and Senior Pastor of Kingdom of Christ Ministries. With over 25 years of faithful ministry, his vision is to reach every soul with the Gospel of Jesus Christ.",
-    image: PERMANENT_PASTOR_IMAGE,
-  });
+  // Form state
+  const [fullName, setFullName] = useState("Kurra Kristhu Raju");
+  const [designation, setDesignation] = useState("Bishop");
+  const [email, setEmail] = useState("kingofchristministries23@gmail.com");
+  const [phone, setPhone] = useState("+91 97040 90069");
+  const [biography, setBiography] = useState("");
+  const [showEmailConfirm, setShowEmailConfirm] = useState(false);
 
-  const showToast = (msg: string, type: "success" | "error" = "success") => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 4000);
-  };
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Fetch pastor profile from API
-  useEffect(() => {
-    async function loadProfile() {
-      try {
-        setLoading(true);
-        const res = await fetch("/api/pastor/profile");
-        const data = await res.json();
-        if (res.ok && data.success && data.profile) {
-          setProfile({
-            name: data.profile.name || "Bishop Kurra Kristhu Raju",
-            title: data.profile.title || "Senior Pastor & Founder",
-            email: data.profile.email || "bishop.kraju@kcmchurch.org",
-            phone: data.profile.phone || "+91 97040 90069",
-            bio: data.profile.bio || "",
-            image: PERMANENT_PASTOR_IMAGE,
-          });
-        }
-      } catch (err) {
-        console.error("Failed to load pastor profile:", err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadProfile();
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // Save profile changes
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!profile.name.trim() || !profile.email.trim() || !profile.phone.trim()) {
-      showToast("Please fill in all required fields", "error");
-      return;
+  const fetchProfile = useCallback(async () => {
+    try {
+      const res = await fetch("/api/pastor/profile", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data?.success && data.profile) {
+        const p: PastorProfileData = data.profile;
+        setProfile(p);
+        setFullName(p.fullName);
+        setDesignation(p.designation);
+        setEmail(p.email);
+        setPhone(p.phone);
+        setBiography(p.biography);
+      }
+    } finally {
+      setLoading(false);
     }
+  }, []);
 
+  useEffect(() => {
+    fetchProfile();
+  }, [fetchProfile]);
+
+  const executeSaveProfile = async () => {
+    if (!profile) return;
+    setError(null);
     setSaving(true);
+
     try {
       const res = await fetch("/api/pastor/profile", {
-        method: "POST",
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...profile,
-          image: PERMANENT_PASTOR_IMAGE,
+          fullName,
+          designation,
+          email,
+          phone,
+          biography,
+          updatedAt: profile.updatedAt,
         }),
       });
       const data = await res.json();
-      if (res.ok && data.success) {
-        showToast("Profile credentials updated successfully!", "success");
-      } else {
-        throw new Error(data.error || "Failed to update profile");
+      if (!res.ok || !data?.success) {
+        setError(data?.error || "Failed to save profile.");
+        return;
       }
-    } catch (err: any) {
-      showToast(err.message || "Error updating profile", "error");
+
+      setProfile(data.profile);
+      showToast("Profile updated and synchronized across portal.");
+    } catch {
+      setError("Network error while saving profile.");
     } finally {
       setSaving(false);
+      setShowEmailConfirm(false);
+    }
+  };
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (profile && email.trim().toLowerCase() !== profile.email.toLowerCase()) {
+      setShowEmailConfirm(true);
+      return;
+    }
+    executeSaveProfile();
+  };
+
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingAvatar(true);
+    setError(null);
+
+    try {
+      const croppedBlob = await cropAvatar512WebP(file);
+      const presignRes = await fetch("/api/pastor/profile/avatar/presign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fileName: file.name,
+          contentType: "image/webp",
+          fileSize: croppedBlob.size,
+        }),
+      });
+      const presignData = await presignRes.json();
+      if (!presignRes.ok || !presignData?.success) {
+        setError(presignData?.error || "Failed to presign avatar upload.");
+        return;
+      }
+
+      const saveRes = await fetch("/api/pastor/profile/avatar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          avatarR2Key: presignData.r2Key,
+          avatarR2Url: presignData.publicUrl,
+        }),
+      });
+      const saveData = await saveRes.json();
+      if (saveRes.ok && saveData?.success) {
+        setProfile(saveData.profile);
+        showToast("Profile photo updated.");
+      }
+    } catch {
+      setError("Failed to upload avatar.");
+    } finally {
+      setUploadingAvatar(false);
     }
   };
 
   return (
-    <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-200">
-      {/* Toast Alert */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            initial={{ opacity: 0, y: -20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-2xl shadow-xl border flex items-center gap-2.5 max-w-sm text-xs font-semibold backdrop-blur-md ${
-              toast.type === "success"
-                ? "bg-emerald-500/90 text-white border-emerald-400"
-                : "bg-rose-500/90 text-white border-rose-400"
-            }`}
-          >
-            {toast.type === "success" ? <Check className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
-            <span className="flex-1">{toast.msg}</span>
-            <button onClick={() => setToast(null)} className="opacity-70 hover:opacity-100">
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Header */}
-      <PastorPageHeader
-        title={t.pastorProfileTitle || "Senior Pastor Profile & Ministry Credentials"}
-        subtitle={t.pastorProfileSubtitle || "Personal bio, ordination details, contact info, pastoral role permissions, and ministry biography"}
-        badge={t.pastoralCredentialsBadge || "Pastoral Credentials"}
-      />
-
-      {loading ? (
-        <div className="flex flex-col items-center justify-center py-20 space-y-3">
-          <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
-          <p className="text-xs font-semibold text-gray-500 dark:text-gray-400">Loading profile data...</p>
+    <div className="w-full max-w-7xl mx-auto p-4 md:p-6 pb-24 md:pb-8 space-y-5">
+      {toast && (
+        <div className="fixed bottom-20 md:bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold shadow-lg">
+          {toast}
         </div>
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-          {/* ── Left Column: Profile Card ── */}
-          <div className="lg:col-span-1 space-y-4">
-            <div className="bg-white dark:bg-white/[0.03] p-5 sm:p-6 rounded-3xl border border-gray-100 dark:border-white/[0.08] shadow-sm text-center space-y-4">
-              {/* Avatar with Permanent Verified Badge */}
-              <div className="relative w-24 h-24 sm:w-28 sm:h-28 mx-auto">
-                <div className="w-full h-full rounded-3xl overflow-hidden border-2 border-indigo-200 dark:border-indigo-500/30 shadow-md relative bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-950/40 dark:to-purple-950/40">
-                  <Image
-                    src={PERMANENT_PASTOR_IMAGE}
-                    alt={profile.name}
-                    fill
-                    sizes="112px"
-                    className="object-cover"
-                    priority
+      )}
+
+      {/* Header Card */}
+      <div className="bg-white dark:bg-[#0E0F24] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-5 md:p-6 shadow-sm">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="text-lg md:text-xl font-bold text-slate-900 dark:text-white">
+            Senior Pastor Profile &amp; Ministry Credentials
+          </h1>
+          <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-300 text-[10px] font-bold uppercase tracking-wider">
+            PASTORAL CREDENTIALS
+          </span>
+        </div>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          Personal bio, ordination details, contact info, pastoral role permissions, and ministry biography
+        </p>
+      </div>
+
+      {/* 2-Column Content */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Column */}
+        <div className="lg:col-span-4 space-y-5">
+          <div className="bg-white dark:bg-[#0E0F24] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-6 shadow-sm text-center">
+            <div className="relative w-24 h-24 mx-auto mb-4">
+              <div className="w-24 h-24 rounded-2xl overflow-hidden border-2 border-indigo-200 dark:border-indigo-500/30 bg-slate-100 dark:bg-white/[0.04] flex items-center justify-center">
+                {profile?.avatarR2Url ? (
+                  <img
+                    src={profile.avatarR2Url}
+                    alt={fullName}
+                    className="w-full h-full object-cover"
                   />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => showToast("Official Bishop portrait is permanent and locked.", "success")}
-                  className="absolute -bottom-1.5 -right-1.5 p-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-md border-2 border-white dark:border-gray-900 transition-all active:scale-95"
-                  title="Official Bishop Portrait (Permanently Locked)"
-                  aria-label="Official Bishop Portrait (Permanently Locked)"
-                >
-                  <Camera className="w-3.5 h-3.5" />
-                </button>
+                ) : (
+                  <User className="w-10 h-10 text-slate-400" />
+                )}
               </div>
-
-              {/* Pastor Info */}
-              <div className="space-y-1">
-                <div className="flex items-center justify-center gap-1.5">
-                  <h3 className="text-base sm:text-lg font-black text-gray-900 dark:text-white">
-                    {profile.name}
-                  </h3>
-                  <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
-                </div>
-                <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                  {profile.title}
-                </p>
-                <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40 mt-1">
-                  Verified Senior Minister
-                </span>
-              </div>
-
-              {/* Quick Info List */}
-              <div className="pt-3 border-t border-gray-100 dark:border-white/5 space-y-2 text-left text-xs">
-                <div className="flex items-center gap-2.5 text-gray-600 dark:text-gray-300">
-                  <Mail className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                  <span className="truncate">{profile.email}</span>
-                </div>
-                <div className="flex items-center gap-2.5 text-gray-600 dark:text-gray-300">
-                  <Phone className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                  <span>{profile.phone}</span>
-                </div>
-                <div className="flex items-center gap-2.5 text-gray-600 dark:text-gray-300">
-                  <MapPin className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                  <span className="truncate">Jeedimetla Sanctuary, Hyderabad</span>
-                </div>
-              </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleAvatarChange}
+                className="hidden"
+              />
+              <button
+                type="button"
+                disabled={uploadingAvatar}
+                onClick={() => fileInputRef.current?.click()}
+                className="absolute -bottom-2 -right-2 w-8 h-8 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-md"
+                title="Upload Avatar"
+              >
+                {uploadingAvatar ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Camera className="w-4 h-4" />
+                )}
+              </button>
             </div>
 
-            {/* Ministry Credentials Badge Card */}
-            <div className="bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-transparent p-4 sm:p-5 rounded-3xl border border-indigo-100 dark:border-indigo-900/30 space-y-2">
-              <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-bold text-xs">
-                <Award className="w-4 h-4" />
-                <span>Ministry Leadership</span>
-              </div>
-              <p className="text-[11px] text-gray-600 dark:text-gray-400 leading-relaxed">
-                Authorized for sacerdotal duties, marriages, baptisms, church management, financial approvals, and pastoral council leadership.
+            <h2 className="text-base font-bold text-slate-900 dark:text-white inline-flex items-center gap-1.5">
+              <span>{fullName}</span>
+              <Sparkles className="w-4 h-4 text-amber-500" />
+            </h2>
+            <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">
+              {designation}
+            </p>
+            <span className="inline-block mt-2 px-3 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+              {profile?.roleBadge || "Verified Senior Minister"}
+            </span>
+
+            <div className="mt-5 pt-4 border-t border-slate-100 dark:border-white/[0.06] space-y-2.5 text-left text-xs text-slate-600 dark:text-slate-300">
+              <p className="flex items-center gap-2 truncate">
+                <Mail className="w-4 h-4 text-slate-400 shrink-0" />
+                <span className="truncate">{email}</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <Phone className="w-4 h-4 text-slate-400 shrink-0" />
+                <span>{phone}</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
+                <span>{profile?.sanctuaryLocation || "Jeedimetla Sanctuary, Hyderabad"}</span>
               </p>
             </div>
           </div>
 
-          {/* ── Right Column: Edit Profile Form ── */}
-          <div className="lg:col-span-2">
-            <div className="bg-white dark:bg-white/[0.03] p-5 sm:p-7 rounded-3xl border border-gray-100 dark:border-white/[0.08] shadow-sm space-y-5">
-              <div className="border-b border-gray-100 dark:border-white/5 pb-3">
-                <h3 className="text-sm sm:text-base font-bold text-gray-900 dark:text-white">
-                  Edit Profile Information
-                </h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                  Update your contact phone, displayed designation, bio, and account credentials
-                </p>
-              </div>
+          <div className="bg-indigo-50/60 dark:bg-indigo-950/20 rounded-2xl border border-indigo-200/60 dark:border-indigo-500/20 p-5 space-y-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+              <Award className="w-4 h-4" />
+              <span>Ministry Leadership</span>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              {profile?.leadershipSummary ||
+                "Authorized for sacerdotal duties, marriages, baptisms, church management, financial approvals, and pastoral council leadership."}
+            </p>
+          </div>
+        </div>
 
-              <form onSubmit={handleSave} className="space-y-4">
-                {/* Pastor Name & Title */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
-                      <User className="w-3.5 h-3.5 text-indigo-500" />
-                      {t.profileNameLabel || "Pastor Name"} *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={profile.name}
-                      onChange={(e) => setProfile({ ...profile, name: e.target.value })}
-                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/5 text-gray-900 dark:text-white font-medium focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
-                    />
-                  </div>
+        {/* Right Column: Edit Profile Form */}
+        <div className="lg:col-span-8 bg-white dark:bg-[#0E0F24] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-6 shadow-sm">
+          <div className="mb-5">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Edit Profile Information
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Update your contact phone, displayed designation, bio, and account credentials
+            </p>
+          </div>
 
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
-                      <ShieldCheck className="w-3.5 h-3.5 text-indigo-500" />
-                      {t.profileTitleLabel || "Title / Designation"} *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={profile.title}
-                      onChange={(e) => setProfile({ ...profile, title: e.target.value })}
-                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/5 text-gray-900 dark:text-white font-medium focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
-                    />
-                  </div>
-                </div>
+          {error && (
+            <div className="mb-4 p-3 rounded-xl bg-red-50 text-red-700 text-xs flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
 
-                {/* Email Address & Contact Phone */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
-                      <Mail className="w-3.5 h-3.5 text-indigo-500" />
-                      {t.profileEmailLabel || "Email Address"} *
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={profile.email}
-                      onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/5 text-gray-900 dark:text-white font-medium focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
-                      <Phone className="w-3.5 h-3.5 text-indigo-500" />
-                      {t.profilePhoneLabel || "Contact Phone"} *
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      value={profile.phone}
-                      onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
-                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/5 text-gray-900 dark:text-white font-medium focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
-                    />
-                  </div>
-                </div>
-
-                {/* Biography */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
-                      <FileText className="w-3.5 h-3.5 text-indigo-500" />
-                      {t.profileBioLabel || "Biography"}
-                    </label>
-                    <span className="text-[10px] text-gray-400">
-                      {profile.bio.length} characters
-                    </span>
-                  </div>
-                  <textarea
-                    rows={5}
-                    value={profile.bio}
-                    onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
-                    placeholder="Write a brief ministry bio, pastoral calling, and vision for the church..."
-                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/5 text-gray-900 dark:text-white font-medium focus:outline-hidden focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 leading-relaxed resize-none"
+          {loading ? (
+            <div className="h-64 rounded-xl bg-slate-100 dark:bg-white/[0.04] animate-pulse" />
+          ) : (
+            <form onSubmit={handleFormSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                    <User className="w-3.5 h-3.5 text-slate-400" />
+                    <span>Pastor Name *</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-sm"
+                    required
                   />
                 </div>
 
-                {/* Submit Action */}
-                <div className="flex items-center justify-end pt-3 border-t border-gray-100 dark:border-white/5">
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-500/20 transition-all active:scale-95"
-                  >
-                    {saving ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Saving...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Save className="w-4 h-4" />
-                        <span>{t.saveProfileBtn || "Save Profile"}</span>
-                      </>
-                    )}
-                  </button>
+                <div>
+                  <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                    <Shield className="w-3.5 h-3.5 text-slate-400" />
+                    <span>Title / Designation *</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={designation}
+                    onChange={(e) => setDesignation(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-sm"
+                    required
+                  />
                 </div>
-              </form>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                    <Mail className="w-3.5 h-3.5 text-slate-400" />
+                    <span>Email Address *</span>
+                  </label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-sm"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                    <Phone className="w-3.5 h-3.5 text-slate-400" />
+                    <span>Contact Phone *</span>
+                  </label>
+                  <input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-sm"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
+                    <FileText className="w-3.5 h-3.5 text-slate-400" />
+                    <span>Biography</span>
+                  </label>
+                  <span className="text-[11px] text-slate-400">
+                    {biography.length} / 1000 characters
+                  </span>
+                </div>
+                <textarea
+                  value={biography}
+                  onChange={(e) => setBiography(e.target.value.slice(0, 1000))}
+                  rows={5}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-sm"
+                />
+              </div>
+
+              <div className="flex justify-end pt-2">
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm"
+                >
+                  {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                  <span>Save Profile</span>
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
+
+      {/* Email Change Verification Modal */}
+      {showEmailConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#0E0F24] border border-slate-200 dark:border-white/[0.1] p-6 shadow-xl">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              Confirm Login Email Change?
+            </h3>
+            <p className="text-xs text-slate-500 mt-2">
+              Changing your email to <span className="font-semibold">{email}</span> will also update your Pastor Portal login credential.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowEmailConfirm(false)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={executeSaveProfile}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white"
+              >
+                Confirm &amp; Save
+              </button>
             </div>
           </div>
         </div>
