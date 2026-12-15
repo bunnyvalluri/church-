@@ -94,8 +94,8 @@ export default function NgoShowcase() {
     >
       {/* Background Orbs — Subtle ambient GPU layers */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div className="absolute top-12 left-12 w-48 h-48 rounded-full bg-purple-500/5 blur-2xl" />
-        <div className="absolute bottom-12 right-12 w-48 h-48 rounded-full bg-rose-500/5 blur-2xl" />
+        <div className="absolute top-12 left-12 w-48 h-48 rounded-full bg-purple-500/5 blur-2xl transform-gpu" />
+        <div className="absolute bottom-12 right-12 w-48 h-48 rounded-full bg-rose-500/5 blur-2xl transform-gpu" />
       </div>
 
       <style dangerouslySetInnerHTML={{ __html: `
@@ -127,6 +127,12 @@ export default function NgoShowcase() {
         .marquee-group:active .animate-marquee-slow,
         .marquee-group:active .animate-marquee-reverse-slow {
           animation-play-state: paused;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .animate-marquee-slow,
+          .animate-marquee-reverse-slow {
+            animation-play-state: paused !important;
+          }
         }
       ` }} />
 

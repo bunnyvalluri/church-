@@ -4,6 +4,7 @@ import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import ScrollToTopOnMount from "@/components/ui/ScrollToTopOnMount";
+import SectionErrorBoundary from "@/components/ui/SectionErrorBoundary";
 
 const NgoShowcase = dynamic(() => import("@/components/sections/NgoShowcase"));
 const About = dynamic(() => import("@/components/sections/About"));
@@ -107,12 +108,16 @@ export default async function Home() {
 
         <div className="landing-section">
           <SectionDivider />
-          <Events initialEvents={eventsData} />
+          <SectionErrorBoundary sectionName="Upcoming Events">
+            <Events initialEvents={eventsData} />
+          </SectionErrorBoundary>
         </div>
 
         <div className="landing-section">
           <SectionDivider />
-          <Sermons initialSermons={formattedSermons} />
+          <SectionErrorBoundary sectionName="Latest Sermons">
+            <Sermons initialSermons={formattedSermons} />
+          </SectionErrorBoundary>
         </div>
 
         <div className="landing-section">

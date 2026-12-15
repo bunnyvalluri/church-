@@ -374,6 +374,7 @@ function PastorSermonsContent() {
                 <X className="w-5 h-5" />
               </button>
               <SermonInlineForm
+                onClose={() => setIsModalOpen(false)}
                 onSuccess={() => {
                   setIsModalOpen(false);
                   setSuccessMsg("Sermon published successfully.");

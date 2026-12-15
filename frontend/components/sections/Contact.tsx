@@ -225,7 +225,7 @@ export default function Contact({ initialContacts }: { initialContacts?: SiteCon
           {/* ── Left Column: Contact Info + Map ── */}
           <div className="space-y-4 sm:space-y-6">
             {/* Contact Info Card */}
-            <div className="relative bg-white dark:bg-white/[0.03] rounded-3xl overflow-hidden shadow-xl shadow-slate-200/50 dark:shadow-none border border-slate-200/80 dark:border-white/10 backdrop-blur-xl">
+            <div className="relative bg-white dark:bg-white/[0.03] rounded-3xl overflow-hidden shadow-xl shadow-slate-200/50 dark:shadow-none border border-slate-200/80 dark:border-white/10 backdrop-blur-md">
               <div className="p-4 sm:p-6 lg:p-8">
                 <h3 className="text-lg sm:text-xl font-bold mb-5 sm:mb-7 text-slate-900 dark:text-white tracking-tight">
                   {t.contact.infoTitle}
@@ -413,7 +413,7 @@ export default function Contact({ initialContacts }: { initialContacts?: SiteCon
 
             {/* ── Seamless Campus Map Card (Clean Single Surface, Zero Double Moats, Edge-to-Edge Map) ── */}
             {!loading && !error && selectedContact && (
-              <div className="relative rounded-3xl overflow-hidden shadow-xl shadow-slate-200/50 dark:shadow-none border border-slate-200/80 dark:border-white/10 bg-slate-100/90 dark:bg-white/[0.03] backdrop-blur-xl h-[20rem] flex flex-col group">
+              <div className="relative rounded-3xl overflow-hidden shadow-xl shadow-slate-200/50 dark:shadow-none border border-slate-200/80 dark:border-white/10 bg-slate-100/90 dark:bg-white/[0.03] backdrop-blur-md h-[20rem] flex flex-col group">
                 {loadInteractiveMap ? (
                   /* ── Edge-to-Edge Live Interactive Map ── */
                   <div className="relative w-full h-full">
@@ -544,7 +544,7 @@ export default function Contact({ initialContacts }: { initialContacts?: SiteCon
           </div>
 
           {/* ── Right Column: Contact Form ── */}
-          <div className="relative bg-white/95 dark:bg-[#0f0b21]/95 rounded-3xl overflow-hidden shadow-2xl shadow-slate-300/40 dark:shadow-[0_12px_50px_rgba(109,40,217,0.25)] border border-slate-200/80 dark:border-violet-500/25 backdrop-blur-2xl h-fit">
+          <div className="relative bg-white/95 dark:bg-[#0f0b21]/95 rounded-3xl overflow-hidden shadow-2xl shadow-slate-300/40 dark:shadow-[0_12px_50px_rgba(109,40,217,0.25)] border border-slate-200/80 dark:border-violet-500/25 backdrop-blur-md h-fit">
             <div className="p-4 sm:p-6 lg:p-8">
               {submitStatus === "success" ? (
                 /* ── Interactive Submission Confirmation Card ── */

@@ -48,7 +48,7 @@ export default function SermonCinemaModal({ sermon, onClose }: SermonCinemaModal
       role="dialog"
       aria-modal="true"
       aria-label={sermon.title || "Sermon Video Player"}
-      className="fixed inset-0 z-[999999] flex items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-2xl animate-in fade-in duration-200"
+      className="fixed inset-0 z-[999999] flex items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div

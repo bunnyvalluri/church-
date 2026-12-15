@@ -120,7 +120,7 @@ const StatCard = memo(function StatCard({ stat, isInView, index }: { stat: SiteS
         }}
         whileHover={{ y: -4, scale: 1.01 }}
         whileTap={{ scale: 0.98 }}
-        className={`relative group rounded-2xl h-full min-h-[140px] sm:min-h-[156px] bg-white/80 dark:bg-[#0c1021]/80 backdrop-blur-xl border ${colors.border} shadow-sm hover:shadow-lg ${colors.glow} transition-all duration-300 p-4 sm:p-5 md:p-6 flex flex-col items-center justify-center text-center`}
+        className={`relative group rounded-2xl h-full min-h-[140px] sm:min-h-[156px] bg-white/85 dark:bg-[#0c1021]/85 backdrop-blur-md border ${colors.border} shadow-sm hover:shadow-lg ${colors.glow} transition-all duration-300 p-4 sm:p-5 md:p-6 flex flex-col items-center justify-center text-center`}
       >
         {/* Icon Capsule */}
         <div
@@ -150,7 +150,7 @@ const StatCard = memo(function StatCard({ stat, isInView, index }: { stat: SiteS
 function StatCardSkeleton() {
   return (
     <div className="rounded-2xl p-[1px] bg-gradient-to-b from-white/60 to-white/15 dark:from-white/15 dark:to-transparent animate-pulse min-h-[140px] sm:min-h-[156px]">
-      <div className="bg-white/60 dark:bg-slate-950/60 backdrop-blur-2xl rounded-2xl p-4 sm:p-5 md:p-6 h-full border border-white/40 dark:border-white/5 flex flex-col items-center justify-center text-center">
+      <div className="bg-white/75 dark:bg-slate-950/75 backdrop-blur-md rounded-2xl p-4 sm:p-5 md:p-6 h-full border border-white/40 dark:border-white/5 flex flex-col items-center justify-center text-center">
         <div className="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 bg-slate-200 dark:bg-slate-800 rounded-2xl mb-3 sm:mb-4" />
         <div className="h-7 sm:h-8 md:h-9 w-20 bg-slate-200 dark:bg-slate-800 rounded-lg mb-1" />
         <div className="h-3 w-20 bg-slate-100 dark:bg-slate-900 rounded" />

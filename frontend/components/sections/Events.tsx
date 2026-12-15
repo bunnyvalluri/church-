@@ -238,7 +238,7 @@ export default function Events({ initialEvents = [] }: { initialEvents?: Dynamic
               return (
                 <div
                   key={event.id}
-                  className="group bg-white dark:bg-slate-900/90 rounded-3xl overflow-hidden shadow-lg shadow-slate-200/50 dark:shadow-none hover:shadow-2xl dark:hover:shadow-indigo-500/10 transition-all duration-300 hover:-translate-y-1 border border-slate-200/80 dark:border-slate-800 dark:backdrop-blur-3xl flex flex-col justify-between"
+                  className="group bg-white dark:bg-slate-900/90 rounded-3xl overflow-hidden shadow-lg shadow-slate-200/50 dark:shadow-none hover:shadow-2xl dark:hover:shadow-indigo-500/10 transition-all duration-300 hover:-translate-y-1 border border-slate-200/80 dark:border-slate-800 dark:backdrop-blur-md flex flex-col justify-between"
                 >
                   <div>
                     {/* Image Banner with Smart Poster Canvas */}
