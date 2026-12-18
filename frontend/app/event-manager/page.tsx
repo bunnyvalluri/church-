@@ -2519,7 +2519,7 @@ export default function UnifiedEventManagementPortal() {
                   return filteredServices.map(srv => (
                     <div
                       key={srv.id}
-                      className="group flex items-center gap-3 p-3.5 border rounded-2xl transition-all bg-white dark:bg-slate-950/40 border-slate-200/80 dark:border-slate-800/80 hover:border-indigo-300 dark:hover:border-indigo-500/30 hover:shadow-md cursor-default"
+                      className="group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3.5 border rounded-2xl transition-all bg-white dark:bg-slate-950/40 border-slate-200/80 dark:border-slate-800/80 hover:border-indigo-300 dark:hover:border-indigo-500/30 hover:shadow-md cursor-default"
                     >
                       {/* Top Section: Thumbnail + Title + Status + Meta */}
                       <div className="flex items-start gap-3 min-w-0 flex-1">
