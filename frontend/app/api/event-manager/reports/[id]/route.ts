@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireFieldVolunteerOrDev } from "@/lib/authMiddleware";
 import { safeTriggerCompanionEvent } from "@/lib/socketTrigger";
+import { moveToTrash } from "@/lib/trashVault";
 import { promises as fs } from "fs";
 import fsSync from "fs";
 import path from "path";
@@ -67,6 +68,15 @@ export async function PUT(
     if (!isManagerOrAdmin && report.createdById !== auth.uid) {
       return NextResponse.json(
         { error: "Access denied. You can only modify your own reports." },
+        { status: 403 }
+      );
+    }
+
+    // Guard APPROVED reports: only PASTOR, ADMIN, or SUPER_ADMIN can override
+    const canOverrideApproved = ["SUPER_ADMIN", "ADMIN", "PASTOR"].includes(auth.role);
+    if (report.status === "APPROVED" && !canOverrideApproved) {
+      return NextResponse.json(
+        { error: "Approved reports are locked. Only a Pastor or Admin can modify them." },
         { status: 403 }
       );
     }
@@ -294,6 +304,11 @@ export async function DELETE(
     } catch (eventDelErr) {
       console.warn("[API/EVENT_MANAGER/REPORTS/ID/DELETE] Landing page event cleanup:", eventDelErr);
     }
+
+    // Archive to volatile encrypted Trash vault before deleting
+    await moveToTrash("REPORT", report.id, report.title, report, auth.uid).catch((e) =>
+      console.warn("[TRASH/REPORT] Archive failed:", e)
+    );
 
     // 3. Delete report. Prisma cascade delete takes care of MediaReport table rows
     await prisma.eventReport.delete({

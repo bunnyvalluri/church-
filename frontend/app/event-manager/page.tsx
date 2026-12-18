@@ -836,17 +836,18 @@ export default function UnifiedEventManagementPortal() {
     setExpandedReports(prev => ({ ...prev, [id]: !prev[id] }));
   };
 
-  // Summary counts
+  // Summary counts (attendance & offering computed from APPROVED reports)
+  const approvedReports = reports.filter(r => r.status === "APPROVED");
   const stats = {
     total: reports.length,
     pending: reports.filter(r => r.status === "PENDING").length,
-    attendance: reports.reduce((acc, curr) => acc + curr.attendanceCount, 0),
-    offering: reports.reduce((acc, curr) => acc + curr.offeringAmount, 0),
+    attendance: approvedReports.reduce((acc, curr) => acc + curr.attendanceCount, 0),
+    offering: approvedReports.reduce((acc, curr) => acc + curr.offeringAmount, 0),
   };
 
-  // Branch-wise Analytics Breakdown
+  // Branch-wise Analytics Breakdown (from APPROVED reports)
   const branchStats = branches.map(branch => {
-    const branchReports = reports.filter(r => r.branchId === branch.id);
+    const branchReports = approvedReports.filter(r => r.branchId === branch.id);
     return {
       name: branch.name,
       offering: branchReports.reduce((sum, r) => sum + r.offeringAmount, 0),
@@ -1374,16 +1375,23 @@ export default function UnifiedEventManagementPortal() {
                         {report.description || "No description provided."}
                       </p>
 
-                      {/* Stats Grid */}
-                      <div className="bg-slate-50/80 dark:bg-[#151736] border border-slate-100/80 dark:border-violet-500/15 p-3.5 rounded-xl text-xs">
-                        <div className="space-y-0.5">
-                          <span className="text-[9px] text-slate-500 dark:text-slate-400 font-black uppercase tracking-wider block">{t.eventManager?.gpsLabel || "GPS coordinates"}</span>
-                          <span className="font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 mt-0.5 text-xs">
-                            <MapPin className="w-3 h-3 text-rose-500 shrink-0" />
-                            <span className="truncate">{report.gpsLocation || (t.eventManager?.notRecorded || "Not recorded")}</span>
-                          </span>
+                      {/* GPS / Location Badge */}
+                      {report.gpsLocation ? (
+                        <div className="bg-slate-50/80 dark:bg-[#151736] border border-slate-100/80 dark:border-violet-500/15 p-3 rounded-xl text-xs">
+                          <div className="space-y-0.5">
+                            <span className="text-[9px] text-slate-500 dark:text-slate-400 font-black uppercase tracking-wider block">{t.eventManager?.gpsLabel || "GPS coordinates"}</span>
+                            <span className="font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 mt-0.5 text-xs">
+                              <MapPin className="w-3 h-3 text-rose-500 shrink-0" />
+                              <span className="truncate">{report.gpsLocation}</span>
+                            </span>
+                          </div>
                         </div>
-                      </div>
+                      ) : (
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100/80 dark:bg-[#151736] border border-slate-200/70 dark:border-violet-500/20 text-[11px] font-bold text-slate-600 dark:text-slate-300 w-fit">
+                          <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
+                          <span>{t.eventManager?.inBranchManual || "In-Branch / Manual"}</span>
+                        </div>
+                      )}
 
                       {/* Actions Row */}
                       <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center sm:justify-between border-t border-slate-100 dark:border-white/10 pt-3.5">
@@ -1396,7 +1404,7 @@ export default function UnifiedEventManagementPortal() {
                             <ChevronRight className={`w-3.5 h-3.5 text-white transition-transform duration-200 ${isExpanded ? "rotate-90" : ""}`} />
                           </button>
 
-                          {(isManagerOrAdmin || (report.createdById === user?.uid && report.status === "PENDING")) && (
+                          {(report.status !== "APPROVED" ? (isManagerOrAdmin || (report.createdById === user?.uid && report.status === "PENDING")) : ["SUPER_ADMIN", "ADMIN", "PASTOR"].includes(user?.role || "")) && (
                             <div className="flex items-center gap-1.5">
                               <button
                                 onClick={() => openEditModal(report)}
@@ -1866,21 +1874,21 @@ export default function UnifiedEventManagementPortal() {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-2xl p-4 sm:p-6 shadow-2xl max-w-lg w-full relative space-y-4 overflow-hidden"
+              className="flex flex-col max-h-[90dvh] w-full max-w-3xl overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-2xl relative"
               onClick={e => e.stopPropagation()}
             >
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-violet-500 via-indigo-500 to-purple-600" />
-              <button onClick={() => setShowCreateService(false)} className="absolute top-4 right-4 p-2 bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 rounded-full text-slate-500 dark:text-slate-400 transition-colors">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-violet-500 via-indigo-500 to-purple-600 z-10" />
+              <button onClick={() => setShowCreateService(false)} className="absolute top-3.5 right-4 z-10 p-2 bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 rounded-full text-slate-500 dark:text-slate-400 transition-colors">
                 <X className="w-4 h-4" />
               </button>
-              <div className="flex items-center gap-3 border-b border-slate-100 dark:border-white/5 pb-4 mb-4">
-                <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"><Calendar className="w-5 h-5" /></div>
-                <div>
-                  <h3 className="text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white">Create Worship Service / Event</h3>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase mt-0.5 tracking-wider">Schedule a new branch service or ministry activity</p>
+              <div className="shrink-0 flex items-center gap-3 border-b border-slate-100 dark:border-white/5 px-4 py-3 sm:px-6 pr-12 min-w-0">
+                <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shrink-0"><Calendar className="w-5 h-5" /></div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white truncate">Create Worship Service / Event</h3>
+                  <p className="text-[10px] text-slate-400 font-bold uppercase mt-0.5 tracking-wider truncate">Schedule a new branch service or ministry activity</p>
                 </div>
               </div>
-              <div className="max-h-[70vh] overflow-y-auto pr-1">
+              <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 space-y-5">
                 <EventForm
                   branches={branches}
                   onSubmit={async data => {
@@ -1976,27 +1984,29 @@ export default function UnifiedEventManagementPortal() {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-2xl p-4 sm:p-6 shadow-2xl max-w-lg w-full relative overflow-hidden"
+              className="flex flex-col max-h-[90dvh] w-full max-w-2xl overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-2xl relative"
               onClick={e => e.stopPropagation()}
             >
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-pink-500 via-rose-500 to-orange-500" />
-              <button type="button" onClick={() => setShowCreateSermon(false)} className="absolute top-4 right-4 p-2 bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 rounded-full text-slate-500 dark:text-slate-400 transition-colors">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-pink-500 via-rose-500 to-orange-500 z-10" />
+              <button type="button" onClick={() => setShowCreateSermon(false)} className="absolute top-3.5 right-4 z-10 p-2 bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 rounded-full text-slate-500 dark:text-slate-400 transition-colors">
                 <X className="w-4 h-4" />
               </button>
-              <div className="flex items-center gap-3 border-b border-slate-100 dark:border-white/5 pb-4 mb-5">
-                <div className="p-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400"><Play className="w-5 h-5" /></div>
-                <div>
-                  <h3 className="text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white">Create Sermon</h3>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase mt-0.5 tracking-wider">Upload a new sermon or message recording</p>
+              <div className="shrink-0 flex items-center gap-3 border-b border-slate-100 dark:border-white/5 px-4 py-3 sm:px-6 pr-12 min-w-0">
+                <div className="p-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 shrink-0"><Play className="w-5 h-5" /></div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white truncate">Create Sermon</h3>
+                  <p className="text-[10px] text-slate-400 font-bold uppercase mt-0.5 tracking-wider truncate">Upload a new sermon or message recording</p>
                 </div>
               </div>
-              <SermonInlineForm
-                onClose={() => setShowCreateSermon(false)}
-                onSuccess={(title: string) => {
-                  setShowCreateSermon(false);
-                  showToast("✅ Sermon Created", `Successfully created sermon "${title}".`);
-                }}
-              />
+              <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 space-y-4">
+                <SermonInlineForm
+                  onClose={() => setShowCreateSermon(false)}
+                  onSuccess={(title: string) => {
+                    setShowCreateSermon(false);
+                    showToast("✅ Sermon Created", `Successfully created sermon "${title}".`);
+                  }}
+                />
+              </div>
             </motion.div>
           </div>
         )}
@@ -2023,14 +2033,14 @@ export default function UnifiedEventManagementPortal() {
               </button>
 
               {/* Header */}
-              <div className="px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-800/80 space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-2xl bg-gradient-to-tr from-fuchsia-600 to-purple-600 text-white shadow-md shadow-fuchsia-500/20">
+              <div className="px-4 sm:px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-800/80 space-y-4">
+                <div className="flex items-center gap-3 pr-12 min-w-0">
+                  <div className="p-2.5 rounded-2xl bg-gradient-to-tr from-fuchsia-600 to-purple-600 text-white shadow-md shadow-fuchsia-500/20 shrink-0">
                     <Mic2 className="w-5 h-5" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-base font-black tracking-tight text-slate-900 dark:text-white">MANAGE SERMON LIBRARY</h3>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-extrabold uppercase mt-0.5 tracking-wider">CREATE · READ · UPDATE · DELETE SERMONS</p>
+                    <h3 className="text-base font-black tracking-tight text-slate-900 dark:text-white truncate">MANAGE SERMON LIBRARY</h3>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-extrabold uppercase mt-0.5 tracking-wider truncate">CREATE · READ · UPDATE · DELETE SERMONS</p>
                   </div>
                 </div>
 
@@ -2056,15 +2066,15 @@ export default function UnifiedEventManagementPortal() {
                 </div>
 
                 {/* Search & Filter Bar */}
-                <div className="flex items-center gap-2 pt-1 flex-wrap sm:flex-nowrap">
-                  <div className="relative flex-1 min-w-[200px]">
-                    <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
+                  <div className="relative flex-1 min-w-0">
+                    <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
                       value={sermonSearchQuery}
                       onChange={(e) => setSermonSearchQuery(e.target.value)}
-                      placeholder="Search sermons by title, pastor, scripture..."
-                      className="w-full pl-9 pr-8 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-fuchsia-500 placeholder:text-slate-400"
+                      placeholder="Search title, pastor..."
+                      className="w-full pl-10 pr-9 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-fuchsia-500 placeholder:text-slate-400"
                     />
                     {sermonSearchQuery && (
                       <button type="button" onClick={() => setSermonSearchQuery("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
@@ -2073,25 +2083,25 @@ export default function UnifiedEventManagementPortal() {
                     )}
                   </div>
 
-                  <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200/80 dark:border-slate-800 text-[10px] font-bold shrink-0">
+                  <div className="flex items-center overflow-x-auto no-scrollbar flex-nowrap gap-2 pr-4 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200/80 dark:border-slate-800 text-[10px] font-bold shrink-0">
                     <button
                       type="button"
                       onClick={() => setSermonStatusFilter("ALL")}
-                      className={`px-2.5 py-1 rounded-lg transition-all ${sermonStatusFilter === "ALL" ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm font-black" : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"}`}
+                      className={`px-2.5 py-1 rounded-lg transition-all whitespace-nowrap shrink-0 ${sermonStatusFilter === "ALL" ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm font-black" : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"}`}
                     >
                       All ({sermonsList.length})
                     </button>
                     <button
                       type="button"
                       onClick={() => setSermonStatusFilter("PUBLISHED")}
-                      className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 ${sermonStatusFilter === "PUBLISHED" ? "bg-emerald-500 text-white font-black shadow-sm" : "text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10"}`}
+                      className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 whitespace-nowrap shrink-0 ${sermonStatusFilter === "PUBLISHED" ? "bg-emerald-500 text-white font-black shadow-sm" : "text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10"}`}
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-current" /> Published ({sermonsList.filter(s => s.status === "PUBLISHED" || s.visibility === "PUBLIC").length})
                     </button>
                     <button
                       type="button"
                       onClick={() => setSermonStatusFilter("DRAFT")}
-                      className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 ${sermonStatusFilter === "DRAFT" ? "bg-amber-500 text-white font-black shadow-sm" : "text-amber-600 dark:text-amber-400 hover:bg-amber-500/10"}`}
+                      className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 whitespace-nowrap shrink-0 ${sermonStatusFilter === "DRAFT" ? "bg-amber-500 text-white font-black shadow-sm" : "text-amber-600 dark:text-amber-400 hover:bg-amber-500/10"}`}
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-current" /> Draft ({sermonsList.filter(s => s.status !== "PUBLISHED" && s.visibility !== "PUBLIC").length})
                     </button>
@@ -2204,76 +2214,105 @@ export default function UnifiedEventManagementPortal() {
                   return filteredSermons.map(sermon => (
                     <div
                       key={sermon.id}
-                      className={`group flex items-center gap-3 p-3.5 border rounded-2xl transition-all cursor-default ${
+                      className={`group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3.5 border rounded-2xl transition-all cursor-default ${
                         viewingSermon?.id === sermon.id
                           ? 'bg-fuchsia-50 dark:bg-fuchsia-950/30 border-fuchsia-300 dark:border-fuchsia-500/40 shadow-sm'
                           : 'bg-white dark:bg-slate-950/40 border-slate-200/80 dark:border-slate-800/80 hover:border-fuchsia-300 dark:hover:border-fuchsia-500/30 hover:shadow-md'
                       }`}
                     >
-                      {/* Thumbnail / Icon */}
-                      <div className="w-11 h-11 rounded-xl overflow-hidden bg-gradient-to-br from-fuchsia-500 to-purple-600 shrink-0 flex items-center justify-center shadow-xs">
-                        {sermon.thumbnail ? (
-                          <img src={sermon.thumbnail} alt={sermon.title} className="w-full h-full object-cover" />
-                        ) : (
-                          <Mic2 className="w-5 h-5 text-white" />
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <h4 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">{sermon.title}</h4>
-                          <span className={`px-2 py-0.5 text-[9px] font-black rounded-md uppercase border ${
-                            sermon.status === 'PUBLISHED' || sermon.visibility === 'PUBLIC'
-                              ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20'
-                              : 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-500/20'
-                          }`}>
-                            {sermon.status || sermon.visibility || 'PUBLISHED'}
-                          </span>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-[10px] text-slate-500 dark:text-slate-400 font-semibold">
-                          <span className="text-fuchsia-600 dark:text-fuchsia-400 font-bold">By {sermon.pastor || sermon.speaker || 'Pastor'}</span>
-                          <span>•</span>
-                          <span>{sermon.category || 'General'}</span>
-                          <span>•</span>
-                          <span>{sermon.date ? new Date(sermon.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'TBA'}</span>
-                          {(sermon.bibleVerse || sermon.scripture) && (
-                            <>
-                              <span>•</span>
-                              <span className="text-purple-600 dark:text-purple-400 font-bold">{sermon.bibleVerse || sermon.scripture}</span>
-                            </>
+                      {/* Top Section: Thumbnail + Title + Status + Meta */}
+                      <div className="flex items-start gap-3 min-w-0 flex-1">
+                        <div className="h-12 w-12 rounded-xl overflow-hidden bg-gradient-to-br from-fuchsia-500 to-purple-600 shrink-0 flex items-center justify-center shadow-xs">
+                          {sermon.thumbnail ? (
+                            <img src={sermon.thumbnail} alt={sermon.title} className="w-full h-full object-cover" />
+                          ) : (
+                            <Mic2 className="w-5 h-5 text-white" />
                           )}
                         </div>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <h4 className="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">{sermon.title}</h4>
+                            <span className={`px-2 py-0.5 text-[9px] font-black rounded-md uppercase border shrink-0 ${
+                              sermon.status === 'PUBLISHED' || sermon.visibility === 'PUBLIC'
+                                ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20'
+                                : 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-500/20'
+                            }`}>
+                              {sermon.status || sermon.visibility || 'PUBLISHED'}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 font-semibold">
+                            <span className="text-fuchsia-600 dark:text-fuchsia-400 font-bold">By {sermon.pastor || sermon.speaker || 'Pastor'}</span>
+                            <span>•</span>
+                            <span>{sermon.category || 'General'}</span>
+                            <span>•</span>
+                            <span>{sermon.date ? new Date(sermon.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'TBA'}</span>
+                            {(sermon.bibleVerse || sermon.scripture) && (
+                              <>
+                                <span>•</span>
+                                <span className="text-purple-600 dark:text-purple-400 font-bold">{sermon.bibleVerse || sermon.scripture}</span>
+                              </>
+                            )}
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1 shrink-0">
+                      <div className="flex items-center justify-end gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={async (e) => {
+                            e.stopPropagation();
+                            const isPub = sermon.status === 'PUBLISHED' || sermon.visibility === 'PUBLIC';
+                            const nextStatus = isPub ? 'DRAFT' : 'PUBLISHED';
+                            const nextVisibility = isPub ? 'PRIVATE' : 'PUBLIC';
+                            setSermonsList(prev => prev.map(item => item.id === sermon.id ? { ...item, status: nextStatus, visibility: nextVisibility } : item));
+                            try {
+                              const res = await fetch(`/api/pastor/sermons?id=${sermon.id}`, {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ status: nextStatus, visibility: nextVisibility }),
+                              });
+                              if (!res.ok) throw new Error('Failed to update sermon status');
+                            } catch {
+                              setSermonsList(prev => prev.map(item => item.id === sermon.id ? { ...item, status: sermon.status, visibility: sermon.visibility } : item));
+                            }
+                          }}
+                          className={`px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold transition-colors ${
+                            (sermon.status === 'PUBLISHED' || sermon.visibility === 'PUBLIC')
+                              ? 'bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300'
+                              : 'bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
+                          }`}
+                        >
+                          {(sermon.status === 'PUBLISHED' || sermon.visibility === 'PUBLIC') ? 'Unpublish' : 'Publish'}
+                        </button>
                         {/* Read */}
                         <button
                           type="button"
                           title="View Details"
                           onClick={() => setViewingSermon(viewingSermon?.id === sermon.id ? null : sermon)}
-                          className={`p-2 rounded-xl transition-colors ${
+                          className={`h-9 w-9 flex items-center justify-center rounded-xl transition-colors ${
                             viewingSermon?.id === sermon.id
                               ? 'bg-fuchsia-600 text-white shadow-sm'
                               : 'bg-fuchsia-50 hover:bg-fuchsia-100 dark:bg-fuchsia-950/40 dark:hover:bg-fuchsia-900/60 text-fuchsia-600 dark:text-fuchsia-400'
                           }`}
                         >
-                          <Eye className="w-3.5 h-3.5" />
+                          <Eye className="w-4 h-4" />
                         </button>
                         {/* Update */}
                         <button
                           type="button"
                           title="Edit Sermon"
                           onClick={() => { setEditingSermon(sermon); setShowEditSermon(true); setViewingSermon(null); }}
-                          className="p-2 bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 dark:hover:bg-purple-900/60 text-purple-600 dark:text-purple-400 rounded-xl transition-colors"
+                          className="h-9 w-9 flex items-center justify-center bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 dark:hover:bg-purple-900/60 text-purple-600 dark:text-purple-400 rounded-xl transition-colors"
                         >
-                          <Pencil className="w-3.5 h-3.5" />
+                          <Pencil className="w-4 h-4" />
                         </button>
                         {/* Delete */}
                         <button
                           type="button"
                           title="Delete Sermon"
                           onClick={() => { setDeletingSermon(sermon); setViewingSermon(null); }}
-                          className="p-2 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 rounded-xl transition-colors"
+                          className="h-9 w-9 flex items-center justify-center bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 rounded-xl transition-colors"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
@@ -2282,36 +2321,38 @@ export default function UnifiedEventManagementPortal() {
               </div>
 
               {/* Footer */}
-              <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-3 flex-wrap">
-                {showClearSermonsConfirm ? (
-                  <div className="flex items-center gap-2 animate-in fade-in duration-200">
-                    <span className="text-xs font-bold text-rose-600 dark:text-rose-400">Clear all static sermons?</span>
+              <div className="px-4 sm:px-6 py-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-3 flex-wrap">
+                {["ADMIN", "SUPER_ADMIN"].includes(user?.role || "") && sermonsList.length > 0 ? (
+                  showClearSermonsConfirm ? (
+                    <div className="flex items-center gap-2 animate-in fade-in duration-200">
+                      <span className="text-xs font-bold text-rose-600 dark:text-rose-400">Clear all static sermons?</span>
+                      <button
+                        type="button"
+                        disabled={clearingSeeded}
+                        onClick={() => clearSeededSermons()}
+                        className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1 active:scale-95 transition-all"
+                      >
+                        {clearingSeeded ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Confirm Clear"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowClearSermonsConfirm(false)}
+                        className="px-3 py-1.5 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
                     <button
                       type="button"
-                      disabled={clearingSeeded}
-                      onClick={() => clearSeededSermons()}
-                      className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1 active:scale-95 transition-all"
+                      onClick={() => setShowClearSermonsConfirm(true)}
+                      disabled={clearingSeeded || loadingSermons}
+                      className="flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/50 rounded-xl border border-rose-200/80 dark:border-rose-900/40 disabled:opacity-50 transition-colors"
                     >
-                      {clearingSeeded ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Confirm Clear"}
+                      <Trash2 className="w-3.5 h-3.5" /> Clear All Static Sermons
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowClearSermonsConfirm(false)}
-                      className="px-3 py-1.5 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setShowClearSermonsConfirm(true)}
-                    disabled={clearingSeeded || loadingSermons}
-                    className="flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/50 rounded-xl border border-rose-200/80 dark:border-rose-900/40 disabled:opacity-50 transition-colors"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" /> Clear All Static Sermons
-                  </button>
-                )}
+                  )
+                ) : <div />}
                 <button
                   type="button"
                   onClick={() => { setShowManageSermons(false); setViewingSermon(null); }}
@@ -2346,14 +2387,14 @@ export default function UnifiedEventManagementPortal() {
               </button>
 
               {/* Header */}
-              <div className="px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-800/80 space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/20">
+              <div className="px-4 sm:px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-800/80 space-y-4">
+                <div className="flex items-center gap-3 pr-12 min-w-0">
+                  <div className="p-2.5 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/20 shrink-0">
                     <Calendar className="w-5 h-5" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-base font-black tracking-tight text-slate-900 dark:text-white">MANAGE LANDING PAGE EVENTS & SERVICES</h3>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-extrabold uppercase mt-0.5 tracking-wider">CREATE · READ · UPDATE · DELETE PUBLISHED EVENTS</p>
+                    <h3 className="text-base font-black tracking-tight text-slate-900 dark:text-white truncate">MANAGE LANDING PAGE EVENTS & SERVICES</h3>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-extrabold uppercase mt-0.5 tracking-wider truncate">CREATE · READ · UPDATE · DELETE PUBLISHED EVENTS</p>
                   </div>
                 </div>
 
@@ -2379,15 +2420,15 @@ export default function UnifiedEventManagementPortal() {
                 </div>
 
                 {/* Search & Filter Bar */}
-                <div className="flex items-center gap-2 pt-1 flex-wrap sm:flex-nowrap">
-                  <div className="relative flex-1 min-w-[200px]">
-                    <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
+                  <div className="relative flex-1 min-w-0">
+                    <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
                       value={serviceSearchQuery}
                       onChange={(e) => setServiceSearchQuery(e.target.value)}
-                      placeholder="Search events by title, venue, category..."
-                      className="w-full pl-9 pr-8 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder:text-slate-400"
+                      placeholder="Search title, venue..."
+                      className="w-full pl-10 pr-9 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder:text-slate-400"
                     />
                     {serviceSearchQuery && (
                       <button type="button" onClick={() => setServiceSearchQuery("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
@@ -2396,25 +2437,25 @@ export default function UnifiedEventManagementPortal() {
                     )}
                   </div>
 
-                  <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200/80 dark:border-slate-800 text-[10px] font-bold shrink-0">
+                  <div className="flex items-center overflow-x-auto no-scrollbar flex-nowrap gap-2 pr-4 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200/80 dark:border-slate-800 text-[10px] font-bold shrink-0">
                     <button
                       type="button"
                       onClick={() => setServiceStatusFilter("ALL")}
-                      className={`px-2.5 py-1 rounded-lg transition-all ${serviceStatusFilter === "ALL" ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm font-black" : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"}`}
+                      className={`px-2.5 py-1 rounded-lg transition-all whitespace-nowrap shrink-0 ${serviceStatusFilter === "ALL" ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm font-black" : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"}`}
                     >
                       All ({servicesList.length})
                     </button>
                     <button
                       type="button"
                       onClick={() => setServiceStatusFilter("PUBLISHED")}
-                      className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 ${serviceStatusFilter === "PUBLISHED" ? "bg-emerald-500 text-white font-black shadow-sm" : "text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10"}`}
+                      className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 whitespace-nowrap shrink-0 ${serviceStatusFilter === "PUBLISHED" ? "bg-emerald-500 text-white font-black shadow-sm" : "text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10"}`}
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-current" /> Published ({servicesList.filter(s => s.status === "PUBLISHED" || s.isPublished).length})
                     </button>
                     <button
                       type="button"
                       onClick={() => setServiceStatusFilter("DRAFT")}
-                      className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 ${serviceStatusFilter === "DRAFT" ? "bg-amber-500 text-white font-black shadow-sm" : "text-amber-600 dark:text-amber-400 hover:bg-amber-500/10"}`}
+                      className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 whitespace-nowrap shrink-0 ${serviceStatusFilter === "DRAFT" ? "bg-amber-500 text-white font-black shadow-sm" : "text-amber-600 dark:text-amber-400 hover:bg-amber-500/10"}`}
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-current" /> Draft ({servicesList.filter(s => s.status !== "PUBLISHED" && !s.isPublished).length})
                     </button>
@@ -2480,48 +2521,52 @@ export default function UnifiedEventManagementPortal() {
                       key={srv.id}
                       className="group flex items-center gap-3 p-3.5 border rounded-2xl transition-all bg-white dark:bg-slate-950/40 border-slate-200/80 dark:border-slate-800/80 hover:border-indigo-300 dark:hover:border-indigo-500/30 hover:shadow-md cursor-default"
                     >
-                      {/* Image / Category Icon */}
-                      <div className="w-11 h-11 rounded-xl overflow-hidden bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-slate-800 dark:to-slate-900 border border-slate-200/60 dark:border-slate-700 shrink-0 flex items-center justify-center shadow-xs">
-                        {srv.image && srv.image !== '/images/default-event.jpg' ? (
-                          <img src={srv.image} alt={srv.title} className="w-full h-full object-cover" />
-                        ) : (
-                          <Calendar className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <h4 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">{srv.title}</h4>
-                          <span className={`px-2 py-0.5 text-[9px] font-black rounded-md uppercase border ${
-                            srv.status === 'PUBLISHED' || srv.isPublished
-                              ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20'
-                              : 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-500/20'
-                          }`}>
-                            {srv.status || (srv.isPublished ? 'PUBLISHED' : 'DRAFT')}
-                          </span>
+                      {/* Top Section: Thumbnail + Title + Status + Meta */}
+                      <div className="flex items-start gap-3 min-w-0 flex-1">
+                        <div className="h-12 w-12 rounded-lg overflow-hidden bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-slate-800 dark:to-slate-900 border border-slate-200/60 dark:border-slate-700 shrink-0 flex items-center justify-center shadow-xs">
+                          {srv.image && srv.image !== '/images/default-event.jpg' ? (
+                            <img src={srv.image} alt={srv.title} className="w-full h-full object-cover" />
+                          ) : (
+                            <Calendar className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                          )}
                         </div>
-                        <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-[10px] text-slate-500 dark:text-slate-400 font-semibold">
-                          <span className="text-indigo-600 dark:text-indigo-400 font-bold">{srv.category || 'Worship'}</span>
-                          <span>•</span>
-                          <span>{srv.date ? new Date(srv.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'TBA'}</span>
-                          {srv.time && (
-                            <>
-                              <span>•</span>
-                              <span>{srv.time}</span>
-                            </>
-                          )}
-                          {srv.location && (
-                            <>
-                              <span>•</span>
-                              <span className="truncate max-w-[140px] text-slate-700 dark:text-slate-300">{srv.location}</span>
-                            </>
-                          )}
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <h4 className="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">{srv.title}</h4>
+                            <span className={`px-2 py-0.5 text-[9px] font-black rounded-md uppercase border shrink-0 ${
+                              srv.status === 'PUBLISHED' || srv.isPublished
+                                ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20'
+                                : 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-500/20'
+                            }`}>
+                              {srv.status || (srv.isPublished ? 'PUBLISHED' : 'DRAFT')}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 font-semibold">
+                            <span className="text-indigo-600 dark:text-indigo-400 font-bold">{srv.category || 'Worship'}</span>
+                            <span>•</span>
+                            <span>{srv.date ? new Date(srv.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'TBA'}</span>
+                            {srv.time && (
+                              <>
+                                <span>•</span>
+                                <span>{srv.time}</span>
+                              </>
+                            )}
+                            {srv.location && (
+                              <>
+                                <span>•</span>
+                                <span className="text-slate-700 dark:text-slate-300">{srv.location}</span>
+                              </>
+                            )}
+                          </div>
                         </div>
                       </div>
 
                       {/* Actions */}
                       {confirmDeleteServiceId === srv.id ? (
-                        <div className="flex items-center gap-1.5 animate-in fade-in duration-200 shrink-0">
-                          <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400">Delete?</span>
+                        <div className="flex items-center justify-end gap-1.5 animate-in fade-in duration-200 shrink-0">
+                          <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400">
+                            {(srv.status === 'PUBLISHED' || srv.isPublished) ? 'Delete live event?' : 'Delete?'}
+                          </span>
                           <button
                             type="button"
                             disabled={deletingServiceId === srv.id}
@@ -2530,7 +2575,7 @@ export default function UnifiedEventManagementPortal() {
                               handleDeleteService(srv.id);
                               setConfirmDeleteServiceId(null);
                             }}
-                            className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[10px] font-extrabold shadow-sm flex items-center gap-1 transition-all active:scale-95"
+                            className="px-2.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[10px] font-extrabold shadow-sm flex items-center gap-1 transition-all active:scale-95"
                           >
                             {deletingServiceId === srv.id ? <Loader2 className="w-3 h-3 animate-spin" /> : "Confirm"}
                           </button>
@@ -2540,20 +2585,46 @@ export default function UnifiedEventManagementPortal() {
                               e.stopPropagation();
                               setConfirmDeleteServiceId(null);
                             }}
-                            className="px-2 py-1 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-[10px] font-bold transition-all"
+                            className="px-2 py-1.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-[10px] font-bold transition-all"
                           >
                             Cancel
                           </button>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-1 shrink-0">
+                        <div className="flex items-center justify-end gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={async (e) => {
+                              e.stopPropagation();
+                              const isPub = srv.status === 'PUBLISHED' || srv.isPublished;
+                              const nextStatus = isPub ? 'DRAFT' : 'PUBLISHED';
+                              setServicesList(prev => prev.map(item => item.id === srv.id ? { ...item, status: nextStatus, isPublished: !isPub } : item));
+                              try {
+                                const res = await fetch(`/api/events/${srv.id}`, {
+                                  method: 'PATCH',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({ status: nextStatus }),
+                                });
+                                if (!res.ok) throw new Error('Failed to update status');
+                              } catch {
+                                setServicesList(prev => prev.map(item => item.id === srv.id ? { ...item, status: srv.status, isPublished: srv.isPublished } : item));
+                              }
+                            }}
+                            className={`px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold transition-colors ${
+                              (srv.status === 'PUBLISHED' || srv.isPublished)
+                                ? 'bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300'
+                                : 'bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
+                            }`}
+                          >
+                            {(srv.status === 'PUBLISHED' || srv.isPublished) ? 'Unpublish' : 'Publish'}
+                          </button>
                           <button
                             type="button"
                             title="Edit Event"
                             onClick={() => { setEditingService(srv); setShowEditService(true); }}
-                            className="p-2 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400 rounded-xl transition-colors"
+                            className="h-9 w-9 flex items-center justify-center bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400 rounded-xl transition-colors"
                           >
-                            <Pencil className="w-3.5 h-3.5" />
+                            <Pencil className="w-4 h-4" />
                           </button>
                           <button
                             type="button"
@@ -2562,9 +2633,9 @@ export default function UnifiedEventManagementPortal() {
                               e.stopPropagation();
                               setConfirmDeleteServiceId(srv.id);
                             }}
-                            className="p-2 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 rounded-xl transition-colors"
+                            className="h-9 w-9 flex items-center justify-center bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 rounded-xl transition-colors"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
                       )}
@@ -2574,36 +2645,38 @@ export default function UnifiedEventManagementPortal() {
               </div>
 
               {/* Footer */}
-              <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-3 flex-wrap">
-                {showClearServicesConfirm ? (
-                  <div className="flex items-center gap-2 animate-in fade-in duration-200">
-                    <span className="text-xs font-bold text-rose-600 dark:text-rose-400">Clear all sample events?</span>
+              <div className="px-4 sm:px-6 py-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-3 flex-wrap">
+                {["ADMIN", "SUPER_ADMIN"].includes(user?.role || "") ? (
+                  showClearServicesConfirm ? (
+                    <div className="flex items-center gap-2 animate-in fade-in duration-200">
+                      <span className="text-xs font-bold text-rose-600 dark:text-rose-400">Clear all sample events?</span>
+                      <button
+                        type="button"
+                        disabled={clearingSeededServices}
+                        onClick={() => clearSeededServices()}
+                        className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1 active:scale-95 transition-all"
+                      >
+                        {clearingSeededServices ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Confirm Clear"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowClearServicesConfirm(false)}
+                        className="px-3 py-1.5 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
                     <button
                       type="button"
-                      disabled={clearingSeededServices}
-                      onClick={() => clearSeededServices()}
-                      className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1 active:scale-95 transition-all"
+                      onClick={() => setShowClearServicesConfirm(true)}
+                      disabled={clearingSeededServices || loadingServices}
+                      className="flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/50 rounded-xl border border-rose-200/80 dark:border-rose-900/40 disabled:opacity-50 transition-colors"
                     >
-                      {clearingSeededServices ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Confirm Clear"}
+                      <Trash2 className="w-3.5 h-3.5" /> Clear Sample Events
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowClearServicesConfirm(false)}
-                      className="px-3 py-1.5 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setShowClearServicesConfirm(true)}
-                    disabled={clearingSeededServices || loadingServices}
-                    className="flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/50 rounded-xl border border-rose-200/80 dark:border-rose-900/40 disabled:opacity-50 transition-colors"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" /> Clear Sample Events
-                  </button>
-                )}
+                  )
+                ) : <div />}
                 <button
                   type="button"
                   onClick={() => setShowManageServices(false)}
@@ -2639,22 +2712,22 @@ export default function UnifiedEventManagementPortal() {
               </button>
 
               {/* Header */}
-              <div className="px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-800/80 space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-2xl bg-gradient-to-tr from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-500/20">
+              <div className="px-4 sm:px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-800/80 space-y-4">
+                <div className="flex items-center gap-3 pr-12 min-w-0">
+                  <div className="p-2.5 rounded-2xl bg-gradient-to-tr from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-500/20 shrink-0">
                     <ClipboardList className="w-5 h-5" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-base font-black tracking-tight text-slate-900 dark:text-white">MANAGE EVENT REPORTS</h3>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-extrabold uppercase mt-0.5 tracking-wider">CREATE · READ · UPDATE · DELETE</p>
+                    <h3 className="text-base font-black tracking-tight text-slate-900 dark:text-white truncate">MANAGE EVENT REPORTS</h3>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-extrabold uppercase mt-0.5 tracking-wider truncate">CREATE · READ · UPDATE · DELETE</p>
                   </div>
                 </div>
 
                 {/* Primary Action Buttons */}
-                <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex flex-wrap items-center gap-2">
                   <a
                     href="/event-manager/report"
-                    className="flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white rounded-xl text-xs font-bold transition-all active:scale-95 shadow-md shadow-violet-500/20"
+                    className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2 bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white rounded-xl text-xs font-bold transition-all active:scale-95 shadow-md shadow-violet-500/20"
                   >
                     <PlusCircle className="w-4 h-4" /> Create New Report
                   </a>
@@ -2672,21 +2745,21 @@ export default function UnifiedEventManagementPortal() {
                   >
                     <Calendar className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" /> Manage Landing Page Events
                   </button>
-                  <span className="ml-auto text-[11px] font-black text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">
+                  <span className="ml-auto text-[11px] font-black text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0">
                     {eventsReportList.length} report{eventsReportList.length !== 1 ? 's' : ''}
                   </span>
                 </div>
 
                 {/* Search & Filter Bar */}
-                <div className="flex items-center gap-2 pt-1 flex-wrap sm:flex-nowrap">
-                  <div className="relative flex-1 min-w-[200px]">
-                    <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
+                  <div className="relative flex-1 min-w-0">
+                    <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
                       value={reportSearchQuery}
                       onChange={(e) => setReportSearchQuery(e.target.value)}
-                      placeholder="Search reports by title or branch..."
-                      className="w-full pl-9 pr-8 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder:text-slate-400"
+                      placeholder="Search title or branch..."
+                      className="w-full pl-10 pr-9 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder:text-slate-400"
                     />
                     {reportSearchQuery && (
                       <button type="button" onClick={() => setReportSearchQuery("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
@@ -2695,32 +2768,32 @@ export default function UnifiedEventManagementPortal() {
                     )}
                   </div>
 
-                  <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200/80 dark:border-slate-800 text-[10px] font-bold shrink-0">
+                  <div className="flex items-center overflow-x-auto no-scrollbar flex-nowrap gap-2 pr-4 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200/80 dark:border-slate-800 text-[10px] font-bold shrink-0">
                     <button
                       type="button"
                       onClick={() => setReportStatusFilter("ALL")}
-                      className={`px-2.5 py-1 rounded-lg transition-all ${reportStatusFilter === "ALL" ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm font-black" : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"}`}
+                      className={`px-2.5 py-1 rounded-lg transition-all whitespace-nowrap shrink-0 ${reportStatusFilter === "ALL" ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm font-black" : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"}`}
                     >
                       All ({eventsReportList.length})
                     </button>
                     <button
                       type="button"
                       onClick={() => setReportStatusFilter("APPROVED")}
-                      className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 ${reportStatusFilter === "APPROVED" ? "bg-emerald-500 text-white font-black shadow-sm" : "text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10"}`}
+                      className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 whitespace-nowrap shrink-0 ${reportStatusFilter === "APPROVED" ? "bg-emerald-500 text-white font-black shadow-sm" : "text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10"}`}
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-current" /> Approved ({eventsReportList.filter(r => r.status === "APPROVED").length})
                     </button>
                     <button
                       type="button"
                       onClick={() => setReportStatusFilter("PENDING")}
-                      className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 ${reportStatusFilter === "PENDING" ? "bg-amber-500 text-white font-black shadow-sm" : "text-amber-600 dark:text-amber-400 hover:bg-amber-500/10"}`}
+                      className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 whitespace-nowrap shrink-0 ${reportStatusFilter === "PENDING" ? "bg-amber-500 text-white font-black shadow-sm" : "text-amber-600 dark:text-amber-400 hover:bg-amber-500/10"}`}
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-current" /> Pending ({eventsReportList.filter(r => r.status === "PENDING").length})
                     </button>
                     <button
                       type="button"
                       onClick={() => setReportStatusFilter("REJECTED")}
-                      className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 ${reportStatusFilter === "REJECTED" ? "bg-rose-500 text-white font-black shadow-sm" : "text-rose-600 dark:text-rose-400 hover:bg-rose-500/10"}`}
+                      className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 whitespace-nowrap shrink-0 ${reportStatusFilter === "REJECTED" ? "bg-rose-500 text-white font-black shadow-sm" : "text-rose-600 dark:text-rose-400 hover:bg-rose-500/10"}`}
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-current" /> Rejected ({eventsReportList.filter(r => r.status === "REJECTED").length})
                     </button>
@@ -2834,27 +2907,32 @@ export default function UnifiedEventManagementPortal() {
                     );
                   }
 
-                  return filteredReports.map(report => (
+                  const canOverrideApproved = ["SUPER_ADMIN", "ADMIN", "PASTOR"].includes(user?.role || "");
+                  return filteredReports.map(report => {
+                    const isLocked = report.status === "APPROVED" && !canOverrideApproved;
+                    return (
                     <div
                       key={report.id}
-                      className={`group flex items-center gap-3 p-3.5 border rounded-2xl transition-all cursor-default ${
+                      className={`group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3.5 border rounded-2xl transition-all cursor-default ${
                         viewingReport?.id === report.id
                           ? 'bg-violet-50 dark:bg-violet-950/40 border-violet-300 dark:border-violet-500/40 shadow-sm'
                           : 'bg-white dark:bg-slate-950/40 border-slate-200/80 dark:border-slate-800/80 hover:border-violet-300 dark:hover:border-violet-500/30 hover:shadow-md'
                       }`}
                     >
-                      {/* Status badge pill */}
-                      <span className={`px-2.5 py-1 text-[9px] font-black rounded-lg uppercase tracking-wider shrink-0 border ${
-                        report.status === 'APPROVED' ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400' :
-                        report.status === 'REJECTED' ? 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/20 text-rose-700 dark:text-rose-400' :
-                        'bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/20 text-amber-700 dark:text-amber-400'
-                      }`}>
-                        {report.status}
-                      </span>
-
-                      <div className="min-w-0 flex-1">
-                        <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate">{report.title}</h4>
-                        <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-[10px] text-slate-500 dark:text-slate-400 font-semibold">
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        {/* Top Row: Title + Status Badge */}
+                        <div className="flex items-start justify-between gap-2">
+                          <h4 className="text-sm font-semibold text-slate-900 dark:text-white line-clamp-2">{report.title}</h4>
+                          <span className={`px-2.5 py-1 text-[9px] font-black rounded-lg uppercase tracking-wider shrink-0 border ${
+                            report.status === 'APPROVED' ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400' :
+                            report.status === 'REJECTED' ? 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/20 text-rose-700 dark:text-rose-400' :
+                            'bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/20 text-amber-700 dark:text-amber-400'
+                          }`}>
+                            {report.status}
+                          </span>
+                        </div>
+                        {/* Middle Row: Branch, Date, Attendees */}
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 font-semibold">
                           <span className="text-slate-700 dark:text-slate-300">{report.branch?.name || 'General'}</span>
                           <span>•</span>
                           <span>{new Date(report.reportDate).toLocaleDateString('en-IN')}</span>
@@ -2863,45 +2941,56 @@ export default function UnifiedEventManagementPortal() {
                         </div>
                       </div>
 
-                      {/* CRUD Buttons */}
-                      <div className="flex items-center gap-1 shrink-0">
+                      {/* Bottom / Right Row: CRUD Buttons */}
+                      <div className="flex items-center justify-end gap-1.5 shrink-0">
                         <button
                           type="button"
                           title="View Details"
                           onClick={() => setViewingReport(viewingReport?.id === report.id ? null : report)}
-                          className={`p-2 rounded-xl transition-all text-xs font-bold ${
+                          className={`h-9 w-9 flex items-center justify-center rounded-xl transition-all text-xs font-bold ${
                             viewingReport?.id === report.id
                               ? 'bg-violet-600 text-white shadow-sm'
                               : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
                           }`}
                         >
-                          <Eye className="w-3.5 h-3.5" />
+                          <Eye className="w-4 h-4" />
                         </button>
                         <button
                           type="button"
-                          title="Edit Report"
-                          onClick={() => { openEditModal(report); setViewingReport(null); }}
-                          className="p-2 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400 rounded-xl transition-colors"
+                          disabled={isLocked}
+                          title={isLocked ? "Approved reports are locked — contact Admin to modify" : "Edit Report"}
+                          onClick={() => { if (!isLocked) { openEditModal(report); setViewingReport(null); } }}
+                          className={`h-9 w-9 flex items-center justify-center rounded-xl transition-colors ${
+                            isLocked
+                              ? 'bg-slate-100 dark:bg-slate-800/60 text-slate-400 cursor-not-allowed opacity-60'
+                              : 'bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400'
+                          }`}
                         >
-                          <Pencil className="w-3.5 h-3.5" />
+                          <Pencil className="w-4 h-4" />
                         </button>
                         <button
                           type="button"
-                          title="Delete Report"
-                          onClick={() => { setDeletingReport(report); setViewingReport(null); }}
-                          className="p-2 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 rounded-xl transition-colors"
+                          disabled={isLocked}
+                          title={isLocked ? "Approved reports are locked — contact Admin to modify" : "Delete Report"}
+                          onClick={() => { if (!isLocked) { setDeletingReport(report); setViewingReport(null); } }}
+                          className={`h-9 w-9 flex items-center justify-center rounded-xl transition-colors ${
+                            isLocked
+                              ? 'bg-slate-100 dark:bg-slate-800/60 text-slate-400 cursor-not-allowed opacity-60'
+                              : 'bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400'
+                          }`}
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
-                  ));
+                  );
+                  });
                 })()}
               </div>
 
               {/* Interactive Footer Filter Chips */}
-              <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-3 flex-wrap">
-                <div className="flex items-center gap-2 text-xs font-bold">
+              <div className="px-4 sm:px-6 py-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div className="flex items-center flex-wrap gap-2 text-xs font-bold">
                   <button
                     type="button"
                     onClick={() => setReportStatusFilter("APPROVED")}
@@ -2927,7 +3016,7 @@ export default function UnifiedEventManagementPortal() {
                 <button
                   type="button"
                   onClick={() => { setShowManageEvents(false); setViewingReport(null); }}
-                  className="px-4 py-2 text-xs font-extrabold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl border border-slate-200 dark:border-slate-700 transition-colors"
+                  className="w-full sm:w-auto px-4 py-2 text-xs font-extrabold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl border border-slate-200 dark:border-slate-700 transition-colors"
                 >
                   Close
                 </button>

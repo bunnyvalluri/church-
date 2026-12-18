@@ -136,6 +136,10 @@ function FieldReportFormContent() {
   const [customBranchName, setCustomBranchName] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [attendanceCount, setAttendanceCount] = useState<number>(0);
+  const [offeringAmount, setOfferingAmount] = useState<number>(0);
+  const [gpsLocation, setGpsLocation] = useState<string | null>(null);
+  const [capturingGps, setCapturingGps] = useState(false);
   const [reportDate, setReportDate] = useState(new Date().toISOString().split("T")[0]);
   const [volunteers, setVolunteers] = useState<string[]>([]);
   const [volunteerInput, setVolunteerInput] = useState("");
@@ -403,10 +407,10 @@ function FieldReportFormContent() {
       branchName,
       title,
       description,
-      attendanceCount: 0,
-      offeringAmount: 0,
+      attendanceCount: Number(attendanceCount) || 0,
+      offeringAmount: Number(offeringAmount) || 0,
       reportDate: new Date(reportDate).toISOString(),
-      gpsLocation: null,
+      gpsLocation: gpsLocation || null,
       volunteerNames: volunteers,
       images,
       videos,
@@ -764,7 +768,7 @@ function FieldReportFormContent() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Sunday Worship Service, Youth Fellowship"
+                    placeholder="e.g. Sunday Worship"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     className="w-full h-10 sm:h-11 pl-9 sm:pl-10 pr-4 rounded-xl bg-slate-50 border border-slate-200 dark:bg-slate-950/80 dark:border-white/10 dark:text-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500"
@@ -840,7 +844,7 @@ function FieldReportFormContent() {
 
                   <input
                     type="text"
-                    placeholder={volunteers.length === 0 ? "e.g. John Doe, Sarah Smith (Press Enter)" : ""}
+                    placeholder={volunteers.length === 0 ? "Add volunteer name (Enter)" : ""}
                     value={volunteerInput}
                     onChange={(e) => {
                       const val = e.target.value;
@@ -855,6 +859,69 @@ function FieldReportFormContent() {
                     className="flex-1 bg-transparent border-none text-xs font-semibold focus:outline-none focus:ring-0 dark:text-white min-w-[120px]"
                   />
                 </div>
+              </div>
+
+              {/* Total Attendance & Offering */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-black text-slate-400 dark:text-white/30 uppercase tracking-widest block">
+                    Total Attendance *
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    required
+                    value={attendanceCount}
+                    onChange={(e) => setAttendanceCount(Math.max(0, parseInt(e.target.value || "0", 10)))}
+                    placeholder="0"
+                    className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 dark:bg-slate-950/80 dark:border-white/10 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-black text-slate-400 dark:text-white/30 uppercase tracking-widest block">
+                    Offering / Tithe Collected (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={offeringAmount}
+                    onChange={(e) => setOfferingAmount(Math.max(0, parseFloat(e.target.value || "0")))}
+                    placeholder="0"
+                    className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 dark:bg-slate-950/80 dark:border-white/10 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500"
+                  />
+                </div>
+              </div>
+
+              {/* Optional GPS Capture */}
+              <div className="flex items-center justify-between gap-3 pt-1">
+                <button
+                  type="button"
+                  disabled={capturingGps}
+                  onClick={() => {
+                    if (!navigator.geolocation) {
+                      setGpsLocation("In-Branch / Manual");
+                      return;
+                    }
+                    setCapturingGps(true);
+                    navigator.geolocation.getCurrentPosition(
+                      (pos) => {
+                        setGpsLocation(`${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`);
+                        setCapturingGps(false);
+                      },
+                      () => {
+                        setGpsLocation("In-Branch / Manual");
+                        setCapturingGps(false);
+                      },
+                      { timeout: 8000 }
+                    );
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors"
+                >
+                  {capturingGps ? "Capturing GPS..." : "Capture GPS Location"}
+                </button>
+                <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                  {gpsLocation ? (gpsLocation === "In-Branch / Manual" ? "In-Branch / Manual" : `Location captured (${gpsLocation})`) : "In-Branch / Manual"}
+                </span>
               </div>
             </div>
 

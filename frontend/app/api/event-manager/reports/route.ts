@@ -24,19 +24,48 @@ export async function GET(req: Request) {
       where.status = status;
     }
 
-    const reports = await prisma.eventReport.findMany({
-      where,
-      orderBy: { reportDate: "desc" },
-      include: {
-        branch: true,
-        media: true,
-        createdBy: {
-          select: { name: true, email: true },
+    const [reports, totalReports, pendingReview, approvedAgg, branchShareRaw] = await Promise.all([
+      prisma.eventReport.findMany({
+        where,
+        orderBy: { reportDate: "desc" },
+        include: {
+          branch: true,
+          media: true,
+          createdBy: {
+            select: { name: true, email: true },
+          },
         },
+      }),
+      prisma.eventReport.count({ where }),
+      prisma.eventReport.count({ where: { ...where, status: "PENDING" } }),
+      prisma.eventReport.aggregate({
+        where: { ...where, status: "APPROVED" },
+        _sum: { attendanceCount: true, offeringAmount: true },
+      }),
+      prisma.eventReport.groupBy({
+        by: ["branchId"],
+        where: { ...where, status: "APPROVED" },
+        _sum: { attendanceCount: true, offeringAmount: true },
+        _count: { id: true },
+      }),
+    ]);
+
+    return NextResponse.json({
+      success: true,
+      reports,
+      aggregations: {
+        totalReports,
+        pendingReview,
+        totalAttendance: approvedAgg._sum.attendanceCount ?? 0,
+        totalOffering: approvedAgg._sum.offeringAmount ?? 0,
+        branchShare: branchShareRaw.map((b) => ({
+          branchId: b.branchId,
+          count: b._count.id,
+          attendance: b._sum.attendanceCount ?? 0,
+          offering: b._sum.offeringAmount ?? 0,
+        })),
       },
     });
-
-    return NextResponse.json({ success: true, reports });
   } catch (err: any) {
     console.error("[API/EVENT_MANAGER/GET] Error:", err);
     return NextResponse.json(
