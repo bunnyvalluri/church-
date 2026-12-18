@@ -1,40 +1,74 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import AdminPageTemplate from "@/components/admin/layout/AdminPageTemplate";
 import MemberManagement from "@/components/admin/MemberManagement";
 import { Users } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 
 export default function UserAccountsSettingsPage() {
-  const { getIdToken } = useAuth();
+  const { getIdToken, user: currentUser } = useAuth();
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const abortControllerRef = useRef<AbortController | null>(null);
 
-  const loadData = async () => {
-    setLoading(true);
+  const loadData = useCallback(async (silent = false) => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    if (!silent) setLoading(true);
     try {
-      const tokenPromise = getIdToken();
-      const token = await tokenPromise;
+      const token = await getIdToken();
       const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
-      const res = await fetch("/api/admin/users", { headers });
+      const res = await fetch("/api/admin/users", { headers, signal: controller.signal });
       const result = await res.json();
       if (res.ok && result.success) {
         setUsers(result.users || []);
+        setLastSyncedAt(
+          new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false,
+          })
+        );
       }
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      if (err?.name !== "AbortError") {
+        console.error(err);
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
-  };
+  }, [getIdToken]);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    loadData(false);
+    const interval = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        loadData(true);
+      }
+    }, 20000);
+    return () => {
+      clearInterval(interval);
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+    };
+  }, [loadData]);
 
   const handleRoleChange = async (userId: string, newRole: string) => {
+    const target = users.find((u) => u.id === userId || u.uid === userId);
+    const oldRole = target?.role || "MEMBER";
+    if (oldRole === newRole) return;
+    if (!window.confirm(`Change role for ${target?.name || target?.email || "this user"} from ${oldRole} → ${newRole}?`)) {
+      return;
+    }
     try {
       const token = await getIdToken();
       const headers: HeadersInit = token
@@ -54,6 +88,13 @@ export default function UserAccountsSettingsPage() {
   };
 
   const handleDeleteMember = async (id: string | number) => {
+    if (currentUser?.uid && String(id) === String(currentUser.uid)) {
+      window.alert("You cannot delete your own active admin account.");
+      return;
+    }
+    if (!window.confirm("Are you sure you want to permanently delete this user?")) {
+      return;
+    }
     try {
       const token = await getIdToken();
       const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};

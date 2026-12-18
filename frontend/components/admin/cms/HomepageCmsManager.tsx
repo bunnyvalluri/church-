@@ -268,7 +268,7 @@ export default function HomepageCmsManager() {
       )}
 
       {/* Sub Tabs Navigation */}
-      <div className="flex gap-1.5 sm:gap-2 p-1.5 bg-slate-100 dark:bg-slate-900 rounded-xl sm:rounded-2xl overflow-x-auto no-scrollbar scroll-smooth">
+      <div className="flex gap-1.5 sm:gap-2 p-1.5 pr-6 bg-slate-100 dark:bg-slate-900 rounded-xl sm:rounded-2xl overflow-x-auto no-scrollbar scroll-smooth">
         {[
           { id: "hero", label: "Hero Section", icon: Layout },
           { id: "stats", label: "Statistics & Counter Cards", icon: BarChart3 },

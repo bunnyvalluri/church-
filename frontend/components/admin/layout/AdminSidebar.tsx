@@ -463,7 +463,7 @@ export default function AdminSidebar({
   const sidebarContent = (
     <div className="flex flex-col h-full bg-white dark:bg-[#0B0C16] text-slate-700 dark:text-gray-300 border-r border-slate-200 dark:border-white/10 select-none transition-colors">
       {/* ── Brand Header ── */}
-      <div className="flex items-center justify-between h-16 px-4 border-b border-slate-200 dark:border-white/10 flex-shrink-0 bg-slate-50/80 dark:bg-[#0F1021]/80 transition-colors">
+      <div className={`flex items-center border-b border-slate-200 dark:border-white/10 flex-shrink-0 bg-slate-50/80 dark:bg-[#0F1021]/80 transition-colors ${isCollapsed ? "flex-col justify-center gap-2 py-3 px-2" : "justify-between h-16 px-4"}`}>
         <Link href="/admin/dashboard" className="flex items-center gap-3 group">
           <div className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-600 to-indigo-700 p-0.5 shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform flex-shrink-0">
             <div className="relative w-full h-full rounded-[10px] bg-slate-950 overflow-hidden">

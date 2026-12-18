@@ -54,24 +54,24 @@ export async function GET(req: Request) {
       prisma.donation.aggregate({
         where: { status: 'COMPLETED' },
         _sum: { amount: true },
-      }),
+      }).catch(() => ({ _sum: { amount: 0 } })),
       prisma.donation.aggregate({
         where: { status: 'COMPLETED', createdAt: { gte: startOfThisMonth } },
         _sum: { amount: true },
-      }),
+      }).catch(() => ({ _sum: { amount: 0 } })),
       prisma.donation.aggregate({
         where: { status: 'COMPLETED', createdAt: { gte: startOfLastMonth, lt: startOfThisMonth } },
         _sum: { amount: true },
-      }),
+      }).catch(() => ({ _sum: { amount: 0 } })),
       prisma.attendanceRecord.aggregate({
         where: { date: { gte: sevenDaysAgo } },
         _sum: { headcount: true },
-      }),
+      }).catch(() => ({ _sum: { headcount: 0 } })),
       prisma.attendanceRecord.aggregate({
         where: { date: { gte: fourteenDaysAgo, lt: sevenDaysAgo } },
         _sum: { headcount: true },
-      }),
-      prisma.event.count({ where: { date: { gte: now } } }),
+      }).catch(() => ({ _sum: { headcount: 0 } })),
+      prisma.event.count({ where: { date: { gte: now } } }).catch(() => 0),
       prisma.user.findMany({
         orderBy: { createdAt: 'desc' },
         take: 5,

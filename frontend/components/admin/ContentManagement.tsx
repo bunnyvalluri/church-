@@ -194,7 +194,7 @@ export default function ContentManagement({
     <div className="space-y-6 animate-in fade-in duration-200">
       
       {/* ─── Sub Navigation Tabs ─── */}
-      <div className="p-1.5 bg-white dark:bg-[#121324] border border-slate-200 dark:border-white/10 rounded-2xl flex gap-1.5 items-center w-max max-w-full overflow-x-auto select-none scrollbar-none shadow-sm">
+      <div className="p-1.5 pr-6 bg-white dark:bg-[#121324] border border-slate-200 dark:border-white/10 rounded-2xl flex gap-1.5 items-center w-max max-w-full overflow-x-auto select-none scrollbar-none shadow-sm">
         {[
           { id: "sermons", label: language === "te" ? "ప్రసంగాలు (లైబ్రరీ)" : language === "hi" ? "उपदेश (पुस्तकालय)" : "Sermons (Library)", icon: Play },
           { id: "events", label: language === "te" ? "కార్యక్రమాల మేనేజర్" : language === "hi" ? "कार्यक्रम प्रबंधक" : "Events Manager", icon: Calendar },
@@ -207,7 +207,7 @@ export default function ContentManagement({
             <button
               key={tab.id}
               onClick={() => setSubView(tab.id as any)}
-              className={`py-2 px-4 rounded-xl flex items-center gap-2 text-xs font-bold transition-all ${
+              className={`py-2 px-4 rounded-xl flex items-center gap-2 text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
                 isSelected
                   ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/25 border border-indigo-500"
                   : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5"

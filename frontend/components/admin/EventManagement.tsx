@@ -413,7 +413,7 @@ export default function EventManagement() {
       </div>
 
       {/* ── Tabbed View Selection ────────────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-white/10 pb-1">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pr-6 border-b border-slate-200 dark:border-white/10 pb-1">
         {[
           { id: "list", label: "Events Catalog", icon: Calendar },
           { id: "reorder", label: "Custom Layout Order", icon: ChevronUp },
@@ -427,7 +427,7 @@ export default function EventManagement() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as TabType)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-bold transition-all border-b-2 -mb-[2px] ${
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all border-b-2 -mb-[2px] ${
                 isActive
                   ? "border-indigo-600 text-indigo-600 dark:text-indigo-400 bg-indigo-50/70 dark:bg-indigo-500/10"
                   : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-white/5"
@@ -527,7 +527,7 @@ export default function EventManagement() {
                           <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">{event.branch?.name || "General"}</span>
                         </div>
                         {event.image && (
-                          <img src={event.image} alt={event.title} className="h-32 w-full object-cover rounded-xl mb-3 border border-slate-100 dark:border-white/5" />
+                          <img src={event.image} alt={event.title} className="aspect-[16/9] w-full object-cover object-top rounded-xl mb-3 border border-slate-100 dark:border-white/5" />
                         )}
                         <h3 className="text-sm font-black text-slate-900 dark:text-white line-clamp-1">{event.title}</h3>
                         <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 mt-1">{event.shortDescription || event.description}</p>

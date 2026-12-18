@@ -759,10 +759,10 @@ export default function OpenClawOrchestratorView() {
       </div>
 
       {/* Workspace Grid Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
         
         {/* Left Column: Registered Skills Explorer */}
-        <div className={`lg:col-span-5 space-y-3 ${mobileActiveTab === 'EXPLORER' ? 'block' : 'hidden lg:block'}`}>
+        <div className={`lg:col-span-5 space-y-3 lg:max-h-[calc(100vh-240px)] lg:overflow-y-auto pr-2 ${mobileActiveTab === 'EXPLORER' ? 'block' : 'hidden lg:block'}`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
             <h2 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
               <Layers className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
@@ -849,7 +849,7 @@ export default function OpenClawOrchestratorView() {
         {/* Right Column: Execution Workspace Console */}
         <div 
           ref={consoleRef}
-          className={`lg:col-span-7 space-y-4 sm:space-y-5 ${mobileActiveTab === 'CONSOLE' ? 'block' : 'hidden lg:block'}`}
+          className={`lg:col-span-7 lg:sticky lg:top-6 space-y-4 sm:space-y-5 ${mobileActiveTab === 'CONSOLE' ? 'block' : 'hidden lg:block'}`}
         >
           {activeSkill ? (
             <div className="bg-white dark:bg-[#121428] border border-slate-200 dark:border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm space-y-4 sm:space-y-5">
