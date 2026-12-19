@@ -1705,8 +1705,7 @@ export default function ChurchGalleryPage() {
               >
                 {visibleItems.map((item, index) => {
                   const isFav = favorites.has(item.id);
-                  const globalIndex = filteredItems.findIndex((fi) => fi.id === item.id);
-                  const actualLightboxIndex = globalIndex !== -1 ? globalIndex : index;
+                  const actualLightboxIndex = index;
                   const localizedItem = getLocalizedItem(item, language, gt);
 
                   return (
@@ -1716,7 +1715,7 @@ export default function ChurchGalleryPage() {
                         setLightboxIndex(actualLightboxIndex);
                         setIsSlideshowPlaying(false);
                       }}
-                      className={`cv-card group relative bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200/90 dark:border-white/10 hover:border-purple-500/60 shadow-md hover:shadow-2xl dark:shadow-lg dark:hover:shadow-purple-950/40 transition-all duration-300 hover:-translate-y-1 transform-gpu cursor-pointer flex flex-col justify-between ${
+                      className={`cv-card group relative bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200/90 dark:border-white/10 hover:border-purple-500/60 shadow-md hover:shadow-2xl dark:shadow-lg dark:hover:shadow-purple-950/40 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 transform-gpu cursor-pointer flex flex-col justify-between ${
                         viewMode === "masonry" ? "break-inside-avoid mb-5" : ""
                       }`}
                     >
@@ -1740,10 +1739,10 @@ export default function ChurchGalleryPage() {
 
                         {/* Top Badges */}
                         <div className="absolute top-0 inset-x-0 bg-gradient-to-b from-black/55 via-black/15 to-transparent p-2.5 flex items-center justify-between pointer-events-none z-20">
-                          <span className="px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-white text-[9px] sm:text-[10px] font-bold tracking-wider border border-white/15 shadow-sm">
+                          <span className="px-2 py-0.5 rounded-full bg-black/75 text-white text-[9px] sm:text-[10px] font-bold tracking-wider border border-white/15 shadow-sm">
                             #{actualLightboxIndex + 1}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full bg-purple-600/80 backdrop-blur-md text-white text-[9px] sm:text-[10px] font-bold tracking-wider border border-purple-400/30 shadow-sm">
+                          <span className="px-2 py-0.5 rounded-full bg-purple-600/90 text-white text-[9px] sm:text-[10px] font-bold tracking-wider border border-purple-400/30 shadow-sm">
                             {localizedItem.category.toUpperCase()}
                           </span>
                         </div>
@@ -1762,7 +1761,7 @@ export default function ChurchGalleryPage() {
                         )}
 
                         {/* Glass Hover Overlay with Quick Actions */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4 z-30 backdrop-blur-[2px]">
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-4 z-30">
                           <div className="flex items-center justify-center gap-2 mb-2">
                             <button
                               onClick={(e) => {
