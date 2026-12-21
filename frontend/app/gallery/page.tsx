@@ -1703,119 +1703,24 @@ export default function ChurchGalleryPage() {
                     : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
                 }
               >
-                {visibleItems.map((item, index) => {
-                  const isFav = favorites.has(item.id);
-                  const actualLightboxIndex = index;
-                  const localizedItem = getLocalizedItem(item, language, gt);
-
-                  return (
-                    <div
-                      key={item.id}
-                      onClick={() => {
-                        setLightboxIndex(actualLightboxIndex);
-                        setIsSlideshowPlaying(false);
-                      }}
-                      className={`cv-card group relative bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200/90 dark:border-white/10 hover:border-purple-500/60 shadow-md hover:shadow-2xl dark:shadow-lg dark:hover:shadow-purple-950/40 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 transform-gpu cursor-pointer flex flex-col justify-between ${
-                        viewMode === "masonry" ? "break-inside-avoid mb-5" : ""
-                      }`}
-                    >
-                      {/* Media Box */}
-                      <div
-                        className={`relative w-full overflow-hidden bg-slate-950 ${
-                          viewMode === "compact"
-                            ? "aspect-square"
-                            : viewMode === "standard"
-                            ? "aspect-[4/3]"
-                            : item.url.includes("poster") || item.category === "Special Events"
-                            ? "aspect-[3/4] sm:min-h-[280px]"
-                            : "aspect-[4/3] sm:min-h-[230px]"
-                        }`}
-                      >
-                        <GalleryCardImage
-                          src={item.url}
-                          title={localizedItem.title}
-                          priority={index < (isMobile ? 4 : 6)}
-                        />
-
-                        {/* Top Badges */}
-                        <div className="absolute top-0 inset-x-0 bg-gradient-to-b from-black/55 via-black/15 to-transparent p-2.5 flex items-center justify-between pointer-events-none z-20">
-                          <span className="px-2 py-0.5 rounded-full bg-black/75 text-white text-[9px] sm:text-[10px] font-bold tracking-wider border border-white/15 shadow-sm">
-                            #{actualLightboxIndex + 1}
-                          </span>
-                          <span className="px-2 py-0.5 rounded-full bg-purple-600/90 text-white text-[9px] sm:text-[10px] font-bold tracking-wider border border-purple-400/30 shadow-sm">
-                            {localizedItem.category.toUpperCase()}
-                          </span>
-                        </div>
-
-                        {/* Bottom Gradient Overlay on Photos (for Immersive Mode) */}
-                        {cardDisplayMode === "immersive" && viewMode !== "compact" && (
-                          <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3 pt-8 z-20 pointer-events-none">
-                            <p className="text-white text-xs sm:text-sm font-bold leading-snug line-clamp-2 drop-shadow-md">
-                              {localizedItem.title}
-                            </p>
-                            <p className="text-slate-300 text-[10px] font-medium flex items-center gap-1 mt-0.5">
-                              <MapPin className="w-2.5 h-2.5 text-purple-400" />
-                              {localizedItem.branchName}
-                            </p>
-                          </div>
-                        )}
-
-                        {/* Glass Hover Overlay with Quick Actions */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-4 z-30">
-                          <div className="flex items-center justify-center gap-2 mb-2">
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setLightboxIndex(actualLightboxIndex);
-                              }}
-                              title={gt.expandLightbox}
-                              className="w-10 h-10 rounded-xl bg-white/20 hover:bg-white text-white hover:text-slate-950 flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-all backdrop-blur-md border border-white/20"
-                            >
-                              <Maximize2 className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={(e) => handleDownload(item, e)}
-                              title={gt.downloadHighRes}
-                              className="w-10 h-10 rounded-xl bg-white/20 hover:bg-white text-white hover:text-slate-950 flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-all backdrop-blur-md border border-white/20"
-                            >
-                              <Download className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={(e) => toggleFavorite(item.id, e)}
-                              title={isFav ? gt.removeFavorite : gt.saveFavorite}
-                              className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-all backdrop-blur-md border ${
-                                isFav
-                                  ? "bg-rose-600 text-white border-rose-400"
-                                  : "bg-white/20 hover:bg-white text-white hover:text-rose-500 border-white/20"
-                              }`}
-                            >
-                              <Heart className={`w-4 h-4 ${isFav ? "fill-white" : ""}`} />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Card Details (when in detailed mode) */}
-                      {cardDisplayMode === "detailed" && viewMode !== "compact" && (
-                        <div className="p-4 sm:p-5 bg-white/95 dark:bg-slate-900/90 border-t border-slate-100 dark:border-white/5 space-y-1.5">
-                          <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
-                            <span className="flex items-center gap-1 text-purple-600 dark:text-purple-300">
-                              <MapPin className="w-3 h-3" />
-                              {localizedItem.branchName}
-                            </span>
-                            <span>{item.eventDate || "July 2026"}</span>
-                          </div>
-                          <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug group-hover:text-purple-600 dark:group-hover:text-purple-300 transition-colors">
-                            {localizedItem.title}
-                          </h4>
-                          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
-                            {localizedItem.description}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                {visibleItems.map((item, index) => (
+                  <GalleryCard
+                    key={item.id}
+                    item={item}
+                    index={index}
+                    isFav={favorites.has(item.id)}
+                    viewMode={viewMode}
+                    cardDisplayMode={cardDisplayMode}
+                    language={language}
+                    gt={gt}
+                    onOpenLightbox={(idx) => {
+                      setLightboxIndex(idx);
+                      setIsSlideshowPlaying(false);
+                    }}
+                    onDownload={handleDownload}
+                    onToggleFavorite={toggleFavorite}
+                  />
+                ))}
               </div>
 
               {/* Load More button */}
@@ -3002,6 +2907,137 @@ export default function ChurchGalleryPage() {
   );
 }
 
+// Memoized Gallery Card to prevent re-rendering the entire grid on filter/modal/favorite updates
+const GalleryCard = React.memo(function GalleryCard({
+  item,
+  index,
+  isFav,
+  viewMode,
+  cardDisplayMode,
+  language,
+  gt,
+  onOpenLightbox,
+  onDownload,
+  onToggleFavorite,
+}: {
+  item: GalleryItem;
+  index: number;
+  isFav: boolean;
+  viewMode: "masonry" | "standard" | "compact";
+  cardDisplayMode: "immersive" | "detailed";
+  language: "en" | "te" | "hi";
+  gt: GalleryTranslations;
+  onOpenLightbox: (index: number) => void;
+  onDownload: (item: GalleryItem, e: React.MouseEvent) => void;
+  onToggleFavorite: (id: string, e: React.MouseEvent) => void;
+}) {
+  const localizedItem = getLocalizedItem(item, language, gt);
+
+  return (
+    <div
+      onClick={() => onOpenLightbox(index)}
+      className={`cv-card group relative bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200/90 dark:border-white/10 hover:border-purple-500/60 transition-[transform,opacity,border-color] duration-200 hover:-translate-y-1 transform-gpu cursor-pointer flex flex-col justify-between ${
+        viewMode === "masonry" ? "break-inside-avoid mb-5" : ""
+      }`}
+    >
+      {/* Media Box */}
+      <div
+        className={`relative w-full overflow-hidden bg-slate-950 ${
+          viewMode === "compact"
+            ? "aspect-square"
+            : viewMode === "standard"
+            ? "aspect-[4/3]"
+            : item.url.includes("poster") || item.category === "Special Events"
+            ? "aspect-[3/4] sm:min-h-[280px]"
+            : "aspect-[4/3] sm:min-h-[230px]"
+        }`}
+      >
+        <GalleryCardImage
+          src={item.url}
+          title={localizedItem.title}
+          priority={index < 4}
+        />
+
+        {/* Top Badges */}
+        <div className="absolute top-0 inset-x-0 bg-gradient-to-b from-black/55 via-black/15 to-transparent p-2.5 flex items-center justify-between pointer-events-none z-20">
+          <span className="px-2 py-0.5 rounded-full bg-black/75 text-white text-[9px] sm:text-[10px] font-bold tracking-wider border border-white/15">
+            #{index + 1}
+          </span>
+          <span className="px-2 py-0.5 rounded-full bg-purple-600/90 text-white text-[9px] sm:text-[10px] font-bold tracking-wider border border-purple-400/30">
+            {localizedItem.category.toUpperCase()}
+          </span>
+        </div>
+
+        {/* Bottom Gradient Overlay on Photos (for Immersive Mode) */}
+        {cardDisplayMode === "immersive" && viewMode !== "compact" && (
+          <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3 pt-8 z-20 pointer-events-none">
+            <p className="text-white text-xs sm:text-sm font-bold leading-snug line-clamp-2">
+              {localizedItem.title}
+            </p>
+            <p className="text-slate-300 text-[10px] font-medium flex items-center gap-1 mt-0.5">
+              <MapPin className="w-2.5 h-2.5 text-purple-400" />
+              {localizedItem.branchName}
+            </p>
+          </div>
+        )}
+
+        {/* Lightweight Hover Overlay with Quick Actions */}
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-4 z-30">
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenLightbox(index);
+              }}
+              title={gt.expandLightbox}
+              className="w-10 h-10 rounded-xl bg-slate-900/80 hover:bg-white text-white hover:text-slate-950 flex items-center justify-center hover:scale-105 active:scale-95 transition-[transform,background-color,color] duration-150 border border-white/20"
+            >
+              <Maximize2 className="w-4 h-4" />
+            </button>
+            <button
+              onClick={(e) => onDownload(item, e)}
+              title={gt.downloadHighRes}
+              className="w-10 h-10 rounded-xl bg-slate-900/80 hover:bg-white text-white hover:text-slate-950 flex items-center justify-center hover:scale-105 active:scale-95 transition-[transform,background-color,color] duration-150 border border-white/20"
+            >
+              <Download className="w-4 h-4" />
+            </button>
+            <button
+              onClick={(e) => onToggleFavorite(item.id, e)}
+              title={isFav ? gt.removeFavorite : gt.saveFavorite}
+              className={`w-10 h-10 rounded-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-[transform,background-color,color] duration-150 border ${
+                isFav
+                  ? "bg-rose-600 text-white border-rose-400"
+                  : "bg-slate-900/80 hover:bg-white text-white hover:text-rose-500 border-white/20"
+              }`}
+            >
+              <Heart className={`w-4 h-4 ${isFav ? "fill-white" : ""}`} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Card Details (when in detailed mode) */}
+      {cardDisplayMode === "detailed" && viewMode !== "compact" && (
+        <div className="p-4 sm:p-5 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-white/5 space-y-1.5">
+          <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
+            <span className="flex items-center gap-1 text-purple-600 dark:text-purple-300">
+              <MapPin className="w-3 h-3" />
+              {localizedItem.branchName}
+            </span>
+            <span>{item.eventDate || "July 2026"}</span>
+          </div>
+          <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug group-hover:text-purple-600 dark:group-hover:text-purple-300 transition-colors">
+            {localizedItem.title}
+          </h4>
+          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
+            {localizedItem.description}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+});
+
 // High-Performance Optimized Gallery Card Image (Single image decode, zero GPU blur churn, instant 60fps scroll)
 const GalleryCardImage = React.memo(function GalleryCardImage({
   src,
@@ -3038,6 +3074,7 @@ const GalleryCardImage = React.memo(function GalleryCardImage({
         unoptimized
         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1440px) 33vw, 25vw"
         loading={priority ? "eager" : "lazy"}
+        decoding="async"
         priority={priority}
         className={`object-cover z-10 transform-gpu group-hover:scale-105 transition-all duration-300 ease-out drop-shadow-md ${
           isLoaded ? "opacity-100" : "opacity-0"
