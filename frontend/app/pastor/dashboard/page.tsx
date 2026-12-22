@@ -1,8 +1,14 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import dynamic from "next/dynamic";
 import PastorPageHeader from "@/components/pastor/layout/PastorPageHeader";
-import PublishSermonModal, { CreatedSermon } from "@/components/pastor/PublishSermonModal";
+import type { CreatedSermon } from "@/components/pastor/PublishSermonModal";
+
+const PublishSermonModal = dynamic(
+  () => import("@/components/pastor/PublishSermonModal"),
+  { ssr: false }
+);
 import { Users, Play, Heart, Calendar, TrendingUp, RefreshCw, AlertCircle, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -45,8 +51,14 @@ export default function PastorDashboardPage() {
   const [isPublishModalOpen, setIsPublishModalOpen] = useState<boolean>(false);
 
   const refreshDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastFetchAtRef = useRef<number>(0);
 
   const fetchSummary = useCallback(async (isBackground = false) => {
+    const now = Date.now();
+    if (isBackground && now - lastFetchAtRef.current < 15_000) {
+      return;
+    }
+    lastFetchAtRef.current = now;
     if (!isBackground) {
       setIsRefreshing(true);
     }
@@ -75,7 +87,7 @@ export default function PastorDashboardPage() {
     }
   }, []);
 
-  // Initial load + 10s visibility-aware polling + window focus revalidation
+  // Initial load + 60s visibility-aware polling + throttled window focus revalidation
   useEffect(() => {
     fetchSummary(false);
 
@@ -83,7 +95,7 @@ export default function PastorDashboardPage() {
       if (document.visibilityState === "visible") {
         fetchSummary(true);
       }
-    }, 10_000);
+    }, 60_000);
 
     const handleFocus = () => {
       if (document.visibilityState === "visible") {

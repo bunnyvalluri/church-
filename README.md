@@ -37,6 +37,7 @@ Powering real-time church operations, online stewardship, offline-first congrega
 
 - [Overview](#-overview)
 - [Core Platform Capabilities](#-core-platform-capabilities)
+- [Application Pages & Routes](#-application-pages--routes)
 - [System Architecture](#-system-architecture)
 - [Repository Structure](#-repository-structure)
 - [Technology Matrix](#-technology-matrix)
@@ -83,8 +84,219 @@ The **Kingdom of Christ Ministries Platform** is an all-in-one digital operating
 - **Asset Pipeline**: Cloudinary CDN delivery with automated WebP/AVIF transformations.
 
 #### 🩺 Automated Health Engine & Observability
-- **Continuous Telemetry**: 40+ automated health checks monitoring database pools, Redis latency, and API contracts.
+- **Automated Health Engine & Observability**: 40+ automated health checks monitoring database pools, Redis latency, and API contracts.
 - **Self-Healing Runbooks**: Automated scripts for deployment verification and recovery.
+
+---
+
+## 📄 Application Pages & Routes
+
+The platform comprises **147** Next.js App Router pages (`frontend/app/`), architected across **7 role-based and functional portals**:
+
+| Portal / Section | Pages | Primary Audience & Purpose |
+| :--- | :---: | :--- |
+| **1. Public & General** | 32 | Congregation & visitors — worship info, sermons, events, giving, prayer, and campuses |
+| **2. Auth & Portal Routing** | 10 | Unified login, registration, password recovery, and role-based portal redirection |
+| **3. Admin Portal** | 43 | System administrators — finance, attendance, CMS, RBAC, notifications, and system health |
+| **4. Pastor Portal** | 41 | Pastors & ministry leaders — sermons, prayer/member requests, groups, NGO, and reports |
+| **5. Member Portal** | 9 | Registered members — personal giving, event RSVPs, prayer requests, and profile |
+| **6. Event Manager Portal** | 4 | Event coordinators — event operations, reporting, and archive management |
+| **7. NGO Portal** | 7 | Community outreach — NGO projects, volunteer coordination, media, and donations |
+
+> Expand any section below to inspect the complete route inventory:
+
+<details>
+<summary><strong>1. Public & General Pages (32 pages)</strong></summary>
+
+- `/`
+- `/about`
+- `/about/beliefs`
+- `/about/leadership`
+- `/about/locations`
+- `/about/ministries`
+- `/about/mission`
+- `/about/pastor-message`
+- `/about/story`
+- `/contact`
+- `/donations`
+- `/events`
+- `/gallery`
+- `/get-involved`
+- `/get-involved/membership`
+- `/get-involved/serve`
+- `/get-involved/small-groups`
+- `/get-involved/volunteer`
+- `/give/receipt/[donationId]`
+- `/locations`
+- `/locations/[slug]`
+- `/membership`
+- `/memberships/visits`
+- `/offline`
+- `/prayer`
+- `/privacy`
+- `/resources`
+- `/resources/bible-study`
+- `/resources/media`
+- `/select-language`
+- `/sermons`
+- `/terms`
+
+</details>
+
+<details>
+<summary><strong>2. Authentication & Portal Routing (10 pages)</strong></summary>
+
+- `/login`
+- `/register`
+- `/forgot-password`
+- `/portal-select`
+- `/dashboard`
+- `/church-member`
+- `/field-volunteer`
+- `/pastor-portal`
+- `/event-management`
+- `/admin/login`
+
+</details>
+
+<details>
+<summary><strong>3. Admin Portal (43 pages)</strong></summary>
+
+- `/admin`
+- `/admin/dashboard`
+- `/admin/agents`
+- `/admin/antigravity-workflow`
+- `/admin/attendance`
+- `/admin/attendance/events`
+- `/admin/attendance/records`
+- `/admin/attendance/reports`
+- `/admin/content`
+- `/admin/content/announcements`
+- `/admin/content/events`
+- `/admin/content/media`
+- `/admin/content/pages`
+- `/admin/content/sermons`
+- `/admin/donations`
+- `/admin/finance`
+- `/admin/finance/accounts`
+- `/admin/finance/donations`
+- `/admin/finance/pledges`
+- `/admin/finance/transactions`
+- `/admin/firecrawl-intelligence`
+- `/admin/giving`
+- `/admin/health/routes`
+- `/admin/members`
+- `/admin/members/family-management`
+- `/admin/members/groups`
+- `/admin/members/member`
+- `/admin/members/prayer-requests`
+- `/admin/ngo`
+- `/admin/ngo/media`
+- `/admin/ngo/projects`
+- `/admin/ngo/volunteers`
+- `/admin/notifications/email`
+- `/admin/notifications/sms`
+- `/admin/notifications/sms/test`
+- `/admin/openclaw-orchestrator`
+- `/admin/settings`
+- `/admin/settings/general`
+- `/admin/settings/permissions`
+- `/admin/settings/roles`
+- `/admin/settings/security`
+- `/admin/settings/users`
+- `/admin/support/reports`
+- `/admin/system-health`
+
+</details>
+
+<details>
+<summary><strong>4. Pastor Portal (41 pages)</strong></summary>
+
+- `/pastor`
+- `/pastor/login`
+- `/pastor/dashboard`
+- `/pastor/announcements`
+- `/pastor/calendar`
+- `/pastor/events`
+- `/pastor/members`
+- `/pastor/profile`
+- `/pastor/sermons`
+- `/pastor/openclaw-orchestrator`
+- `/pastor/[...slug]`
+- `/pastor/main/dashboard`
+- `/pastor/main/bible-study-groups`
+- `/pastor/main/church-settings`
+- `/pastor/main/donations`
+- `/pastor/main/events`
+- `/pastor/main/member-requests`
+- `/pastor/main/messages`
+- `/pastor/main/ngo-media`
+- `/pastor/main/ngo-projects`
+- `/pastor/main/ngo-volunteers`
+- `/pastor/main/openclaw-orchestrator`
+- `/pastor/main/prayer-requests`
+- `/pastor/main/profile`
+- `/pastor/main/sermons`
+- `/pastor/main/small-groups`
+- `/pastor/main/volunteers`
+- `/pastor/main/[...slug]`
+- `/pastor/media/documents`
+- `/pastor/media/gallery`
+- `/pastor/media/videos`
+- `/pastor/ministry/bible-study-groups`
+- `/pastor/ministry/small-groups`
+- `/pastor/ministry/volunteers`
+- `/pastor/ngo/media`
+- `/pastor/ngo/projects`
+- `/pastor/ngo/volunteers`
+- `/pastor/reports/attendance`
+- `/pastor/reports/finance`
+- `/pastor/reports/growth`
+- `/pastor/reports/members`
+- `/pastor/settings/general`
+- `/pastor/settings/notifications`
+- `/pastor/settings/preferences`
+- `/pastor/settings/security`
+
+</details>
+
+<details>
+<summary><strong>5. Member Portal (9 pages)</strong></summary>
+
+- `/member`
+- `/member/donations`
+- `/member/events`
+- `/member/give`
+- `/member/prayers`
+- `/member/profile`
+- `/member/report`
+- `/member/sermons`
+- `/member/volunteer`
+
+</details>
+
+<details>
+<summary><strong>6. Event Manager Portal (4 pages)</strong></summary>
+
+- `/event-manager`
+- `/event-manager/login`
+- `/event-manager/report`
+- `/event-manager/trash`
+
+</details>
+
+<details>
+<summary><strong>7. NGO Portal (7 pages)</strong></summary>
+
+- `/ngo`
+- `/ngo/donations`
+- `/ngo/gallery`
+- `/ngo/projects`
+- `/ngo/projects/[id]`
+- `/ngo/videos`
+- `/ngo/volunteers`
+
+</details>
 
 ---
 
