@@ -6,7 +6,7 @@
 <br/>
 
 <a href="https://kcmchurch.vercel.app">
-  <img src="docs/assets/hero-banner.png" alt="Kingdom of Christ Ministries Banner" width="100%" style="border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15);" />
+  <img src="docs/assets/hero-banner.jpg" alt="Kingdom of Christ Ministries Banner" width="100%" style="border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15);" />
 </a>
 
 <br/><br/>
