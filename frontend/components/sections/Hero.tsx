@@ -408,19 +408,19 @@ export default function Hero({ initialHeroData, initialStatsData }: { initialHer
               {/* Primary: Plan A Visit / Join Worship */}
               <Link
                 href={hero?.ctaPrimaryHref ?? "#services"}
-                className="w-full sm:flex-1 min-h-[48px] px-6 sm:px-8 py-3.5 bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 hover:from-violet-500 hover:to-indigo-500 text-white rounded-2xl text-sm sm:text-base font-extrabold shadow-lg shadow-violet-600/30 hover:shadow-violet-600/50 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 flex items-center justify-center gap-2 border border-violet-400/30 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
+                className="w-full sm:flex-1 min-h-[48px] px-4 sm:px-5 py-3 bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 hover:from-violet-500 hover:to-indigo-500 text-white rounded-2xl text-sm sm:text-base font-extrabold shadow-lg shadow-violet-600/30 hover:shadow-violet-600/50 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 flex items-center justify-center gap-2 whitespace-nowrap border border-violet-400/30 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
               >
-                <Church className="h-4 w-4" />
+                <Church className="h-4 w-4 shrink-0" />
                 <span>{ctaPrimaryText}</span>
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4 shrink-0" />
               </Link>
 
               {/* Secondary: Watch Gallery */}
               <Link
                 href={ctaSecondaryHref}
-                className="w-full sm:flex-1 min-h-[48px] px-6 sm:px-8 py-3.5 bg-white dark:bg-white/[0.08] hover:bg-slate-50 dark:hover:bg-white/[0.14] text-slate-800 dark:text-white rounded-2xl text-sm sm:text-base font-bold shadow-sm border border-slate-200/90 dark:border-white/15 hover:border-violet-300 dark:hover:border-violet-400/40 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 flex items-center justify-center gap-2 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
+                className="w-full sm:flex-1 min-h-[48px] px-4 sm:px-5 py-3 bg-white dark:bg-white/[0.08] hover:bg-slate-50 dark:hover:bg-white/[0.14] text-slate-800 dark:text-white rounded-2xl text-sm sm:text-base font-bold shadow-sm border border-slate-200/90 dark:border-white/15 hover:border-violet-300 dark:hover:border-violet-400/40 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 flex items-center justify-center gap-2 whitespace-nowrap select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
               >
-                <Images className="h-4 w-4 text-violet-600 dark:text-violet-400" />
+                <Images className="h-4 w-4 shrink-0 text-violet-600 dark:text-violet-400" />
                 <span>{ctaSecondaryText}</span>
               </Link>
             </div>
