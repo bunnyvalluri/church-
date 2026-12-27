@@ -1913,7 +1913,7 @@ export default function ChurchGalleryPage() {
                     style={{ aspectRatio: "16/9" }}
                   >
                     {isVideoPlaying ? (
-                      videoPlaybackMode === "direct" ? (
+                      videoPlaybackMode === "direct" || (!activeVideo.videoUrl.includes("youtube.com") && !activeVideo.embedUrl.includes("youtube.com")) ? (
                         <video
                           key={activeVideo.id + "-direct"}
                           src={activeVideo.directVideoUrl || "/gallery/pastor/pastor-video.mp4"}
@@ -2538,7 +2538,7 @@ export default function ChurchGalleryPage() {
               <div className="flex-1 flex items-center justify-center p-2 sm:p-6 overflow-hidden">
                 <div className="w-full max-w-5xl">
                   <div className="relative w-full rounded-2xl overflow-hidden shadow-2xl bg-black" style={{ paddingTop: "56.25%" }}>
-                    {videoPlaybackMode === "direct" ? (
+                    {videoPlaybackMode === "direct" || (!vid.videoUrl.includes("youtube.com") && !vid.embedUrl.includes("youtube.com")) ? (
                       <video
                         key={vid.id + "-modal-direct"}
                         src={vid.directVideoUrl || "/gallery/pastor/pastor-video.mp4"}
