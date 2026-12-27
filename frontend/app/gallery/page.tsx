@@ -1195,53 +1195,60 @@ export default function ChurchGalleryPage() {
       </AnimatePresence>
 
       {/* ══════════════════════════ HERO SECTION ══════════════════════════ */}
-      <section className="relative pt-6 sm:pt-12 pb-10 sm:pb-16 overflow-hidden bg-gradient-to-b from-purple-100/70 via-slate-50 to-slate-50 dark:from-purple-950/40 dark:via-slate-950 dark:to-slate-950 border-b border-slate-200/80 dark:border-white/5">
-        {/* Ambient Lights & Sacred Aura */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(147,51,234,0.18),rgba(255,255,255,0))] dark:bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(147,51,234,0.35),rgba(255,255,255,0))]" />
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[750px] h-[380px] bg-purple-500/15 dark:bg-purple-600/20 blur-[130px] rounded-full pointer-events-none animate-pulse" style={{ animationDuration: "8s" }} />
-        <div className="absolute top-10 right-10 w-80 h-80 bg-rose-500/10 dark:bg-rose-500/15 blur-[110px] rounded-full pointer-events-none" />
-        <div className="absolute -bottom-10 left-10 w-80 h-80 bg-blue-600/10 dark:bg-blue-600/15 blur-[110px] rounded-full pointer-events-none" />
+      <section className="relative pt-8 sm:pt-14 pb-12 sm:pb-16 overflow-hidden bg-slate-50 dark:bg-slate-950 border-b border-slate-200/70 dark:border-white/[0.06]">
+        {/* Architectural Grid & Ambient Aura */}
+        <div
+          className="absolute inset-0 opacity-[0.035] dark:opacity-[0.05] pointer-events-none"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
+          }}
+        />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_60%_at_50%_-10%,rgba(124,58,237,0.14),transparent_70%)] dark:bg-[radial-gradient(ellipse_75%_60%_at_50%_-10%,rgba(139,92,246,0.28),transparent_70%)] pointer-events-none" />
+        <div className="absolute top-12 right-12 w-72 h-72 bg-amber-500/10 dark:bg-amber-500/10 blur-[120px] rounded-full pointer-events-none" />
+        <div className="absolute -bottom-12 left-12 w-80 h-80 bg-indigo-500/10 dark:bg-indigo-500/15 blur-[120px] rounded-full pointer-events-none" />
 
         <div className="container mx-auto px-4 sm:px-6 relative z-10">
-          <div className="max-w-4xl mx-auto text-center space-y-5 sm:space-y-6">
-            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+          <div className="max-w-4xl mx-auto text-center space-y-6">
+            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
               <BackToHome variant="glass" />
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-500/10 dark:bg-purple-500/20 border border-purple-500/25 dark:border-purple-400/30 text-purple-700 dark:text-purple-300 text-[11px] sm:text-xs font-extrabold uppercase tracking-widest backdrop-blur-xl shadow-sm shrink-0">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400 animate-spin shrink-0" style={{ animationDuration: "6s" }} />
-                <span className="whitespace-nowrap">Captured Moments of Faith & Praise</span>
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 text-[11px] font-bold uppercase tracking-[0.16em] backdrop-blur-xl shadow-xs shrink-0">
+                <Sparkles className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400 shrink-0" />
+                <span className="whitespace-nowrap">Captured Moments of Faith &amp; Praise</span>
               </div>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-slate-900 dark:text-white font-outfit leading-[1.15]">
+            <h1 className="text-3xl sm:text-5xl md:text-[3.5rem] font-black tracking-[-0.03em] text-slate-900 dark:text-white font-outfit leading-[1.08]">
               {gt.titleMain || "Church Media"}{" "}
-              <span className="bg-gradient-to-r from-purple-600 via-indigo-600 to-amber-600 dark:from-purple-300 dark:via-indigo-300 dark:to-amber-300 bg-clip-text text-transparent block sm:inline mt-1 sm:mt-0">
+              <span className="bg-gradient-to-r from-purple-600 via-indigo-600 to-amber-500 dark:from-purple-300 dark:via-indigo-300 dark:to-amber-300 bg-clip-text text-transparent block sm:inline mt-1 sm:mt-0">
                 {gt.titleHighlight || "Photo Gallery & Video Theater"}
               </span>
             </h1>
 
-            <p className="text-sm sm:text-base md:text-lg text-slate-600 dark:text-slate-300/90 leading-relaxed font-medium max-w-2xl mx-auto">
+            <p className="text-sm sm:text-base md:text-lg text-slate-600 dark:text-slate-400 leading-relaxed font-normal max-w-2xl mx-auto">
               {gt.subtitle || "Relive powerful revival services, explore church family blessing moments, and watch anointed video broadcasts."}
             </p>
 
-            {/* Quick Media Switcher Tabs in Hero — Fully Responsive Segmented Grid */}
-            <div className="w-full max-w-2xl mx-auto p-1 sm:p-1.5 rounded-2xl sm:rounded-3xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl border border-slate-200/90 dark:border-white/10 shadow-xl shadow-purple-950/5">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 sm:gap-1.5">
+            {/* Quick Media Switcher Tabs in Hero — Editorial Segmented Control */}
+            <div className="w-full max-w-2xl mx-auto p-1.5 rounded-2xl bg-white/85 dark:bg-slate-900/80 backdrop-blur-2xl border border-slate-200/90 dark:border-white/10 shadow-[0_12px_40px_-12px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_40px_-12px_rgba(0,0,0,0.6)]">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                 {/* 1. Photo Gallery */}
                 <button
                   onClick={handleSwitchToPhotoGallery}
-                  className={`relative flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 xs:px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl font-extrabold transition-all duration-200 cursor-pointer ${
+                  className={`relative flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl font-bold transition-all duration-200 cursor-pointer ${
                     activeMediaTab === "photos"
-                      ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-600/30 ring-2 ring-purple-400/40"
-                      : "text-slate-700 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-purple-50/80 dark:hover:bg-purple-950/30"
+                      ? "bg-slate-900 dark:bg-white text-white dark:text-slate-950 shadow-sm"
+                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/5"
                   }`}
                 >
-                  <Camera className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${activeMediaTab === "photos" ? "text-white" : "text-purple-600 dark:text-purple-400"}`} />
-                  <span className="whitespace-nowrap text-[11px] sm:text-xs md:text-sm font-extrabold tracking-tight">Photo Gallery</span>
+                  <Camera className={`w-4 h-4 shrink-0 ${activeMediaTab === "photos" ? "text-purple-300 dark:text-purple-600" : "text-purple-600 dark:text-purple-400"}`} />
+                  <span className="whitespace-nowrap text-xs sm:text-sm tracking-tight">Photo Gallery</span>
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-mono font-black shrink-0 ${
+                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold shrink-0 ${
                       activeMediaTab === "photos"
-                        ? "bg-white/25 text-white"
-                        : "bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300"
+                        ? "bg-white/15 dark:bg-slate-900/10 text-white dark:text-slate-900"
+                        : "bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300"
                     }`}
                   >
                     {items.length}+
@@ -1251,19 +1258,19 @@ export default function ChurchGalleryPage() {
                 {/* 2. Pastor Spotlight */}
                 <button
                   onClick={handleSwitchToPastor}
-                  className={`relative flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 xs:px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl font-extrabold transition-all duration-200 cursor-pointer ${
+                  className={`relative flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl font-bold transition-all duration-200 cursor-pointer ${
                     activeMediaTab === "pastor"
-                      ? "bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 text-white shadow-md shadow-purple-600/30 ring-2 ring-purple-400/40"
-                      : "text-slate-700 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-purple-50/80 dark:hover:bg-purple-950/30"
+                      ? "bg-slate-900 dark:bg-white text-white dark:text-slate-950 shadow-sm"
+                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/5"
                   }`}
                 >
-                  <Crown className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${activeMediaTab === "pastor" ? "text-amber-300 fill-amber-300" : "text-amber-500"}`} />
-                  <span className="whitespace-nowrap text-[11px] sm:text-xs md:text-sm font-extrabold tracking-tight">Pastor Spotlight</span>
+                  <Crown className={`w-4 h-4 shrink-0 ${activeMediaTab === "pastor" ? "text-amber-400 fill-amber-400" : "text-amber-500"}`} />
+                  <span className="whitespace-nowrap text-xs sm:text-sm tracking-tight">Pastor Spotlight</span>
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-mono font-black shrink-0 ${
+                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold shrink-0 ${
                       activeMediaTab === "pastor"
-                        ? "bg-white/25 text-white"
-                        : "bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300"
+                        ? "bg-white/15 dark:bg-slate-900/10 text-white dark:text-slate-900"
+                        : "bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300"
                     }`}
                   >
                     {PASTOR_MEDIA_ITEMS.length}
@@ -1273,19 +1280,19 @@ export default function ChurchGalleryPage() {
                 {/* 3. Video Theater */}
                 <button
                   onClick={handleSwitchToVideoTheater}
-                  className={`relative flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 xs:px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl font-extrabold transition-all duration-200 cursor-pointer ${
+                  className={`relative flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl font-bold transition-all duration-200 cursor-pointer ${
                     activeMediaTab === "videos"
-                      ? "bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-md shadow-rose-600/30 ring-2 ring-rose-400/40"
-                      : "text-slate-700 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/30"
+                      ? "bg-rose-600 text-white shadow-sm shadow-rose-600/25"
+                      : "text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/70 dark:hover:bg-rose-950/30"
                   }`}
                 >
-                  <YouTubeLogoIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                  <span className="whitespace-nowrap text-[11px] sm:text-xs md:text-sm font-extrabold tracking-tight">Video Theater</span>
+                  <YouTubeLogoIcon className="w-4 h-4 shrink-0" />
+                  <span className="whitespace-nowrap text-xs sm:text-sm tracking-tight">Video Theater</span>
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-mono font-black shrink-0 ${
+                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold shrink-0 ${
                       activeMediaTab === "videos"
-                        ? "bg-white/25 text-white"
-                        : "bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300"
+                        ? "bg-white/20 text-white"
+                        : "bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300"
                     }`}
                   >
                     {filteredVideos.length}
@@ -1295,19 +1302,19 @@ export default function ChurchGalleryPage() {
                 {/* 4. All Media */}
                 <button
                   onClick={handleSwitchToAllMedia}
-                  className={`relative flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 xs:px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl font-extrabold transition-all duration-200 cursor-pointer ${
+                  className={`relative flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl font-bold transition-all duration-200 cursor-pointer ${
                     activeMediaTab === "all"
-                      ? "bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-md shadow-indigo-600/30 ring-2 ring-indigo-400/40"
-                      : "text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/30"
+                      ? "bg-slate-900 dark:bg-white text-white dark:text-slate-950 shadow-sm"
+                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/5"
                   }`}
                 >
-                  <Layers className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${activeMediaTab === "all" ? "text-white" : "text-indigo-600 dark:text-indigo-400"}`} />
-                  <span className="whitespace-nowrap text-[11px] sm:text-xs md:text-sm font-extrabold tracking-tight">All Media</span>
+                  <Layers className={`w-4 h-4 shrink-0 ${activeMediaTab === "all" ? "text-indigo-300 dark:text-indigo-600" : "text-indigo-600 dark:text-indigo-400"}`} />
+                  <span className="whitespace-nowrap text-xs sm:text-sm tracking-tight">All Media</span>
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-mono font-black shrink-0 ${
+                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold shrink-0 ${
                       activeMediaTab === "all"
-                        ? "bg-white/25 text-white"
-                        : "bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300"
+                        ? "bg-white/15 dark:bg-slate-900/10 text-white dark:text-slate-900"
+                        : "bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300"
                     }`}
                   >
                     {filteredVideos.length + items.length}+
@@ -2936,7 +2943,7 @@ const GalleryCard = React.memo(function GalleryCard({
   return (
     <div
       onClick={() => onOpenLightbox(index)}
-      className={`cv-card group relative bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200/90 dark:border-white/10 hover:border-purple-500/60 transition-[transform,opacity,border-color] duration-200 hover:-translate-y-1 transform-gpu cursor-pointer flex flex-col justify-between ${
+      className={`cv-card group relative bg-white dark:bg-slate-900 rounded-2xl overflow-hidden ring-1 ring-slate-900/5 dark:ring-white/10 hover:ring-purple-500/40 shadow-xs hover:shadow-[0_20px_50px_-12px_rgba(15,23,42,0.22)] dark:hover:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.75)] transition-all duration-300 hover:-translate-y-1 transform-gpu cursor-pointer flex flex-col justify-between ${
         viewMode === "masonry" ? "break-inside-avoid mb-5" : ""
       }`}
     >
@@ -2958,56 +2965,67 @@ const GalleryCard = React.memo(function GalleryCard({
           priority={index < 4}
         />
 
-        {/* Top Badges */}
-        <div className="absolute top-0 inset-x-0 bg-gradient-to-b from-black/55 via-black/15 to-transparent p-2.5 flex items-center justify-between pointer-events-none z-20">
-          <span className="px-2 py-0.5 rounded-full bg-black/75 text-white text-[9px] sm:text-[10px] font-bold tracking-wider border border-white/15">
-            #{index + 1}
+        {/* Subtle Top Metadata (revealed cleanly on hover) */}
+        <div className="absolute top-0 inset-x-0 p-3 flex items-center justify-between pointer-events-none z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+          <span className="px-2.5 py-1 rounded-lg bg-black/50 backdrop-blur-md text-white/95 text-[10px] font-mono font-semibold tracking-wider border border-white/15">
+            #{String(index + 1).padStart(2, "0")}
           </span>
-          <span className="px-2 py-0.5 rounded-full bg-purple-600/90 text-white text-[9px] sm:text-[10px] font-bold tracking-wider border border-purple-400/30">
-            {localizedItem.category.toUpperCase()}
+          <span className="px-2.5 py-1 rounded-lg bg-black/50 backdrop-blur-md text-white/95 text-[10px] font-semibold tracking-wide border border-white/15">
+            {localizedItem.category}
           </span>
         </div>
 
         {/* Bottom Gradient Overlay on Photos (for Immersive Mode) */}
         {cardDisplayMode === "immersive" && viewMode !== "compact" && (
-          <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3 pt-8 z-20 pointer-events-none">
-            <p className="text-white text-xs sm:text-sm font-bold leading-snug line-clamp-2">
+          <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-3.5 pt-10 z-20 pointer-events-none group-hover:opacity-0 transition-opacity duration-200">
+            <p className="text-white text-xs sm:text-sm font-semibold leading-snug line-clamp-1">
               {localizedItem.title}
             </p>
-            <p className="text-slate-300 text-[10px] font-medium flex items-center gap-1 mt-0.5">
-              <MapPin className="w-2.5 h-2.5 text-purple-400" />
-              {localizedItem.branchName}
+            <p className="text-white/75 text-[11px] font-medium flex items-center gap-1 mt-0.5">
+              <MapPin className="w-3 h-3 text-purple-300 shrink-0" />
+              <span className="truncate">{localizedItem.branchName}</span>
             </p>
           </div>
         )}
 
-        {/* Lightweight Hover Overlay with Quick Actions */}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-4 z-30">
-          <div className="flex items-center justify-center gap-2 mb-2">
+        {/* Frosted Hover Overlay with Quick Actions */}
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-4 z-30">
+          {cardDisplayMode === "immersive" && viewMode !== "compact" && (
+            <div className="mb-3 translate-y-1 group-hover:translate-y-0 transition-transform duration-200">
+              <p className="text-white text-xs sm:text-sm font-semibold leading-snug line-clamp-2">
+                {localizedItem.title}
+              </p>
+              <p className="text-white/75 text-[11px] font-medium flex items-center gap-1 mt-0.5">
+                <MapPin className="w-3 h-3 text-purple-300 shrink-0" />
+                <span>{localizedItem.branchName}</span>
+              </p>
+            </div>
+          )}
+          <div className="flex items-center justify-center gap-2">
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 onOpenLightbox(index);
               }}
               title={gt.expandLightbox}
-              className="w-10 h-10 rounded-xl bg-slate-900/80 hover:bg-white text-white hover:text-slate-950 flex items-center justify-center hover:scale-105 active:scale-95 transition-[transform,background-color,color] duration-150 border border-white/20"
+              className="w-9 h-9 rounded-xl bg-white/15 backdrop-blur-md hover:bg-white text-white hover:text-slate-950 flex items-center justify-center hover:scale-105 active:scale-95 transition-all duration-150 border border-white/25"
             >
               <Maximize2 className="w-4 h-4" />
             </button>
             <button
               onClick={(e) => onDownload(item, e)}
               title={gt.downloadHighRes}
-              className="w-10 h-10 rounded-xl bg-slate-900/80 hover:bg-white text-white hover:text-slate-950 flex items-center justify-center hover:scale-105 active:scale-95 transition-[transform,background-color,color] duration-150 border border-white/20"
+              className="w-9 h-9 rounded-xl bg-white/15 backdrop-blur-md hover:bg-white text-white hover:text-slate-950 flex items-center justify-center hover:scale-105 active:scale-95 transition-all duration-150 border border-white/25"
             >
               <Download className="w-4 h-4" />
             </button>
             <button
               onClick={(e) => onToggleFavorite(item.id, e)}
               title={isFav ? gt.removeFavorite : gt.saveFavorite}
-              className={`w-10 h-10 rounded-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-[transform,background-color,color] duration-150 border ${
+              className={`w-9 h-9 rounded-xl backdrop-blur-md flex items-center justify-center hover:scale-105 active:scale-95 transition-all duration-150 border ${
                 isFav
                   ? "bg-rose-600 text-white border-rose-400"
-                  : "bg-slate-900/80 hover:bg-white text-white hover:text-rose-500 border-white/20"
+                  : "bg-white/15 hover:bg-white text-white hover:text-rose-500 border-white/25"
               }`}
             >
               <Heart className={`w-4 h-4 ${isFav ? "fill-white" : ""}`} />
