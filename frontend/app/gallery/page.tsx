@@ -2169,7 +2169,14 @@ export default function ChurchGalleryPage() {
                         <span className="opacity-75 font-mono">({GALLERY_VIDEO_ITEMS.length})</span>
                       </button>
                       <button
-                        onClick={() => setPlaylistSource("youtube")}
+                        onClick={() => {
+                          setPlaylistSource("youtube");
+                          const isCurrentYT = activeVideo.videoUrl.includes("youtube.com") || activeVideo.embedUrl.includes("youtube.com");
+                          if (!isCurrentYT) {
+                            const firstYT = GALLERY_VIDEO_ITEMS.find((v) => v.videoUrl.includes("youtube.com") || v.embedUrl.includes("youtube.com"));
+                            if (firstYT) handleSelectVideo(firstYT);
+                          }
+                        }}
                         className={`py-1.5 px-2 rounded-lg text-[10px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${
                           playlistSource === "youtube"
                             ? "bg-rose-600 text-white shadow-xs shadow-rose-600/30"
@@ -2181,7 +2188,14 @@ export default function ChurchGalleryPage() {
                         <span className="opacity-80 font-mono">({youtubeCount})</span>
                       </button>
                       <button
-                        onClick={() => setPlaylistSource("videos")}
+                        onClick={() => {
+                          setPlaylistSource("videos");
+                          const isCurrentYT = activeVideo.videoUrl.includes("youtube.com") || activeVideo.embedUrl.includes("youtube.com");
+                          if (isCurrentYT) {
+                            const firstLocal = GALLERY_VIDEO_ITEMS.find((v) => !v.videoUrl.includes("youtube.com") && !v.embedUrl.includes("youtube.com"));
+                            if (firstLocal) handleSelectVideo(firstLocal);
+                          }
+                        }}
                         className={`py-1.5 px-2 rounded-lg text-[10px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${
                           playlistSource === "videos"
                             ? "bg-purple-600 text-white shadow-xs shadow-purple-600/30"
