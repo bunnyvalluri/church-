@@ -583,6 +583,7 @@ export default function ChurchGalleryPage() {
   const [videoFilterCategory, setVideoFilterCategory] = useState<VideoCategory>("All");
   const [videoSearchQuery, setVideoSearchQuery] = useState<string>("");
   const [playlistTab, setPlaylistTab] = useState<VideoCategory>("All");
+  const [playlistSource, setPlaylistSource] = useState<"all" | "youtube" | "videos">("all");
   const [videoModalActive, setVideoModalActive] = useState<boolean>(false);
   const [videoModalIndex, setVideoModalIndex] = useState<number | null>(null);
   const [videoLinkCopied, setVideoLinkCopied] = useState<boolean>(false);
@@ -684,11 +685,22 @@ export default function ChurchGalleryPage() {
     );
   }, [videoFilterCategory, videoSearchQuery, language]);
 
-  // Playlist items for sidebar based on playlistTab
+  // Playlist items for sidebar based on playlistSource and playlistTab
   const playlistItems = useMemo(() => {
-    if (playlistTab === "All") return GALLERY_VIDEO_ITEMS;
-    return GALLERY_VIDEO_ITEMS.filter((v) => v.category === playlistTab);
-  }, [playlistTab]);
+    return GALLERY_VIDEO_ITEMS.filter((v) => {
+      const isYouTube = v.videoUrl.includes("youtube.com") || v.embedUrl.includes("youtube.com");
+      if (playlistSource === "youtube" && !isYouTube) return false;
+      if (playlistSource === "videos" && isYouTube) return false;
+      if (playlistTab !== "All" && v.category !== playlistTab) return false;
+      return true;
+    });
+  }, [playlistSource, playlistTab]);
+
+  const youtubeCount = useMemo(
+    () => GALLERY_VIDEO_ITEMS.filter((v) => v.videoUrl.includes("youtube.com") || v.embedUrl.includes("youtube.com")).length,
+    []
+  );
+  const localVideoCount = GALLERY_VIDEO_ITEMS.length - youtubeCount;
 
   // Active index in current playlist
   const currentVideoIndexInAll = useMemo(() => {
@@ -2140,6 +2152,47 @@ export default function ChurchGalleryPage() {
                     <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold border border-slate-200 dark:border-slate-700">
                       {playlistItems.length} videos
                     </span>
+                  </div>
+
+                  {/* Source Switcher: All / YouTube / Videos */}
+                  <div className="px-2.5 pt-2.5 pb-1.5 bg-slate-100/90 dark:bg-slate-800/80">
+                    <div className="grid grid-cols-3 gap-1 p-1 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-700/60">
+                      <button
+                        onClick={() => setPlaylistSource("all")}
+                        className={`py-1.5 px-2 rounded-lg text-[10px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                          playlistSource === "all"
+                            ? "bg-slate-900 dark:bg-white text-white dark:text-slate-950 shadow-xs"
+                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                        }`}
+                      >
+                        <span>All</span>
+                        <span className="opacity-75 font-mono">({GALLERY_VIDEO_ITEMS.length})</span>
+                      </button>
+                      <button
+                        onClick={() => setPlaylistSource("youtube")}
+                        className={`py-1.5 px-2 rounded-lg text-[10px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                          playlistSource === "youtube"
+                            ? "bg-rose-600 text-white shadow-xs shadow-rose-600/30"
+                            : "text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
+                        }`}
+                      >
+                        <Youtube className="w-3 h-3 shrink-0" />
+                        <span>YouTube</span>
+                        <span className="opacity-80 font-mono">({youtubeCount})</span>
+                      </button>
+                      <button
+                        onClick={() => setPlaylistSource("videos")}
+                        className={`py-1.5 px-2 rounded-lg text-[10px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                          playlistSource === "videos"
+                            ? "bg-purple-600 text-white shadow-xs shadow-purple-600/30"
+                            : "text-slate-600 dark:text-slate-400 hover:text-purple-600 dark:hover:text-purple-400"
+                        }`}
+                      >
+                        <Film className="w-3 h-3 shrink-0" />
+                        <span>Videos</span>
+                        <span className="opacity-80 font-mono">({localVideoCount})</span>
+                      </button>
+                    </div>
                   </div>
 
                   {/* Toggle Filter Tabs on Playlist */}
