@@ -2341,32 +2341,6 @@ export default function ChurchGalleryPage() {
                       );
                     })}
                   </div>
-
-                  {/* YouTube Embed Code Generator */}
-                  {(activeVideo.videoUrl.includes("youtube.com") || activeVideo.embedUrl.includes("youtube.com")) && (
-                    <div className="p-3 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/90 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                          <Youtube className="w-3.5 h-3.5 text-rose-600" />
-                          YouTube Embed Code
-                        </span>
-                        <button
-                          onClick={() => {
-                            const code = `<iframe width="560" height="315" src="https://www.youtube.com/embed/${activeVideo.videoId}${activeVideo.siParam ? `?si=${activeVideo.siParam}` : ""}" title="${activeVideo.title}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
-                            navigator.clipboard?.writeText(code);
-                            setEmbedCopied(true);
-                            setTimeout(() => setEmbedCopied(false), 2000);
-                          }}
-                          className="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-[10px] font-bold hover:opacity-90 transition cursor-pointer"
-                        >
-                          {embedCopied ? "Copied!" : "Copy Embed"}
-                        </button>
-                      </div>
-                      <pre className="p-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[10px] font-mono text-slate-600 dark:text-slate-300 overflow-x-auto whitespace-nowrap">
-                        {`<iframe width="560" height="315" src="https://www.youtube.com/embed/${activeVideo.videoId}${activeVideo.siParam ? `?si=${activeVideo.siParam}` : ""}" title="${activeVideo.title}" frameborder="0" allowfullscreen></iframe>`}
-                      </pre>
-                    </div>
-                  )}
                 </div>
               </div>
             </div>
