@@ -951,6 +951,8 @@ export default function ChurchGalleryPage() {
 
   // Navigation handlers for video theater
   const handleSelectVideo = (video: GalleryVideoItem) => {
+    const isYouTube = video.videoUrl.includes("youtube.com") || video.embedUrl.includes("youtube.com");
+    setVideoPlaybackMode(isYouTube ? "youtube" : "direct");
     setActiveVideoId(video.id);
     setIsVideoPlaying(true);
     if (videoTheaterRef.current) {
