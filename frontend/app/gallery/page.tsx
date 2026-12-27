@@ -2008,34 +2008,38 @@ export default function ChurchGalleryPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       {/* Dual-Stream Mode Switcher: Direct HD First, YouTube Next */}
                       <div className="flex items-center bg-slate-100 dark:bg-slate-800/80 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700 min-h-[40px]">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setVideoPlaybackMode("direct");
-                            setIsVideoPlaying(true);
-                          }}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
-                            videoPlaybackMode === "direct"
-                              ? "bg-violet-600 text-white shadow-sm"
-                              : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                          }`}
-                        >
-                          Direct HD
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setVideoPlaybackMode("youtube");
-                            setIsVideoPlaying(true);
-                          }}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
-                            videoPlaybackMode === "youtube"
-                              ? "bg-red-600 text-white shadow-sm"
-                              : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                          }`}
-                        >
-                          YouTube Stream
-                        </button>
+                        {playlistSource !== "youtube" && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setVideoPlaybackMode("direct");
+                              setIsVideoPlaying(true);
+                            }}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                              videoPlaybackMode === "direct"
+                                ? "bg-violet-600 text-white shadow-sm"
+                                : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                            }`}
+                          >
+                            Direct HD
+                          </button>
+                        )}
+                        {playlistSource !== "videos" && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setVideoPlaybackMode("youtube");
+                              setIsVideoPlaying(true);
+                            }}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                              videoPlaybackMode === "youtube"
+                                ? "bg-red-600 text-white shadow-sm"
+                                : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                            }`}
+                          >
+                            YouTube Stream
+                          </button>
+                        )}
                       </div>
 
                       {/* Play / Pause Toggle Button */}
@@ -2172,6 +2176,7 @@ export default function ChurchGalleryPage() {
                       <button
                         onClick={() => {
                           setPlaylistSource("youtube");
+                          setVideoPlaybackMode("youtube");
                           const isCurrentYT = activeVideo.videoUrl.includes("youtube.com") || activeVideo.embedUrl.includes("youtube.com");
                           if (!isCurrentYT) {
                             const firstYT = GALLERY_VIDEO_ITEMS.find((v) => v.videoUrl.includes("youtube.com") || v.embedUrl.includes("youtube.com"));
@@ -2191,6 +2196,7 @@ export default function ChurchGalleryPage() {
                       <button
                         onClick={() => {
                           setPlaylistSource("videos");
+                          setVideoPlaybackMode("direct");
                           const isCurrentYT = activeVideo.videoUrl.includes("youtube.com") || activeVideo.embedUrl.includes("youtube.com");
                           if (isCurrentYT) {
                             const firstLocal = GALLERY_VIDEO_ITEMS.find((v) => !v.videoUrl.includes("youtube.com") && !v.embedUrl.includes("youtube.com"));
